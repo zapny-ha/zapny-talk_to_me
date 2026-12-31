@@ -8,7 +8,8 @@ import { allowNavigate, allowPopups, mayNavigate, mayShowPopups } from "./local.
 import { STYLE } from "./style.js";
 
 const NAMESPACE = "zapny_talk_to_me";
-const TEMPLATES = ["gate", "door", "fridge", "waste"];
+const GROUPS = ["doors", "safety", "lights", "air", "people", "care"];
+const CHIPS = 6;
 const POPUP_TIMES = [15, 30, 60, 120, 300, 600, 1800, 0];
 const OWN_PATH = "own";
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -23,6 +24,8 @@ class TalkPanel extends HTMLElement {
     this.sentences = [];
     this.dirty = false;
     this.views = [];
+    this.room = "";
+    this.expanded = new Set();
     this.t = translator("en");
     this.head = h("header");
     this.nav = h("nav", { role: "tablist" });
@@ -170,6 +173,15 @@ class TalkPanel extends HTMLElement {
     this.renderMain();
   }
 
+  rules(alert) {
+    return this.data.templates.find((item) => item.id === alert.template);
+  }
+
+  devices(template) {
+    const { match, other } = this.data.devices[template];
+    return [...match, ...other];
+  }
+
   alert(id) {
     return this.data?.alerts.find((alert) => alert.id === id);
   }
@@ -225,6 +237,8 @@ class TalkPanel extends HTMLElement {
     this.draft = null;
     this.setDirty(false);
     this.sentences = [];
+    this.deviceOrder = null;
+    this.expanded.delete("devices");
   }
 
   setDirty(dirty) {
@@ -253,12 +267,14 @@ class TalkPanel extends HTMLElement {
     }
   }
 
-  async create(template, entityId) {
+  async create(template, entityId, only = null) {
     if (!(await this.leave())) return;
     const suggestion = await this.attempt(() => this.send("suggest", { template, entity_id: entityId }));
     if (!suggestion) return;
     this.draft = suggestion.alert;
     delete this.draft.id;
+    // Only what is shown for the chosen room.
+    if (only) this.draft.others = only.filter((id) => id !== entityId);
     if (!this.data.options.speakers.length) this.draft.mode = "silent";
     else if (!this.data.voice) this.draft.mode = "sound";
     this.sentences = suggestion.sentences;
@@ -545,7 +561,7 @@ class TalkPanel extends HTMLElement {
       h(
         "button",
         { onclick: () => this.open(alert), "aria-current": current && "true" },
-        icon(alert.template),
+        icon(this.rules(alert).icon),
         h(
           "span",
           {},
@@ -566,7 +582,9 @@ class TalkPanel extends HTMLElement {
     const { t } = this;
     let how = t(`how_${alert.mode}`, { sound: t(`sound_${alert.sound}`) });
     if (alert.mobile.enabled) how = t("how_phone", { how });
-    if (alert.template === "waste") return t("line_at", { how, time: alert.at });
+    const { kind } = this.rules(alert);
+    if (kind === "tomorrow" || kind === "check") return t("line_at", { how, time: alert.at });
+    if (kind === "moment" || kind === "finished") return how;
     return alert.delay ? t("line_after", { how, time: this.after(alert.delay) }) : t("line_now", { how });
   }
 
@@ -661,27 +679,105 @@ class TalkPanel extends HTMLElement {
     );
   }
 
+  devicePicker(rules) {
+    const { t, draft } = this;
+    const { match, other } = this.data.devices[draft.template];
+    const name = (device) => (device.area ? `${device.name} (${device.area})` : device.name);
+    const all = this.devices(draft.template);
+    if (!rules.many) {
+      const options = (devices) => devices.map((item) => h("option", { value: item.entity_id }, name(item)));
+      const known = all.some((device) => device.entity_id === draft.entity_id);
+      return this.field(
+        t(draft.template === "waste" ? "calendar" : "device"),
+        h(
+          "select",
+          { value: draft.entity_id, onchange: (event) => this.changeDevice(event.target.value) },
+          !known && h("option", { value: draft.entity_id }, t("device_gone", { id: draft.entity_id })),
+          match.length > 0 && h("optgroup", { label: t("device_match") }, options(match)),
+          other.length > 0 && h("optgroup", { label: t("device_other") }, options(other)),
+        ),
+        true,
+      );
+    }
+    const chosen = [draft.entity_id, ...draft.others];
+    const rank = (device) => (chosen.includes(device.entity_id) ? 0 : 1);
+    this.deviceOrder ??= [...all].sort((x, y) => rank(x) - rank(y)).map((device) => device.entity_id);
+    const list = this.deviceOrder.map((id) => all.find((device) => device.entity_id === id)).filter(Boolean);
+    for (const id of chosen) {
+      if (!list.some((device) => device.entity_id === id)) {
+        list.unshift({ entity_id: id, name: t("device_gone", { id }), area: "" });
+      }
+    }
+    const open = this.expanded.has("devices");
+    const shown = open ? list : list.slice(0, Math.max(CHIPS, chosen.length > 12 ? CHIPS : chosen.length));
+    return h(
+      "div",
+      { class: "field wide", role: "group", "aria-label": t("devices", { count: chosen.length }) },
+      h("span", { class: "label" }, t("devices", { count: chosen.length })),
+      h(
+        "div",
+        { class: "choices" },
+        shown.map((device) => {
+          const on = chosen.includes(device.entity_id);
+          return h(
+            "div",
+            { class: on ? "choice on" : "choice" },
+            h(
+              "label",
+              {},
+              h("input", {
+                type: "checkbox",
+                id: `device-${device.entity_id}`,
+                checked: on,
+                // At least one has to stay.
+                disabled: on && chosen.length === 1,
+                onchange: (event) => {
+                  const next = event.target.checked
+                    ? [...chosen, device.entity_id]
+                    : chosen.filter((id) => id !== device.entity_id);
+                  this.change({ entity_id: next[0], others: next.slice(1) });
+                },
+              }),
+              h("span", {}, h("b", {}, device.name), device.area && h("span", { class: "muted small" }, device.area)),
+            ),
+          );
+        }),
+      ),
+      shown.length < list.length &&
+        h(
+          "button",
+          {
+            class: "button more",
+            onclick: () => {
+              this.expanded.add("devices");
+              this.renderMain();
+            },
+          },
+          t("show_more", { count: list.length - shown.length }),
+        ),
+    );
+  }
+
+  unit() {
+    const device = this.devices(this.draft.template).find((item) => item.entity_id === this.draft.entity_id);
+    return device?.unit || (this.draft.template === "battery" ? "%" : "");
+  }
+
   partWhen() {
     const { t, draft } = this;
-    const waste = draft.template === "waste";
-    const { match, other } = this.data.devices[draft.template];
-    const known = [...match, ...other].some((device) => device.entity_id === draft.entity_id);
-    const options = (devices) =>
-      devices.map((device) =>
-        h("option", { value: device.entity_id }, device.area ? `${device.name} (${device.area})` : device.name),
-      );
-    const device = h(
-      "select",
-      { value: draft.entity_id, onchange: (event) => this.changeDevice(event.target.value) },
-      !known && h("option", { value: draft.entity_id }, t("device_gone", { id: draft.entity_id })),
-      match.length > 0 && h("optgroup", { label: t("device_match") }, options(match)),
-      other.length > 0 && h("optgroup", { label: t("device_other") }, options(other)),
-    );
+    const rules = this.rules(draft);
+    const { kind } = rules;
     const window = draft.window;
+    const daily = kind === "tomorrow" || kind === "check";
+    const opening = ["gate", "door", "window", "fridge"].includes(draft.template);
+    const seconds = this.data.options[rules.second] || [];
+    // A machine that reports its phase in words has no limit.
+    const measured = rules.side && (kind !== "finished" || this.unit());
     return h(
       "section",
       {},
       h("h3", {}, t("when")),
+      rules.group === "safety" && draft.template !== "alarm_away" && h("p", { class: "warn" }, t("safety_text")),
       h(
         "div",
         { class: "row" },
@@ -693,60 +789,84 @@ class TalkPanel extends HTMLElement {
             oninput: (event) => this.change({ name: event.target.value }, false),
           }),
         ),
-        this.field(t(waste ? "calendar" : "device"), device, true),
+        !rules.many && this.devicePicker(rules),
+        rules.second &&
+          this.field(
+            t(`second_${rules.second}`),
+            this.select(
+              [
+                ...(seconds.some((item) => item.entity_id === draft.second) ? [] : [[draft.second || "", "–"]]),
+                ...seconds.map((item) => [item.entity_id, item.name]),
+              ],
+              draft.second || "",
+              (second) => this.change({ second }, false),
+            ),
+          ),
       ),
+      rules.many && this.devicePicker(rules),
+      kind === "moment" && h("p", { class: "muted" }, t("moment_text")),
       h(
         "div",
         { class: "row" },
-        waste
-          ? [
-              this.field(
-                t("evening"),
-                this.time(draft.at, (at) => this.change({ at }, false)),
-              ),
-              this.field(
-                t("words"),
-                h("input", {
-                  value: draft.filter,
-                  maxlength: 120,
-                  placeholder: t("words_hint"),
-                  oninput: (event) => this.change({ filter: event.target.value }, false),
-                }),
-                true,
-              ),
-            ]
-          : [
-              this.field(
-                t("open_for"),
-                this.number(draft.delay / 60, 0, 1440, "any", (n) => this.change({ delay: Math.round(n * 60) }, false)),
-              ),
-              this.field(
-                t("hours"),
-                this.select(
-                  [
-                    ["all", t("hours_all")],
-                    ["window", t("hours_window")],
-                  ],
-                  window ? "window" : "all",
-                  (value) => this.change({ window: value === "all" ? null : { from: "08:00", to: "20:00" } }),
-                ),
-              ),
-              window && [
-                this.field(
-                  t("from"),
-                  this.time(window.from, (from) => this.change({ window: { ...draft.window, from } }, false)),
-                ),
-                this.field(
-                  t("to"),
-                  this.time(window.to, (to) => this.change({ window: { ...draft.window, to } }, false)),
-                ),
+        measured &&
+          this.field(
+            t(rules.side, { unit: this.unit() }),
+            this.number(draft.threshold ?? rules.threshold, -1000, 1000000, "any", (threshold) =>
+              this.change({ threshold }, false),
+            ),
+          ),
+        daily &&
+          this.field(
+            t(kind === "check" ? "check_at" : "day_before"),
+            this.time(draft.at, (at) => this.change({ at }, false)),
+          ),
+        kind === "tomorrow" &&
+          this.field(
+            t("words"),
+            h("input", {
+              value: draft.filter,
+              maxlength: 120,
+              placeholder: draft.template === "waste" ? t("words_hint") : "",
+              oninput: (event) => this.change({ filter: event.target.value }, false),
+            }),
+            true,
+          ),
+        !daily &&
+          kind !== "moment" &&
+          this.field(
+            t(kind === "finished" ? "done_after" : opening ? "open_for" : "lasts_for"),
+            this.number(draft.delay / 60, 0, 1440, "any", (n) => this.change({ delay: Math.round(n * 60) }, false)),
+          ),
+        !daily && [
+          this.field(
+            t("hours"),
+            this.select(
+              [
+                ["all", t("hours_all")],
+                ["window", t("hours_window")],
               ],
-            ],
-        this.field(
-          t("repeat"),
-          this.number(draft.repeat_count, 1, 20, 1, (n) => this.change({ repeat_count: Math.round(n) })),
-        ),
-        draft.repeat_count > 1 &&
+              window ? "window" : "all",
+              (value) => this.change({ window: value === "all" ? null : { from: "08:00", to: "20:00" } }),
+            ),
+          ),
+          window && [
+            this.field(
+              t("from"),
+              this.time(window.from, (from) => this.change({ window: { ...draft.window, from } }, false)),
+            ),
+            this.field(
+              t("to"),
+              this.time(window.to, (to) => this.change({ window: { ...draft.window, to } }, false)),
+            ),
+          ],
+        ],
+        kind !== "moment" &&
+          this.field(
+            t("repeat"),
+            this.number(draft.repeat_count, 1, 20, 1, (n) => this.change({ repeat_count: Math.round(n) })),
+          ),
+        kind !== "moment" &&
+          draft.repeat_count > 1 &&
           this.field(
             t("repeat_every"),
             this.number(draft.repeat_interval / 60, 1, 1440, "any", (n) =>
@@ -826,10 +946,19 @@ class TalkPanel extends HTMLElement {
   example() {
     const { draft } = this;
     const language = this.data.language;
-    const event = translator(language)("event_example");
+    const words = translator(language);
+    const known = this.devices(draft.template);
+    const names = [draft.entity_id, ...draft.others]
+      .slice(0, 2)
+      .map((id) => known.find((device) => device.entity_id === id)?.name || words("device_example"));
+    const rules = this.rules(draft);
+    let value = String(draft.threshold ?? rules.threshold ?? "");
+    if (words.language === "sk") value = value.replace(".", ",");
     return draft.sentence
-      .replace(/\{\s*(duration|trvanie)\s*\}/gi, longTime(language, Math.max(draft.delay, 60)))
-      .replace(/\{\s*(event|udalosť|udalost)\s*\}/gi, event);
+      .replace(/\{\s*(duration|trvanie)\s*\}/gi, () => longTime(language, Math.max(draft.delay, 60)))
+      .replace(/\{\s*(list|zoznam)\s*\}/gi, () => names.join(words.language === "sk" ? " a " : " and "))
+      .replace(/\{\s*(value|hodnota)\s*\}/gi, () => `${value} ${this.unit()}`.trim())
+      .replace(/\{\s*(event|udalosť|udalost)\s*\}/gi, () => words("event_example"));
   }
 
   renderExample() {
@@ -843,7 +972,6 @@ class TalkPanel extends HTMLElement {
 
   partSentence() {
     const { t, draft } = this;
-    const waste = draft.template === "waste";
     const input = h("input", {
       id: "sentence",
       value: draft.sentence,
@@ -857,7 +985,16 @@ class TalkPanel extends HTMLElement {
       },
     });
     const sk = this.data.language === "sk";
-    const token = waste ? (sk ? "{udalosť}" : "{event}") : sk ? "{trvanie}" : "{duration}";
+    const tokens = {
+      duration: sk ? "{trvanie}" : "{duration}",
+      event: sk ? "{udalosť}" : "{event}",
+      list: sk ? "{zoznam}" : "{list}",
+      value: sk ? "{hodnota}" : "{value}",
+    };
+    const label = (value) =>
+      value === "duration" && !["gate", "door", "window", "fridge"].includes(draft.template)
+        ? "insert_time"
+        : `insert_${value}`;
     return h(
       "section",
       {},
@@ -890,18 +1027,22 @@ class TalkPanel extends HTMLElement {
         "div",
         { class: "row" },
         this.field(t("edit_sentence"), input, true),
-        h(
-          "button",
-          {
-            class: "button",
-            onclick: () => {
-              const at = input.selectionStart ?? input.value.length;
-              const before = input.value.slice(0, at);
-              const space = before && !before.endsWith(" ") ? " " : "";
-              this.change({ sentence: before + space + token + input.value.slice(input.selectionEnd ?? at) });
+        this.rules(draft).values.map((value) =>
+          h(
+            "button",
+            {
+              class: "button",
+              onclick: () => {
+                const at = input.selectionStart ?? input.value.length;
+                const before = input.value.slice(0, at);
+                const space = before && !before.endsWith(" ") ? " " : "";
+                this.change({
+                  sentence: before + space + tokens[value] + input.value.slice(input.selectionEnd ?? at),
+                });
+              },
             },
-          },
-          t(waste ? "insert_event" : "insert_duration"),
+            t(label(value)),
+          ),
         ),
         draft.mode === "voice" &&
           h("button", { class: "button", onclick: () => this.tryIt(true) }, icon("play", 18), t("listen")),
@@ -991,7 +1132,9 @@ class TalkPanel extends HTMLElement {
   partSpeakers() {
     const { t, draft } = this;
     const settings = this.data.settings;
-    const waste = draft.template === "waste";
+    const { kind } = this.rules(draft);
+    // "Tomorrow" or "somebody is ringing" would make no sense in the morning.
+    const waste = kind === "tomorrow" || kind === "moment";
     const usual = t(waste ? "quiet_mute" : `quiet_${settings.quiet.policy}`);
     const quiet = this.select(
       [
@@ -1046,8 +1189,9 @@ class TalkPanel extends HTMLElement {
     ];
   }
 
-  popupTimes(value) {
-    const times = POPUP_TIMES.includes(value) ? POPUP_TIMES : [value, ...POPUP_TIMES];
+  popupTimes(value, lasts = true) {
+    const usual = POPUP_TIMES.filter((seconds) => seconds || lasts);
+    const times = usual.includes(value) ? usual : [value, ...usual];
     return times.map((seconds) => [seconds, seconds ? shortTime(this.t, seconds) : this.t("popup_until")]);
   }
 
@@ -1078,7 +1222,7 @@ class TalkPanel extends HTMLElement {
             { class: "row" },
             this.field(
               t("popup_for"),
-              this.select(this.popupTimes(popup.seconds), popup.seconds, (value) =>
+              this.select(this.popupTimes(popup.seconds, this.rules(draft).lasts), popup.seconds, (value) =>
                 this.change({ popup: { ...draft.popup, seconds: Number(value) } }, false),
               ),
             ),
@@ -1166,49 +1310,147 @@ class TalkPanel extends HTMLElement {
 
   ideas() {
     const { t, data } = this;
-    const used = new Set(data.alerts.map((alert) => `${alert.template} ${alert.entity_id}`));
-    const ready = [];
-    const done = [];
-    const choose = [];
-    const missing = [];
-    for (const template of TEMPLATES) {
-      const { match, other } = data.devices[template];
-      const free = match.filter((device) => !used.has(`${template} ${device.entity_id}`));
-      const freeOther = other.filter((device) => !used.has(`${template} ${device.entity_id}`));
-      if (free.length) ready.push(this.idea(template, this.names(free), t("set_up"), free[0]));
-      else if (match.length) {
-        done.push(this.idea(template, this.names(match), freeOther.length && t("set_up_more"), freeOther[0]));
-      } else if (freeOther.length) {
-        choose.push(this.idea(template, t(`${template}_choose`), t("choose_device"), freeOther[0]));
-      } else missing.push(this.idea(template, t(`${template}_missing`)));
+    const rooms = new Set();
+    let loose = false;
+    for (const { match } of Object.values(data.devices)) {
+      for (const device of match) {
+        if (device.area) rooms.add(device.area);
+        else loose = true;
+      }
     }
-    const part = (title, cards) =>
-      cards.length > 0 && [h("h2", { class: "part" }, t(title)), h("div", { class: "grid" }, cards)];
+    const used = new Set(
+      data.alerts.flatMap((alert) => [alert.entity_id, ...alert.others].map((id) => `${alert.template} ${id}`)),
+    );
+    const here = (device) => !this.room || (this.room === "-" ? !device.area : device.area === this.room);
+    const parts = [];
+    const missing = [];
+    let count = 0;
+    for (const group of GROUPS) {
+      const cards = [];
+      for (const rules of data.templates.filter((item) => item.group === group)) {
+        const { match, other } = data.devices[rules.id];
+        const devices = match.filter(here);
+        if (devices.length) {
+          count += rules.many ? 1 : devices.length;
+          cards.push(this.idea(rules, devices, used));
+        } else if (!match.length && other.length && !this.room) cards.push(this.idea(rules, [], used, other));
+        else if (!match.length && !other.length) missing.push(rules);
+      }
+      if (cards.length) {
+        parts.push(h("h2", { class: "part" }, t(`group_${group}`)), h("div", { class: "grid ideas" }, cards));
+      }
+    }
+    const filter = this.select(
+      [
+        ["", t("all_rooms")],
+        ...[...rooms].sort((x, y) => x.localeCompare(y)).map((room) => [room, room]),
+        ...(loose && rooms.size ? [["-", t("no_room")]] : []),
+      ],
+      this.room,
+      (room) => {
+        this.room = room;
+        this.renderMain();
+      },
+    );
+    filter.id = "room";
     return h(
       "div",
       {},
       h("h2", { class: "part" }, t("ideas_title")),
-      h("p", { class: "muted", style: "margin: -6px 0 16px" }, ready.length ? t("ideas_text") : t("ideas_none")),
-      ready.length > 0 && h("div", { class: "grid" }, ready),
-      part("ideas_choose", choose),
-      part("ideas_done", done),
-      part("ideas_missing", missing),
+      h(
+        "div",
+        { class: "row intro" },
+        h("p", { class: "muted field wide" }, count ? t("ideas_count", { count }) : t("ideas_none")),
+        rooms.size > 0 && this.field(t("room"), filter),
+      ),
+      parts.length ? parts : this.room && h("p", { class: "muted" }, t("ideas_room_none")),
+      !this.room &&
+        missing.length > 0 && [
+          h("h2", { class: "part" }, t("ideas_missing")),
+          h(
+            "div",
+            { class: "grid" },
+            missing.map((rules) =>
+              h(
+                "div",
+                { class: "card idea off" },
+                icon(rules.icon, 24),
+                h("div", {}, h("b", {}, t(rules.id)), h("p", { class: "muted" }, t(`${rules.id}_missing`))),
+              ),
+            ),
+          ),
+        ],
     );
   }
 
-  names(devices) {
-    const names = devices.map((device) => device.name);
-    if (names.length <= 3) return names.join(", ");
-    return this.t("and_more", { names: names.slice(0, 3).join(", "), count: names.length - 3 });
-  }
-
-  idea(template, text, action, device) {
+  // One kind of alert, with a button for every device it could watch.
+  idea(rules, devices, used, other = []) {
+    const { t } = this;
+    const isUsed = (device) => used.has(`${rules.id} ${device.entity_id}`);
+    const byHand = !devices.length;
+    let body;
+    if (rules.many || byHand) {
+      const list = byHand ? other.slice(0, 1) : devices;
+      const names = devices.slice(0, 3).map((device) => device.name);
+      const rest = devices.length - names.length;
+      body = [
+        h(
+          "p",
+          { class: "muted" },
+          byHand ? t("by_hand") : names.join(", ") + (rest > 0 ? ` + ${rest}` : ""),
+          !byHand && devices.some(isUsed) && ` · ${t("already")}`,
+        ),
+        h(
+          "button",
+          {
+            class: "button",
+            onclick: () =>
+              this.create(
+                rules.id,
+                list[0].entity_id,
+                byHand ? [] : list.map((device) => device.entity_id),
+              ),
+          },
+          byHand || list.length === 1 ? t("set_up") : t("set_up_all", { count: list.length }),
+        ),
+      ];
+    } else {
+      const open = this.expanded.has(rules.id);
+      const shown = open ? devices : devices.slice(0, CHIPS);
+      body = h(
+        "div",
+        { class: "chips" },
+        shown.map((device) =>
+          h(
+            "button",
+            {
+              class: isUsed(device) ? "chip used" : "chip",
+              title: device.area || undefined,
+              onclick: () => this.create(rules.id, device.entity_id),
+            },
+            isUsed(device) ? "✓ " : "+ ",
+            device.name,
+          ),
+        ),
+        shown.length < devices.length &&
+          h(
+            "button",
+            {
+              class: "chip more",
+              onclick: () => {
+                this.expanded.add(rules.id);
+                this.renderMain();
+              },
+            },
+            t("show_more", { count: devices.length - shown.length }),
+          ),
+      );
+    }
     return h(
       "div",
-      { class: action ? "card idea" : "card idea off" },
-      icon(template, 28),
-      h("div", {}, h("b", {}, this.t(template)), h("p", { class: "muted" }, text)),
-      action && h("button", { class: "button", onclick: () => this.create(template, device.entity_id) }, action),
+      { class: "card idea" },
+      h("div", { class: "what" }, icon(rules.icon, 28), h("b", {}, t(rules.id))),
+      body,
     );
   }
 

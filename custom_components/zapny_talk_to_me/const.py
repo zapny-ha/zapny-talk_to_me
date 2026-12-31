@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "zapny_talk_to_me"
 NAME: Final = "Zapny Talk to Me"
-VERSION: Final = "0.1.1"
+VERSION: Final = "0.2.0"
 
 STORAGE_VERSION: Final = 1
 STORAGE_KEY_CONFIG: Final = f"{DOMAIN}.config"

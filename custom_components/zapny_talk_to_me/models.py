@@ -18,8 +18,7 @@ from .const import (
     QUIET_SPEAK,
     SOUNDS,
 )
-
-TEMPLATES = ("gate", "door", "fridge", "waste")
+from .templates import CHECK, DOMAINS, TEMPLATES
 
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
@@ -83,11 +82,20 @@ ALERT_SCHEMA = vol.Schema(
         vol.Optional("id", default=lambda: uuid.uuid4().hex): vol.Match(
             r"^[a-z0-9]{8,40}$"
         ),
-        vol.Required("template"): vol.In(TEMPLATES),
+        vol.Required("template"): vol.In(tuple(TEMPLATES)),
         vol.Required("name"): vol.All(_text(80), vol.Length(min=1)),
         vol.Optional("enabled", default=False): bool,
-        vol.Required("entity_id"): _entity(
-            "binary_sensor", "cover", "calendar", "sensor"
+        vol.Required("entity_id"): _entity(*DOMAINS),
+        # More devices of the same kind, and a second condition such as the heating.
+        vol.Optional("others", default=list): vol.All(
+            [_entity(*DOMAINS)], vol.Length(max=300)
+        ),
+        vol.Optional("second", default=None): vol.Any(
+            None, _entity("climate", "weather")
+        ),
+        # None = the usual value of the alert.
+        vol.Optional("threshold", default=None): vol.Any(
+            None, vol.All(vol.Coerce(float), vol.Range(min=-1000, max=1000000))
         ),
         # Watching a state: how long it has to last.
         vol.Optional("delay", default=600): vol.All(int, vol.Range(min=0, max=86400)),
@@ -177,9 +185,25 @@ class AlertError(Exception):
 def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
     """Return a complete alert, or raise when it could never reach anyone."""
     alert = ALERT_SCHEMA(data)
-    domain = alert["entity_id"].split(".", 1)[0]
-    if (alert["template"] == "waste") != (domain in ("calendar", "sensor")):
+    template = TEMPLATES[alert["template"]]
+    alert["others"] = [
+        item for item in dict.fromkeys(alert["others"]) if item != alert["entity_id"]
+    ]
+    for entity_id in (alert["entity_id"], *alert["others"]):
+        if entity_id.split(".", 1)[0] not in template.domains:
+            raise AlertError("wrong_device")
+    if alert["others"] and not template.many:
         raise AlertError("wrong_device")
+    if template.second:
+        if not (alert["second"] or "").startswith(f"{template.second[0]}."):
+            raise AlertError("no_second")
+    else:
+        alert["second"] = None
+    if not template.lasts and alert["popup"]["seconds"] == 0:
+        # There is nothing to solve, so nothing would ever close the pop-up.
+        alert["popup"]["seconds"] = 600
+    if template.kind == CHECK:
+        alert["delay"] = 0
     if alert["navigate"] and not alert["path"]:
         raise AlertError("no_view")
     if alert["mobile"]["enabled"] and not alert["mobile"]["targets"]:

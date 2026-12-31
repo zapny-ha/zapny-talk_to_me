@@ -15,10 +15,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
-from .catalog import find_devices, find_options, suggest_alert
+from .catalog import describe_templates, find_devices, find_options, suggest_alert
 from .const import DOMAIN, VERSION
 from .manager import Manager
-from .models import TEMPLATES, AlertError, validate_alert
+from .models import AlertError, validate_alert
+from .templates import TEMPLATES
 
 type Handler = Callable[
     [HomeAssistant, websocket_api.ActiveConnection, dict[str, Any], Manager],
@@ -99,6 +100,7 @@ async def ws_get(hass, connection, msg, manager: Manager) -> dict[str, Any]:
         "version": VERSION,
         "is_admin": connection.user.is_admin,
         "devices": find_devices(hass),
+        "templates": describe_templates(),
         "options": find_options(hass),
     }
 
@@ -134,7 +136,7 @@ async def ws_subscribe(hass, connection, msg, manager: Manager) -> None:
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/suggest",
-        vol.Required("template"): vol.In(TEMPLATES),
+        vol.Required("template"): vol.In(tuple(TEMPLATES)),
         vol.Required("entity_id"): str,
     }
 )

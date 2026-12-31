@@ -5,10 +5,14 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 
 from custom_components.zapny_talk_to_me.catalog import find_devices, suggest_alert
+from custom_components.zapny_talk_to_me.templates import TEMPLATES
 from custom_components.zapny_talk_to_me.texts import (
+    button,
     format_duration,
+    join_names,
     render,
     suggestions,
+    title,
 )
 
 
@@ -26,6 +30,9 @@ def names(found, template, group="match"):
         ("binary_sensor.a", "Vchodové dvere", "door", "door"),
         ("binary_sensor.a", "Chladnička dvere", "door", "fridge"),
         ("binary_sensor.a", "Freezer door", "opening", "fridge"),
+        ("binary_sensor.a", "Spálňa", "window", "window"),
+        ("lock.a", "Vchod", None, "lock"),
+        ("calendar.a", "Narodeniny", None, "event"),
         ("calendar.a", "Vývoz odpadu", None, "waste"),
         ("calendar.a", "Waste Collection", None, "waste"),
     ],
@@ -35,14 +42,13 @@ async def test_recognised(home, entity_id, name, device_class, template):
         entity_id, "off", {"friendly_name": name, "device_class": device_class}
     )
     found = find_devices(home.hass)
-    for key in found:
+    for key in ("gate", "door", "window", "fridge", "lock", "waste", "event"):
         assert (entity_id in names(found, key)) is (key == template)
 
 
 @pytest.mark.parametrize(
     ("entity_id", "name", "device_class"),
     [
-        ("binary_sensor.a", "Okno", "window"),
         ("binary_sensor.a", "Pohyb pri bráne", "motion"),
         ("cover.a", "Žalúzie", "blind"),
         ("sensor.a", "Teplota chladničky", "temperature"),
@@ -53,7 +59,7 @@ async def test_not_offered(home, entity_id, name, device_class):
         entity_id, "off", {"friendly_name": name, "device_class": device_class}
     )
     found = find_devices(home.hass)
-    for template in found:
+    for template in ("gate", "door", "window", "fridge", "evening", "waste", "bell"):
         assert entity_id not in names(found, template)
         assert entity_id not in names(found, template, "other")
 
@@ -95,13 +101,16 @@ async def test_suggestion_is_off_and_saves_nothing(home):
         ("gate", "Garážové vráta", "sk", "Garážové vráta sú otvorené."),
         ("door", "Vchodové dvere kontakt", "sk", "Vchodové dvere sú otvorené."),
         ("fridge", "Fridge sensor", "sk", "Chladnička je otvorená."),
+        ("fridge", "Mraznička kontakt", "sk", "Mraznička je otvorená."),
+        ("window", "Spálňa", "sk", "Okno Spálňa je otvorené."),
+        ("light", "Lampa", "sk", "Lampa: stále sa svieti."),
         ("door", "Front door sensor", "en", "The front door is open."),
         ("fridge", "Kitchen fridge", "en", "The fridge is open."),
         ("gate", "Gate", "de", "The gate is open."),
     ],
 )
 def test_sentences(template, name, language, first):
-    assert suggestions(template, name, language)[0] == first
+    assert suggestions(template, name, language)[1] == first
 
 
 @pytest.mark.parametrize(
@@ -128,6 +137,62 @@ def test_durations(seconds, slovak, spoken, english):
     assert format_duration(seconds, "en") == english
 
 
+def test_names_are_joined():
+    names = ["Okno", "Dvere", "Brána", "A", "B", "C"]
+    assert join_names(names[:1], "sk") == "Okno"
+    assert join_names(names[:3], "sk") == "Okno, Dvere a Brána"
+    assert join_names(names, "en") == "Okno, Dvere, Brána, A and 2 more"
+
+
+@pytest.mark.parametrize("language", ["en", "sk"])
+@pytest.mark.parametrize("template", list(TEMPLATES))
+def test_every_alert_has_sentences_that_leave_nothing_unfilled(template, language):
+    sentences = suggestions(template, "Spálňa", language)
+    assert len(set(sentences)) == 4
+    for sentence in sentences:
+        text = render(sentence, language, seconds=60, event="E", names="N", value="1 %")
+        assert "{" not in text
+        assert text[0].isupper() and text[-1] in ".!?"
+    assert title(template, language) and len(button(template, language)) <= 40
+
+
+@pytest.mark.parametrize("template", list(TEMPLATES))
+async def test_every_alert_can_be_suggested(home, template):
+    rules = TEMPLATES[template]
+    for domain in ("climate", "weather"):
+        home.hass.states.async_set(f"{domain}.a", "off")
+    entity_id = f"{rules.domains[0]}.b"
+    home.hass.states.async_set(entity_id, "1", {"unit_of_measurement": "°C"})
+    result = suggest_alert(home.hass, template, entity_id, "sk", home.manager.settings)[
+        "alert"
+    ]
+    assert result["enabled"] is False
+    home.set_speaker()
+    result["speakers"] = [{"entity_id": "media_player.kitchen", "volume": None}]
+    saved = await home.manager.async_save_alert(result)
+    await home.manager.async_set_enabled(saved["id"], True)
+    home.manager.test_alert(saved)
+    await home.settle()
+    assert "{" not in home.said[0]
+
+
 def test_both_spellings_work():
     assert render("{duration}/{trvanie}", "sk", seconds=300) == "5 minút/5 minút"
     assert render("{event}/{udalosť}", "sk", event="Sklo") == "Sklo/Sklo"
+
+
+async def test_washer_is_not_called_washer_power(hass) -> None:
+    """The plug's measured value is left out of the sentence."""
+    hass.states.async_set(
+        "sensor.washer_power",
+        "1",
+        {
+            "friendly_name": "Práčka výkon",
+            "device_class": "power",
+            "unit_of_measurement": "W",
+        },
+    )
+    settings = {"speakers": [], "path": "", "popup_seconds": 0, "phones": []}
+    result = suggest_alert(hass, "machine", "sensor.washer_power", "sk", settings)
+    assert "Práčka" in result["alert"]["sentence"]
+    assert "výkon" not in result["alert"]["sentence"]

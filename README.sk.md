@@ -14,9 +14,16 @@ Integrácia nájde v dome vhodné zariadenia a ponúkne len upozornenia, ktoré 
 
 Táto verzia pozná:
 
-- otvorenú bránu, garáž alebo dvere
-- otvorenú chladničku alebo mrazničku
-- zajtrajší vývoz smetí z kalendára alebo zo senzora s dátumom
+- **Dvere a okná:** otvorená brána, dvere alebo okno, odomknuté dvere, večerná kontrola, niečo ostalo otvorené a nikto nie je doma, otvorené okno pri kúrení alebo v daždi
+- **Bezpečnosť:** únik vody, dym, oxid uhoľnatý, plyn, nezapnutý alarm v prázdnom dome
+- **Svetlá a spotrebiče:** svetlo svieti pridlho, cez deň alebo v prázdnom dome, hotová práčka, sušička či umývačka, zabudnutý spotrebič, televízor alebo kúrenie v prázdnom dome
+- **Kuchyňa, vzduch a teplo:** otvorená alebo teplá chladnička, teplá mraznička, vydýchaný vzduch, prach, vlhko, sucho, zima, teplo, mráz vonku
+- **Ľudia a kalendár:** niekto prišiel domov, niekto zvoní, prišla pošta, zajtrajší vývoz smetí, zajtrajšia udalosť
+- **Údržba:** slabá batéria, nedostupné zariadenie, zaseknutý vysávač alebo kosačka, smädné rastliny, nabité auto
+
+Návrhy sú zoradené podľa týchto skupín a dajú sa zúžiť na jednu miestnosť. Niektoré upozornenia sledujú naraz viac zariadení, napríklad všetky svetlá.
+
+**Bezpečnostné upozornenia sú len správa navyše.** Nenahrádzajú skutočný detektor s vlastnou sirénou.
 
 Pri každom upozornení si zvolíš:
 
@@ -50,8 +57,8 @@ Bez Marketplace skopíruj priečinok `custom_components/zapny_talk_to_me` do `cu
 
 ## Prvé upozornenie
 
-1. Otvor **Návrhy** a pri upozornení zvoľ **Nastaviť**.
-2. Vyber vetu a uprav si ju. Namiesto `{trvanie}` dom povie, ako dlho problém trvá, namiesto `{udalosť}` názov udalosti z kalendára.
+1. Otvor **Návrhy** a pri upozornení ťukni na zariadenie alebo na **Nastaviť**.
+2. Vyber vetu a uprav si ju. Namiesto `{trvanie}` dom povie, ako dlho problém trvá, namiesto `{udalosť}` názov udalosti z kalendára, namiesto `{zoznam}` ktoré zariadenia to sú a namiesto `{hodnota}` nameranú hodnotu.
 3. Vyber reproduktor a stlač **Vyskúšať**.
 4. Stlač **Uložiť** a potom **Zapnúť**.
 

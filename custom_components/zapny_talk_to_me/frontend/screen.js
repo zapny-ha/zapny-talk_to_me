@@ -149,7 +149,7 @@ class Popups {
       h(
         "div",
         { class: "body" },
-        h("div", { class: "head" }, h("span", { class: "sign" }, icon(popup.template, 32)), h("h2", {}, popup.text)),
+        h("div", { class: "head" }, h("span", { class: "sign" }, icon(popup.icon, 32)), h("h2", {}, popup.text)),
         h(
           "div",
           { class: "buttons" },

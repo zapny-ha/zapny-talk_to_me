@@ -14,9 +14,16 @@ The integration looks for suitable devices in your home and offers only the aler
 
 This version has:
 
-- an open gate, garage or door
-- an open fridge or freezer
-- bin collection tomorrow, from a calendar or from a sensor with a date
+- **Doors and windows:** a gate, door or window left open, a door not locked, an evening check, something open and nobody is home, a window open while heating or in the rain
+- **Safety:** water leak, smoke, carbon monoxide, gas, alarm not set in an empty home
+- **Lights and appliances:** a light on for too long, during the day or in an empty home, a washer, dryer or dishwasher that is done, an appliance left on, a TV or heating on in an empty home
+- **Kitchen, air and temperature:** a fridge open or too warm, a freezer too warm, stale air, dust, too humid, too dry, cold, hot, frost outside
+- **People and calendar:** someone came home, someone is at the door, the post is here, bin collection tomorrow, an event tomorrow
+- **Looking after things:** low battery, a device not available, a vacuum or mower that is stuck, thirsty plants, a charged car
+
+Suggestions are sorted into these groups and you can narrow them down to one room. Some alerts watch several devices at once, for example all the lights.
+
+**Safety alerts are only an extra message.** They do not replace a real detector with its own siren.
 
 For each alert you choose:
 
@@ -50,8 +57,8 @@ Without Marketplace, copy the folder `custom_components/zapny_talk_to_me` into `
 
 ## Your first alert
 
-1. Open **Suggestions** and choose **Set up** next to an alert.
-2. Pick a sentence and change it as you like. `{duration}` is replaced by how long the problem lasts, `{event}` by the name of the calendar event.
+1. Open **Suggestions** and tap a device or **Set up** next to an alert.
+2. Pick a sentence and change it as you like. `{duration}` is replaced by how long the problem lasts, `{event}` by the name of the calendar event, `{list}` by the devices it is about and `{value}` by the measured value.
 3. Pick a speaker and press **Try it**.
 4. Press **Save**, then **Switch on**.
 

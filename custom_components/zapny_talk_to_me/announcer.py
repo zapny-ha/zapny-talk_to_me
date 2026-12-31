@@ -21,7 +21,8 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import DOMAIN, MODE_SILENT, MODE_SOUND, NAME, STATIC_URL
-from .texts import render
+from .templates import TEMPLATES, number
+from .texts import clean_name, format_value, join_names, render
 
 if TYPE_CHECKING:
     from .manager import Manager
@@ -59,6 +60,7 @@ class Announcer:
         *,
         seconds: float,
         event: str = "",
+        who: list[str] | None = None,
         quiet: bool = False,
         navigate: bool = True,
         phones: bool = True,
@@ -67,10 +69,14 @@ class Announcer:
     ) -> None:
         """Announce an alert everywhere the user asked for."""
         language = self.manager.language
-        text = render(alert["sentence"], language, seconds=seconds, event=event)
-        spoken = render(
-            alert["sentence"], language, seconds=seconds, event=event, spoken=True
-        )
+        values = {
+            "seconds": seconds,
+            "event": event,
+            "names": self._names(who or [alert["entity_id"]], language),
+            "value": self._value(who or [alert["entity_id"]], language),
+        }
+        text = render(alert["sentence"], language, **values)
+        spoken = render(alert["sentence"], language, **values, spoken=True)
         _LOGGER.debug("Announcing %s (quiet: %s)", alert["id"], quiet)
 
         if alert["mode"] != MODE_SILENT and not quiet:
@@ -88,6 +94,26 @@ class Announcer:
             if not test:
                 self.manager.remember_mobile(alert)
             self.manager.create_task(self._notify_phones(alert, text), "phones")
+
+    def _names(self, who: list[str], language: str) -> str:
+        states = [self.hass.states.get(entity_id) for entity_id in who]
+        return join_names(
+            [
+                clean_name(state.name if state else entity_id)
+                for state, entity_id in zip(states, who, strict=True)
+            ],
+            language,
+        )
+
+    def _value(self, who: list[str], language: str) -> str:
+        state = self.hass.states.get(who[0])
+        value = number(state) if state else None
+        if value is None:
+            return "?"
+        unit = state.attributes.get(
+            "temperature_unit" if state.domain == "weather" else "unit_of_measurement"
+        )
+        return format_value(value, unit or "", language)
 
     @callback
     def clear(self, alert: dict[str, Any]) -> None:
@@ -333,7 +359,7 @@ class Announcer:
         self._popups[popup_id] = {
             "id": popup_id,
             "key": uuid.uuid4().hex,
-            "template": alert["template"],
+            "icon": TEMPLATES[alert["template"]].icon or alert["template"],
             "text": text,
             "button": alert["popup"]["button"],
             "path": alert["path"],

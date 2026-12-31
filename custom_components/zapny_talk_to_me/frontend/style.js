@@ -60,6 +60,7 @@ section { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; 
 .title div { min-width: 0; }
 .field { flex: 1 1 180px; min-width: 0; }
 .field.wide { flex: 2 1 300px; }
+section > .field.wide { flex: none; }
 .field label, .field .label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
 input:not([type="checkbox"], [type="radio"]), select, textarea { width: 100%; min-height: 44px; padding: 0 12px;
   border: 1px solid var(--field-line); border-radius: 7px; background: var(--field); color: var(--text);
@@ -92,11 +93,24 @@ input[type="checkbox"]:not([role]), input[type="radio"] { width: 18px; height: 1
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px;
   margin: 0 0 28px; }
 .idea { padding: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.idea > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.idea > div { min-width: 0; }
+.idea > p { flex: 1; overflow-wrap: anywhere; }
+.idea .what { display: flex; gap: 12px; align-items: center; }
+.idea.off > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .idea svg { color: var(--blue-text); }
 .idea b { font-size: 16px; }
 .idea.off { border-style: dashed; background: none; }
 .idea.off svg { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--field-line);
+  background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; text-align: left;
+  overflow-wrap: anywhere; max-width: 100%; }
+.chip:hover { background: var(--blue-soft); }
+.chip.used { color: var(--muted); border-style: dashed; }
+.chip.more { border-color: transparent; color: var(--blue-text); font-weight: 600; }
+.more { margin-top: 8px; }
+.intro { margin: -4px 0 20px; }
+.ideas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .part { font-size: 17px; margin: 0 0 12px; }
 .note { padding: 12px 16px; border-radius: 10px; background: var(--blue-soft); font-size: 14px;
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 14px; }
