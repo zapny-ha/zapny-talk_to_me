@@ -1,0 +1,5 @@
+pytest-homeassistant-custom-component==0.13.375
+# The test kit replaces parts of this library; use the version that belongs to
+# the same Home Assistant release (2026.10.4).
+habluetooth==7.1.2
+ruff

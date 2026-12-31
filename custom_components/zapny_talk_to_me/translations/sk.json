@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Dom ti bude vedieť povedať o otvorenej bráne, dverách či chladničke a o zajtrajšom vývoze smetí. Po pridaní otvor Talk to Me v bočnom menu. Nič sa nezapne, kým to nezapneš."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Už je pridané."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "Všetky upozornenia"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Vyskúšať: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Aktívne: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "Toto upozornenie nie je úplné. Otvor Talk to Me a skontroluj ho."
+    }
+  }
+}

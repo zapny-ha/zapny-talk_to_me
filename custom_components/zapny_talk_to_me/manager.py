@@ -1,0 +1,274 @@
+"""Keep alerts and settings, and run what is switched on."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Coroutine
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
+from homeassistant.helpers.storage import Store
+import voluptuous as vol
+
+from .announcer import Announcer
+from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
+from .engine import Runner
+from .models import ALERT_SCHEMA, SETTINGS_SCHEMA, validate_alert
+from .texts import pick_language
+
+_LOGGER = logging.getLogger(__name__)
+
+# A change of these means that a new problem is being watched.
+WATCHED = ("template", "entity_id", "at", "filter")
+
+
+class Manager:
+    """The heart of the integration."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        """Prepare an empty home."""
+        self.hass = hass
+        self.entry = entry
+        self.settings: dict[str, Any] = SETTINGS_SCHEMA({})
+        self.alerts: dict[str, dict[str, Any]] = {}
+        self.runtime: dict[str, dict[str, Any]] = {}
+        self.announcer = Announcer(hass, self)
+        self._runners: dict[str, Runner] = {}
+        self._config_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_CONFIG)
+        self._runtime_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_RUNTIME)
+        self._listeners: set[Callable[[str | None], None]] = set()
+        self.stop_listeners: set[Callable[[], None]] = set()
+        self._started = False
+
+    # -- life cycle --------------------------------------------------------
+
+    async def async_load(self) -> None:
+        """Read what was saved."""
+        stored = await self._config_store.async_load() or {}
+        try:
+            self.settings = SETTINGS_SCHEMA(stored.get("settings", {}))
+        except vol.Invalid as err:
+            _LOGGER.error("Saved settings are not valid, using defaults: %s", err)
+        for data in stored.get("alerts", []):
+            try:
+                alert = ALERT_SCHEMA(data)
+            except vol.Invalid as err:
+                _LOGGER.error("A saved alert is not valid and is skipped: %s", err)
+                continue
+            self.alerts[alert["id"]] = alert
+        runtime = (await self._runtime_store.async_load() or {}).get("alerts", {})
+        self.runtime = {
+            alert_id: record
+            for alert_id, record in runtime.items()
+            if alert_id in self.alerts
+        }
+
+    @callback
+    def async_start(self) -> None:
+        """Start watching once all devices had a chance to appear."""
+        if self.hass.state is CoreState.running:
+            self._start_all()
+            return
+
+        @callback
+        def started(_event: Any) -> None:
+            self._start_all()
+
+        self.entry.async_on_unload(
+            self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STARTED, started)
+        )
+
+    @callback
+    def _start_all(self) -> None:
+        self._started = True
+        for alert_id in self.alerts:
+            self._sync(alert_id)
+
+    async def async_stop(self) -> None:
+        """Stop watching, but remember what was said."""
+        self._started = False
+        for runner in self._runners.values():
+            runner.stop()
+        self._runners.clear()
+        self.announcer.stop()
+        for listener in list(self.stop_listeners):
+            listener()
+        self.stop_listeners.clear()
+        await self._runtime_store.async_save({"alerts": self.runtime})
+
+    async def async_remove_data(self) -> None:
+        """Delete everything that was saved."""
+        await self._config_store.async_remove()
+        await self._runtime_store.async_remove()
+
+    @callback
+    def create_task(self, coro: Coroutine, name: str) -> None:
+        """Run something in the background until the integration is unloaded."""
+        self.entry.async_create_background_task(
+            self.hass, coro, f"zapny_talk_to_me {name}"
+        )
+
+    # -- runners -----------------------------------------------------------
+
+    def is_running(self, runner: Runner) -> bool:
+        """Is this runner still the current one?"""
+        return self._runners.get(runner.alert["id"]) is runner
+
+    def is_active(self, alert_id: str) -> bool:
+        """Is the problem there right now?"""
+        runner = self._runners.get(alert_id)
+        return bool(runner and runner.active)
+
+    def runner(self, alert_id: str) -> Runner | None:
+        """Return the runner of an alert that is switched on."""
+        return self._runners.get(alert_id)
+
+    @callback
+    def _sync(self, alert_id: str, *, fresh: bool = False) -> None:
+        """Make the runner match the alert."""
+        if not self._started:
+            return
+        alert = self.alerts.get(alert_id)
+        wanted = bool(alert and alert["enabled"] and self.settings["enabled"])
+        old = self._runners.pop(alert_id, None)
+        if old:
+            old.stop(forget=fresh or not wanted)
+        if not wanted:
+            self.runtime.pop(alert_id, None)
+            return
+        runner = Runner(self.hass, self, alert)
+        if old:
+            runner.active = old.active
+        self._runners[alert_id] = runner
+        if fresh and alert["template"] == "waste":
+            # A restart in the evening must still remind; setting up must not.
+            runner.skip_today()
+        runner.start()
+
+    # -- changes -----------------------------------------------------------
+
+    async def async_save_alert(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Add or change an alert. A new one is always switched off."""
+        alert = validate_alert(data)
+        old = self.alerts.get(alert["id"])
+        alert["enabled"] = old["enabled"] if old else False
+        self.alerts[alert["id"]] = alert
+        await self._async_save_config()
+        fresh = old is None or any(old[key] != alert[key] for key in WATCHED)
+        self._sync(alert["id"], fresh=fresh)
+        self.notify_alert(None)
+        return alert
+
+    async def async_delete_alert(self, alert_id: str) -> None:
+        """Delete an alert."""
+        if alert_id not in self.alerts:
+            return
+        alert = self.alerts[alert_id]
+        if runner := self._runners.pop(alert_id, None):
+            runner.stop(forget=True)
+        del self.alerts[alert_id]
+        self.announcer.clear(alert)
+        await self._async_save_config()
+        self.notify_alert(None)
+
+    async def async_set_enabled(self, alert_id: str | None, enabled: bool) -> None:
+        """Switch one alert, or all of them."""
+        if alert_id is None:
+            if self.settings["enabled"] == enabled:
+                return
+            self.settings = {**self.settings, "enabled": enabled}
+            changed = list(self.alerts)
+        else:
+            alert = self.alerts[alert_id]
+            if alert["enabled"] == enabled:
+                return
+            if enabled:
+                validate_alert(alert)
+            self.alerts[alert_id] = {**alert, "enabled": enabled}
+            changed = [alert_id]
+        await self._async_save_config()
+        for item in changed:
+            self._sync(item, fresh=True)
+        self.notify_alert(None)
+
+    async def async_save_settings(self, data: dict[str, Any]) -> None:
+        """Change the settings, apart from the main switch."""
+        self.settings = SETTINGS_SCHEMA({**data, "enabled": self.settings["enabled"]})
+        await self._async_save_config()
+        for alert_id in self.alerts:
+            self._sync(alert_id)
+        self.notify_alert(None)
+
+    async def _async_save_config(self) -> None:
+        await self._config_store.async_save(
+            {"settings": self.settings, "alerts": list(self.alerts.values())}
+        )
+
+    @callback
+    def save_runtime(self) -> None:
+        """Remember soon what was said."""
+        self._runtime_store.async_delay_save(lambda: {"alerts": self.runtime}, 1)
+
+    @callback
+    def test_alert(self, alert: dict[str, Any], *, only_speakers: bool = False) -> None:
+        """Announce now, also at night and when the alert is switched off."""
+        example = self.runtime.get(alert["id"], {}).get("event") or (
+            "Plasty" if self.language == "sk" else "Plastic"
+        )
+        self.announcer.announce(
+            alert,
+            seconds=max(alert["delay"], 60),
+            event=example,
+            test=True,
+            only_speakers=only_speakers,
+        )
+
+    # -- phones that have a message ---------------------------------------
+
+    @callback
+    def remember_mobile(self, alert: dict[str, Any]) -> None:
+        """Note which phones got a message, to be able to take it back."""
+        record = self.runtime.setdefault(alert["id"], {})
+        record["phones"] = sorted(
+            {*record.get("phones", []), *alert["mobile"]["targets"]}
+        )
+        self.save_runtime()
+
+    @callback
+    def forget_mobile(self, alert: dict[str, Any]) -> list[str]:
+        """Return the phones that got a message, and forget them."""
+        return self.runtime.get(alert["id"], {}).pop("phones", [])
+
+    # -- what others need to know -----------------------------------------
+
+    @property
+    def language(self) -> str:
+        """Return the language of the sentences."""
+        return pick_language(self.settings["language"] or self.hass.config.language)
+
+    @property
+    def voice(self) -> str | None:
+        """Return the text-to-speech entity to use."""
+        if self.settings["tts"]:
+            return self.settings["tts"]
+        voices = sorted(self.hass.states.async_entity_ids("tts"))
+        return voices[0] if voices else None
+
+    @callback
+    def add_listener(self, listener: Callable[[str | None], None]) -> CALLBACK_TYPE:
+        """Call the listener with an alert id, or None when more changed."""
+        self._listeners.add(listener)
+
+        @callback
+        def remove() -> None:
+            self._listeners.discard(listener)
+
+        return remove
+
+    @callback
+    def notify_alert(self, alert_id: str | None) -> None:
+        """Tell entities and panels that something changed."""
+        for listener in list(self._listeners):
+            listener(alert_id)

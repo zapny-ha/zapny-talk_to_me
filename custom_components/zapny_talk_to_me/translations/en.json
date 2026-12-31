@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Your home will be able to tell you about an open gate, door or fridge and about tomorrow's bin collection. After adding it, open Talk to Me in the sidebar. Nothing is switched on until you do it."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already set up."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "All alerts"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Try: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Active: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "This alert is not complete. Open Talk to Me and check it."
+    }
+  }
+}
