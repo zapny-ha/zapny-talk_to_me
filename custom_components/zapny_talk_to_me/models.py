@@ -105,6 +105,8 @@ ALERT_SCHEMA = vol.Schema(
             (MODE_VOICE, MODE_SOUND, MODE_SILENT)
         ),
         vol.Optional("sound", default="chime"): vol.In(SOUNDS),
+        # A short tone before the sentence.
+        vol.Optional("chime", default=False): bool,
         vol.Required("sentence"): vol.All(_text(300), vol.Length(min=1)),
         vol.Optional("speakers", default=list): vol.All(
             [SPEAKER_SCHEMA], vol.Length(max=20)

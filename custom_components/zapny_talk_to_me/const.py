@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "zapny_talk_to_me"
 NAME: Final = "Zapny Talk to Me"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 
 STORAGE_VERSION: Final = 1
 STORAGE_KEY_CONFIG: Final = f"{DOMAIN}.config"
@@ -16,6 +16,8 @@ PANEL_URL_PATH: Final = "zapny-talk-to-me"
 PANEL_ELEMENT: Final = "zapny-talk-to-me-panel"
 PANEL_TITLE: Final = "Talk to Me"
 PANEL_ICON: Final = "zapny:talk-to-me"
+# Pages that were open before the integration started do not know our icon yet.
+PANEL_ICON_FALLBACK: Final = "mdi:home-sound-out"
 
 # The version is part of the path, so that browsers never mix files of two versions.
 STATIC_URL: Final = f"/{DOMAIN}_static/{VERSION}"

@@ -3,6 +3,7 @@
 import { h } from "./dom.js";
 import { longTime, shortTime, translator } from "./i18n.js";
 import { icon } from "./icons.js";
+import "./screen.js"; // Also for a page that was open before the integration was added.
 import { allowNavigate, allowPopups, mayNavigate, mayShowPopups } from "./local.js";
 import { STYLE } from "./style.js";
 
@@ -905,6 +906,22 @@ class TalkPanel extends HTMLElement {
         draft.mode === "voice" &&
           h("button", { class: "button", onclick: () => this.tryIt(true) }, icon("play", 18), t("listen")),
       ),
+      draft.mode === "voice" &&
+        h(
+          "div",
+          { class: "choice" },
+          h(
+            "label",
+            {},
+            h("input", {
+              type: "checkbox",
+              id: "chime",
+              checked: Boolean(draft.chime),
+              onchange: (event) => this.change({ chime: event.target.checked }, false),
+            }),
+            h("span", {}, h("b", {}, t("chime")), h("span", { class: "muted small" }, t("chime_text"))),
+          ),
+        ),
       h(
         "p",
         { class: "muted", id: "example" },

@@ -15,6 +15,20 @@ window.customIcons.zapny = {
   })(window.customIcons.zapny?.getIcon),
 };
 
+// The sidebar may be drawn before this file arrives, and Home Assistant does not
+// look for a missing icon again. Ask it to.
+function repairIcons(root = document) {
+  for (const element of root.querySelectorAll("*")) {
+    if (element.localName === "ha-icon" && element.icon === "zapny:talk-to-me" && !element._path) {
+      element.icon = "mdi:home-sound-out";
+      element.updateComplete?.then(() => {
+        element.icon = "zapny:talk-to-me";
+      });
+    }
+    if (element.shadowRoot) repairIcons(element.shadowRoot);
+  }
+}
+
 const STYLE = `
 dialog { border: 0; padding: 16px; margin: auto; background: none; box-sizing: border-box;
   width: 100%; max-width: 492px; max-height: 100dvh; overflow: auto; outline: none;
@@ -197,3 +211,4 @@ async function start() {
 }
 
 start();
+for (const delay of [0, 1500, 5000]) setTimeout(() => repairIcons(), delay);

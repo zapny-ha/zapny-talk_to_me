@@ -62,6 +62,7 @@ To let a tablet on the wall switch views, open **Talk to Me → Settings → Thi
 - **Quiet hours** are 22:00 to 6:30 at first. Speakers and screens stay calm, and a problem that is still there in the morning is said once. Phones get their notification at night as well. You can let a single alert speak at night.
 - **A device that is not available is not reported as open.** If it comes back within 10 minutes, the alert carries on. After a longer outage it starts over.
 - **After a restart** the home does not repeat what it has already said.
+- **A tone before the sentence** is off. You can switch it on for each alert. Music Assistant rings a bell before every announcement by default, and the integration asks it not to.
 - **When no chosen speaker works**, you find the message among the notifications in Home Assistant.
 - **Hiding a pop-up** hides it on all screens.
 - **Everyone in the household** can switch alerts, try them and hide pop-ups. Only administrators can change or delete them.
