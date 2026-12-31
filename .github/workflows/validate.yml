@@ -31,3 +31,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # Topics are set on GitHub by the owner, not in the code. They matter only
+          # for being listed in Marketplace by default.
+          ignore: topics
