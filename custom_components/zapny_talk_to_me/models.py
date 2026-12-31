@@ -1,0 +1,192 @@
+"""What an alert and the settings look like, and how they are checked."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+import uuid
+
+import voluptuous as vol
+
+from .const import (
+    MODE_SILENT,
+    MODE_SOUND,
+    MODE_VOICE,
+    QUIET_DEFAULT,
+    QUIET_MORNING,
+    QUIET_MUTE,
+    QUIET_SPEAK,
+    SOUNDS,
+)
+
+TEMPLATES = ("gate", "door", "fridge", "waste")
+
+_TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+_PHONE = re.compile(r"^mobile_app_[a-z0-9_]+$")
+
+
+def _time(value: Any) -> str:
+    if not isinstance(value, str) or not _TIME.match(value):
+        raise vol.Invalid("expected a time such as 19:00")
+    return value
+
+
+def _entity(*domains: str):
+    def check(value: Any) -> str:
+        if not isinstance(value, str) or not _ENTITY.match(value):
+            raise vol.Invalid("expected an entity")
+        if value.split(".", 1)[0] not in domains:
+            raise vol.Invalid(f"expected an entity from {', '.join(domains)}")
+        return value
+
+    return check
+
+
+def _phone(value: Any) -> str:
+    # Only phones: this must never become a way to call any notify action.
+    if not isinstance(value, str) or not _PHONE.match(value):
+        raise vol.Invalid("expected a phone with the Home Assistant app")
+    return value
+
+
+def _path(value: Any) -> str:
+    """Accept only a path inside this Home Assistant."""
+    if not isinstance(value, str):
+        raise vol.Invalid("expected a path")
+    value = value.strip()
+    if value and (
+        not value.startswith("/")
+        or value.startswith("//")
+        or "\\" in value
+        or any(ord(char) < 32 for char in value)
+    ):
+        raise vol.Invalid("expected a path such as /lovelace/gate")
+    return value
+
+
+def _text(limit: int):
+    return vol.All(str, vol.Strip, vol.Length(max=limit))
+
+
+_VOLUME = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=1)))
+
+SPEAKER_SCHEMA = vol.Schema(
+    {
+        vol.Required("entity_id"): _entity("media_player"),
+        vol.Optional("volume", default=None): _VOLUME,
+    }
+)
+
+ALERT_SCHEMA = vol.Schema(
+    {
+        vol.Optional("id", default=lambda: uuid.uuid4().hex): vol.Match(
+            r"^[a-z0-9]{8,40}$"
+        ),
+        vol.Required("template"): vol.In(TEMPLATES),
+        vol.Required("name"): vol.All(_text(80), vol.Length(min=1)),
+        vol.Optional("enabled", default=False): bool,
+        vol.Required("entity_id"): _entity(
+            "binary_sensor", "cover", "calendar", "sensor"
+        ),
+        # Watching a state: how long it has to last.
+        vol.Optional("delay", default=600): vol.All(int, vol.Range(min=0, max=86400)),
+        # Waste collection: when to remind, and which calendar events count.
+        vol.Optional("at", default="19:00"): _time,
+        vol.Optional("filter", default=""): _text(120),
+        vol.Optional("window", default=None): vol.Any(
+            None, vol.Schema({vol.Required("from"): _time, vol.Required("to"): _time})
+        ),
+        vol.Optional("repeat_count", default=1): vol.All(int, vol.Range(min=1, max=20)),
+        vol.Optional("repeat_interval", default=600): vol.All(
+            int, vol.Range(min=60, max=86400)
+        ),
+        vol.Optional("mode", default=MODE_VOICE): vol.In(
+            (MODE_VOICE, MODE_SOUND, MODE_SILENT)
+        ),
+        vol.Optional("sound", default="chime"): vol.In(SOUNDS),
+        vol.Required("sentence"): vol.All(_text(300), vol.Length(min=1)),
+        vol.Optional("speakers", default=list): vol.All(
+            [SPEAKER_SCHEMA], vol.Length(max=20)
+        ),
+        vol.Optional("quiet", default=QUIET_DEFAULT): vol.In(
+            (QUIET_DEFAULT, QUIET_MUTE, QUIET_MORNING, QUIET_SPEAK)
+        ),
+        # Where the pop-up button, the phone notification and the screen lead.
+        vol.Optional("path", default=""): _path,
+        vol.Optional("popup", default=dict): vol.Schema(
+            {
+                vol.Optional("enabled", default=True): bool,
+                # 0 = as long as the problem lasts.
+                vol.Optional("seconds", default=120): vol.All(
+                    int, vol.Range(min=0, max=86400)
+                ),
+                vol.Optional("button", default=""): _text(40),
+            }
+        ),
+        vol.Optional("navigate", default=False): bool,
+        vol.Optional("mobile", default=dict): vol.Schema(
+            {
+                vol.Optional("enabled", default=False): bool,
+                vol.Optional("targets", default=list): vol.All(
+                    [_phone], vol.Length(max=20)
+                ),
+            }
+        ),
+    }
+)
+
+SETTINGS_SCHEMA = vol.Schema(
+    {
+        vol.Optional("enabled", default=True): bool,
+        vol.Optional("language", default=""): vol.In(("", "en", "sk")),
+        vol.Optional("tts", default=""): vol.Any("", _entity("tts")),
+        vol.Optional("speakers", default=list): vol.All(
+            [SPEAKER_SCHEMA], vol.Length(max=20)
+        ),
+        vol.Optional("quiet", default=dict): vol.Schema(
+            {
+                vol.Optional("enabled", default=True): bool,
+                vol.Optional("from", default="22:00"): _time,
+                vol.Optional("to", default="06:30"): _time,
+                vol.Optional("policy", default=QUIET_MORNING): vol.In(
+                    (QUIET_MUTE, QUIET_MORNING)
+                ),
+            }
+        ),
+        vol.Optional("popup_seconds", default=120): vol.All(
+            int, vol.Range(min=0, max=86400)
+        ),
+        vol.Optional("path", default=""): _path,
+        vol.Optional("phones", default=list): vol.All([_phone], vol.Length(max=20)),
+    }
+)
+
+
+class AlertError(Exception):
+    """The alert cannot work as it is; the code is translated in the panel."""
+
+    def __init__(self, code: str) -> None:
+        """Keep the code."""
+        super().__init__(code)
+        self.code = code
+
+
+def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
+    """Return a complete alert, or raise when it could never reach anyone."""
+    alert = ALERT_SCHEMA(data)
+    domain = alert["entity_id"].split(".", 1)[0]
+    if (alert["template"] == "waste") != (domain in ("calendar", "sensor")):
+        raise AlertError("wrong_device")
+    if alert["navigate"] and not alert["path"]:
+        raise AlertError("no_view")
+    if alert["mobile"]["enabled"] and not alert["mobile"]["targets"]:
+        raise AlertError("no_phone")
+    if alert["mode"] == MODE_SILENT:
+        if not (
+            alert["popup"]["enabled"] or alert["mobile"]["enabled"] or alert["navigate"]
+        ):
+            raise AlertError("nowhere")
+    elif not alert["speakers"]:
+        raise AlertError("no_speaker")
+    return alert

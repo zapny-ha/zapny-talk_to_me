@@ -1,0 +1,15 @@
+{
+  "domain": "zapny_talk_to_me",
+  "name": "Zapny Talk to Me",
+  "after_dependencies": ["calendar", "lovelace", "media_player", "mobile_app", "notify", "tts"],
+  "codeowners": ["@stanogustafik"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "persistent_notification", "websocket_api"],
+  "documentation": "https://github.com/zapny-ha/zapny-talk_to_me",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/zapny-ha/zapny-talk_to_me/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
