@@ -14,14 +14,14 @@ The integration looks for suitable devices in your home and offers only the aler
 
 This version has:
 
-- **Doors and windows:** a gate, door or window left open, a door not locked, an evening check, something open and nobody is home, a window open while heating or in the rain
+- **Doors and windows:** a gate, door or window left open, blinds open after dark, a door not locked, an evening check, something open and nobody is home, a window open while heating or in the rain
 - **Safety:** water leak, smoke, carbon monoxide, gas, alarm not set in an empty home
 - **Lights and appliances:** a light on for too long, during the day or in an empty home, a washer, dryer or dishwasher that is done, an appliance left on, a TV or heating on in an empty home
 - **Kitchen, air and temperature:** a fridge open or too warm, a freezer too warm, stale air, dust, too humid, too dry, cold, hot, frost outside
 - **People and calendar:** someone came home, someone is at the door, the post is here, bin collection tomorrow, an event tomorrow
 - **Looking after things:** low battery, a device not available, a vacuum or mower that is stuck, thirsty plants, a charged car
 
-Suggestions are sorted into these groups and you can narrow them down to one room. Some alerts watch several devices at once, for example all the lights.
+Suggestions are sorted into these groups and you can narrow them down to one room. Lights, switches and players that nobody has used lately wait behind a button. Some alerts watch several devices at once, for example all the lights.
 
 **Safety alerts are only an extra message.** They do not replace a real detector with its own siren.
 
@@ -76,6 +76,7 @@ To let a tablet on the wall switch views, open **Talk to Me → Settings → Thi
 - Each alert also has a switch, a button and a sensor you can use on a dashboard or in your own automations.
 - If your browser runs in the background, for example on a locked phone, no pop-up appears there. Use the phone notification for that.
 - **A screen that allows switching** is remembered under the name you give it. It is forgotten when it has not been used for 30 days and no alert needs it.
+- **Names:** the home can say a device differently than Home Assistant calls it. When the home speaks Slovak, usual English names come with a suggested Slovak one, and you can change it. Nothing is renamed in Home Assistant.
 
 ## Privacy
 

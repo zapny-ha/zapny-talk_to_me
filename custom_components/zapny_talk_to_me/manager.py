@@ -18,7 +18,8 @@ from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
 from .engine import Runner
 from .models import ALERT_SCHEMA, SCREEN_SCHEMA, SETTINGS_SCHEMA, validate_alert
 from .templates import CHECK, TEMPLATES, TOMORROW
-from .texts import pick_language
+from .texts import pick_language, uses_place
+from .usage import async_find_unused
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +49,8 @@ class Manager:
         self._listeners: set[Callable[[str | None], None]] = set()
         self.stop_listeners: set[Callable[[], None]] = set()
         self._started = False
+        self.unused: set[str] = set()
+        self._looked = 0.0
 
     # -- life cycle --------------------------------------------------------
 
@@ -318,6 +321,26 @@ class Manager:
     def forget_mobile(self, alert: dict[str, Any]) -> list[str]:
         """Return the phones that got a message, and forget them."""
         return self.runtime.get(alert["id"], {}).pop("phones", [])
+
+    # -- names and habits ---------------------------------------------------
+
+    @property
+    def names(self) -> dict[str, str]:
+        """Return names approved in any alert about a device, not about a room."""
+        return {
+            entity_id: name
+            for alert in self.alerts.values()
+            if not uses_place(alert["template"])
+            for entity_id, name in alert["names"].items()
+        }
+
+    async def async_look_at_usage(self) -> None:
+        """Learn which devices are used; once an hour is enough."""
+        now = dt_util.utcnow().timestamp()
+        if now - self._looked < 3600:
+            return
+        self._looked = now
+        self.unused = await async_find_unused(self.hass)
 
     # -- what others need to know -----------------------------------------
 

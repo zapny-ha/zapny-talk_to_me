@@ -12,6 +12,7 @@ const SHAPES = {
   fridge: ["M6 3h12v18H6zM6 10h12M9 6v2M9 13v3"],
   waste: ["M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"],
   window: ["M4 4h16v16H4zM12 4v16M4 12h16"],
+  blinds: ["M4 4h16M6 4v14h12V4M6 8h12M6 11.500h12M6 15h12M12 18v3"],
   lock: ["M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7-.8M12 14.500v2.500"],
   leak: ["M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"],
   drop: ["M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"],

@@ -252,8 +252,10 @@ class TalkPanel extends HTMLElement {
     this.draft = null;
     this.setDirty(false);
     this.sentences = [];
+    this.proposals = {};
     this.deviceOrder = null;
     this.expanded.delete("devices");
+    this.expanded.delete("names");
   }
 
   setDirty(dirty) {
@@ -273,9 +275,14 @@ class TalkPanel extends HTMLElement {
     this.main.scrollTop = 0;
     if (!this.data.is_admin) return;
     try {
-      const { sentences } = await this.send("suggest", { template: alert.template, entity_id: alert.entity_id });
+      const { sentences, names } = await this.send("suggest", {
+        template: alert.template,
+        entity_id: alert.entity_id,
+        name: alert.names[alert.entity_id] || "",
+      });
       if (this.draft?.id !== alert.id) return;
       this.sentences = sentences;
+      this.proposals = names;
       this.renderMain();
     } catch {
       // Only the ready-made sentences are missing.
@@ -293,6 +300,7 @@ class TalkPanel extends HTMLElement {
     if (!this.data.options.speakers.length) this.draft.mode = "silent";
     else if (!this.data.voice) this.draft.mode = "sound";
     this.sentences = suggestion.sentences;
+    this.proposals = suggestion.names;
     this.ownPath = false;
     this.tab = "alerts";
     this.render();
@@ -312,6 +320,32 @@ class TalkPanel extends HTMLElement {
     this.renderMain();
   }
 
+  // How the home says a device. A new alert starts with the suggested name.
+  nameOf(id) {
+    const { draft } = this;
+    const proposal = this.proposals?.[id];
+    return draft.names[id] || (draft.id ? proposal?.own : proposal?.name) || proposal?.own || this.original(id);
+  }
+
+  original(id) {
+    return this.devices(this.draft.template).find((device) => device.entity_id === id)?.name || id;
+  }
+
+  async rename(id, value) {
+    const draft = this.draft;
+    const name = value.trim() || this.proposals?.[id]?.own || this.original(id);
+    this.change({ names: { ...draft.names, [id]: name } });
+    if (this.rules(draft).many) return;
+    const index = this.sentences.indexOf(draft.sentence);
+    const suggestion = await this.attempt(() =>
+      this.send("suggest", { template: draft.template, entity_id: id, name }),
+    );
+    if (!suggestion || this.draft !== draft) return;
+    this.sentences = suggestion.sentences;
+    if (index >= 0) draft.sentence = suggestion.sentences[index];
+    this.renderMain();
+  }
+
   change(values, redraw = true) {
     Object.assign(this.draft, values);
     this.setDirty(true);
@@ -323,6 +357,12 @@ class TalkPanel extends HTMLElement {
     const alert = copy(this.draft);
     delete alert.active;
     if (alert.mode === "silent") alert.speakers = [];
+    alert.names = {};
+    for (const id of [alert.entity_id, ...alert.others]) {
+      const name = this.nameOf(id);
+      // The name from Home Assistant may change, so it is not written down.
+      if (name !== (this.proposals?.[id]?.own || this.original(id))) alert.names[id] = name;
+    }
     return alert;
   }
 
@@ -679,6 +719,7 @@ class TalkPanel extends HTMLElement {
           ),
         ),
         this.partWhen(),
+        this.partNames(),
         this.partHow(),
         this.partSentence(),
         this.partSpeakers(),
@@ -769,6 +810,56 @@ class TalkPanel extends HTMLElement {
             },
           },
           t("show_more", { count: list.length - shown.length }),
+        ),
+    );
+  }
+
+  // Names are shown before they are used, above all the translated ones.
+  partNames() {
+    const { t, draft } = this;
+    const rules = this.rules(draft);
+    if (!rules.named) return null;
+    const chosen = [draft.entity_id, ...draft.others];
+    const shown = this.expanded.has("names") ? chosen : chosen.slice(0, CHIPS);
+    const translated = !draft.id && chosen.some((id) => this.proposals?.[id]?.translated && !draft.names[id]);
+    return h(
+      "section",
+      {},
+      h("h3", {}, t("names")),
+      h("p", { class: "muted" }, t("names_text"), translated && ` ${t("names_check")}`),
+      h(
+        "div",
+        { class: "choices" },
+        shown.map((id) => {
+          const proposal = this.proposals?.[id];
+          const own = proposal?.own || this.original(id);
+          const input = h("input", {
+            id: `name-${id}`,
+            value: this.nameOf(id),
+            maxlength: 80,
+            onchange: (event) => this.rename(id, event.target.value),
+          });
+          const offer = proposal?.translated && this.nameOf(id) === own;
+          return h(
+            "div",
+            {},
+            this.field(own, input),
+            offer &&
+              h("button", { class: "chip", onclick: () => this.rename(id, proposal.name) }, t("names_use", { name: proposal.name })),
+          );
+        }),
+      ),
+      shown.length < chosen.length &&
+        h(
+          "button",
+          {
+            class: "button more",
+            onclick: () => {
+              this.expanded.add("names");
+              this.renderMain();
+            },
+          },
+          t("show_more", { count: chosen.length - shown.length }),
         ),
     );
   }
@@ -965,7 +1056,7 @@ class TalkPanel extends HTMLElement {
     const known = this.devices(draft.template);
     const names = [draft.entity_id, ...draft.others]
       .slice(0, 2)
-      .map((id) => known.find((device) => device.entity_id === id)?.name || words("device_example"));
+      .map((id) => (known.some((device) => device.entity_id === id) ? this.nameOf(id) : words("device_example")));
     const rules = this.rules(draft);
     let value = String(draft.threshold ?? rules.threshold ?? "");
     if (words.language === "sk") value = value.replace(".", ",");
@@ -1447,7 +1538,7 @@ class TalkPanel extends HTMLElement {
         const { match, other } = data.devices[rules.id];
         const devices = match.filter(here);
         if (devices.length) {
-          count += rules.many ? 1 : devices.length;
+          count += rules.many ? 1 : devices.filter((device) => !device.idle).length;
           cards.push(this.idea(rules, devices, used));
         } else if (!match.length && other.length && !this.room) cards.push(this.idea(rules, [], used, other));
         else if (!match.length && !other.length) missing.push(rules);
@@ -1504,11 +1595,13 @@ class TalkPanel extends HTMLElement {
     const { t } = this;
     const isUsed = (device) => used.has(`${rules.id} ${device.entity_id}`);
     const byHand = !devices.length;
+    // What nobody uses waits behind a button, unless there is nothing else.
+    const busy = devices.filter((device) => !device.idle);
     let body;
     if (rules.many || byHand) {
-      const list = byHand ? other.slice(0, 1) : devices;
-      const names = devices.slice(0, 3).map((device) => device.name);
-      const rest = devices.length - names.length;
+      const list = byHand ? other.slice(0, 1) : busy.length ? busy : devices;
+      const names = list.slice(0, 3).map((device) => device.name);
+      const rest = list.length - names.length;
       body = [
         h(
           "p",
@@ -1532,7 +1625,7 @@ class TalkPanel extends HTMLElement {
       ];
     } else {
       const open = this.expanded.has(rules.id);
-      const shown = open ? devices : devices.slice(0, CHIPS);
+      const shown = open ? devices : busy.slice(0, CHIPS);
       body = h(
         "div",
         { class: "chips" },
@@ -1541,7 +1634,7 @@ class TalkPanel extends HTMLElement {
             "button",
             {
               class: isUsed(device) ? "chip used" : "chip",
-              title: device.area || undefined,
+              title: [device.area, device.idle && t("idle")].filter(Boolean).join(", ") || undefined,
               onclick: () => this.create(rules.id, device.entity_id),
             },
             isUsed(device) ? "✓ " : "+ ",
@@ -1558,7 +1651,7 @@ class TalkPanel extends HTMLElement {
                 this.renderMain();
               },
             },
-            t("show_more", { count: devices.length - shown.length }),
+            t(shown.length < busy.length ? "show_more" : "show_idle", { count: devices.length - shown.length }),
           ),
       );
     }

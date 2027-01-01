@@ -29,6 +29,16 @@ FRIDGE = re.compile(r"fridge|refrigerat|chladnic|lednic|kuhlschrank")
 FREEZER = re.compile(r"freezer|mraznic|mrazak|gefrier")
 GATE = re.compile(r"\bgate|garage|\bbran[aykue]?\b|garaz|vrata|\btor\b")
 WINDOW = re.compile(r"window|\bokn|fenster")
+# Things that cover a window. They open and close, but nobody leaves through them.
+SHADE = re.compile(
+    r"blind|shutter|roller|\bshades?\b|curtain|awning|louver|drape|jalousie|rollo"
+    r"|rolllad|vorhang|zaluzi|rolet|\bzaves(y|u|ov|om)?\b|markiz|tienen|tienidl|screenline"
+)
+# Lights that are a display or a small lamp of a device.
+DISPLAY = re.compile(
+    r"screen|display|obrazovk|displej|backlight|podsviet|indicator|indikator"
+    r"|status led|led status|led ring"
+)
 WASTE = re.compile(
     r"waste|trash|garbage|rubbish|\bbins?\b|recycl|smeti|odpad|vyvoz|popeln|mull|abfall"
 )
@@ -137,6 +147,8 @@ class Found:
 
     state: State
     text: str  # plain name of the entity and of its device
+    platform: str = ""
+    shade: bool = False  # belongs to a blind or a curtain
 
     @property
     def domain(self) -> str:
@@ -156,8 +168,25 @@ class Found:
 # -- does this entity suit the alert? True, False = only by hand, None = no ----
 
 
+def is_shade(item: Found) -> bool:
+    """Is it a blind, a shutter or a curtain?"""
+    if item.domain == "cover":
+        if item.kind in ("blind", "shade", "shutter", "curtain", "awning"):
+            return True
+        if item.kind in ("gate", "garage"):
+            return False
+        # Only blinds have slats to tilt.
+        if "current_tilt_position" in item.state.attributes:
+            return True
+        return item.has(SHADE)
+    return item.domain == "binary_sensor" and item.has(SHADE)
+
+
 def _opening(item: Found) -> str | None:
     """Return what kind of opening it is."""
+    if item.shade or is_shade(item):
+        # A contact with a strange name can still be picked by hand.
+        return None if item.domain == "cover" else "other"
     if item.domain == "cover":
         if item.kind not in (None, "gate", "garage", "door"):
             return None
@@ -218,6 +247,14 @@ def _window(item: Found) -> bool | None:
     return found == "window"
 
 
+def _blind(item: Found) -> bool | None:
+    if item.domain != "cover":
+        return None
+    if is_shade(item):
+        return True
+    return False if _opening(item) == "other" else None
+
+
 def _domain(*domains: str) -> Callable[[Found], bool | None]:
     return lambda item: True if item.domain in domains else None
 
@@ -233,11 +270,13 @@ def _measured(*kinds: str) -> Callable[[Found], bool | None]:
 
 
 def _light(item: Found) -> bool | None:
-    return True if item.domain == "light" else None
+    return not item.has(DISPLAY) if item.domain == "light" else None
 
 
 def _light_outside(item: Found) -> bool | None:
-    return item.has(OUTSIDE) if item.domain == "light" else None
+    if item.domain != "light":
+        return None
+    return item.has(OUTSIDE) and not item.has(DISPLAY)
 
 
 def _forgotten(item: Found) -> bool | None:
@@ -316,6 +355,8 @@ def _calendar(words: re.Pattern, sensors: bool) -> Callable[[Found], bool | None
 def _battery(item: Found) -> bool | None:
     if item.kind != "battery" or item.domain not in ("sensor", "binary_sensor"):
         return None
+    if item.platform == "mobile_app":
+        return False
     return not re.search(r"phone|telefon|iphone|ipad|tablet|laptop|watch", item.text)
 
 
@@ -326,7 +367,7 @@ def _important(item: Found) -> bool | None:
         "door", "garage_door", "opening", "window", "moisture", "smoke", "gas",
         "carbon_monoxide",
     ):  # fmt: skip
-        return True
+        return not item.shade
     return False if item.domain in ("cover", "light", "media_player") else None
 
 
@@ -355,6 +396,7 @@ class Template:
     # What else has to be true.
     away: bool = False
     daylight: bool = False
+    dark: bool = False
     second: tuple[str, Callable[[State], bool]] | None = None
     # Watch several devices with one alert.
     many: bool = False
@@ -411,6 +453,8 @@ TEMPLATES: dict[str, Template] = {
     "open_rain": Template("doors", _window, OPENINGS, problem=is_open, delay=60,
                           second=("weather", is_rainy), many=True, repeat_count=2,
                           values=("list",), icon="window"),
+    "blinds": Template("doors", _blind, ("cover",), problem=is_open, dark=True,
+                       many=True, delay=900, values=("list", "duration")),
     # Safety
     "leak": Template(find=_binary("moisture"), **SAFETY),
     "smoke": Template(find=_binary("smoke"), **SAFETY),

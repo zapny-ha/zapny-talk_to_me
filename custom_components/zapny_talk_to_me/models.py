@@ -100,6 +100,11 @@ ALERT_SCHEMA = vol.Schema(
         vol.Optional("second", default=None): vol.Any(
             None, _entity("climate", "weather")
         ),
+        # How the home says the name, when not as Home Assistant does.
+        vol.Optional("names", default=dict): vol.All(
+            {_entity(*DOMAINS): vol.All(_text(80), vol.Length(min=1))},
+            vol.Length(max=301),
+        ),
         # None = the usual value of the alert.
         vol.Optional("threshold", default=None): vol.Any(
             None, vol.All(vol.Coerce(float), vol.Range(min=-1000, max=1000000))
@@ -210,6 +215,11 @@ def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
     alert["others"] = [
         item for item in dict.fromkeys(alert["others"]) if item != alert["entity_id"]
     ]
+    alert["names"] = {
+        entity_id: name
+        for entity_id, name in alert["names"].items()
+        if entity_id in (alert["entity_id"], *alert["others"])
+    }
     for entity_id in (alert["entity_id"], *alert["others"]):
         if entity_id.split(".", 1)[0] not in template.domains:
             raise AlertError("wrong_device")

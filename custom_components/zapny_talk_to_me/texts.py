@@ -101,6 +101,12 @@ _TEXTS: dict[str, dict[str, tuple[str, str, tuple[str, ...]]]] = {
             "Rain. Still open: {list}.",
             "Quick, close the windows, it is raining. {list}.",
         )),
+        "blinds": ("Blinds open after dark", "Go to the blinds", (
+            "It is dark and the blinds are still open: {list}.",
+            "It is dark outside. Please close the blinds: {list}.",
+            "People can see inside. Still open: {list}.",
+            "The blinds are still open. Could someone close them? {list}.",
+        )),
         "leak": ("Water leak", "Show me", (
             "Warning, water leak! {list}.",
             "Water is leaking. Check it right away: {list}.",
@@ -323,6 +329,12 @@ _TEXTS: dict[str, dict[str, tuple[str, str, tuple[str, ...]]]] = {
             "Dážď. Stále je otvorené: {zoznam}.",
             "Rýchlo zavrite okná, prší. {zoznam}.",
         )),
+        "blinds": ("Otvorené žalúzie po zotmení", "Prejsť na žalúzie", (
+            "Je tma a žalúzie sú stále otvorené: {zoznam}.",
+            "Vonku je tma. Zatiahnite, prosím, žalúzie: {zoznam}.",
+            "Zvonku je vidieť dnu. Stále je otvorené: {zoznam}.",
+            "Žalúzie sú stále otvorené. Zatiahne ich niekto? {zoznam}.",
+        )),
         "leak": ("Únik vody", "Zobraziť", (
             "Pozor, uniká voda! {zoznam}.",
             "Uniká voda. Hneď to skontrolujte: {zoznam}.",
@@ -533,6 +545,20 @@ def title(template: str, language: str) -> str:
 def button(template: str, language: str) -> str:
     """Return the default text of the pop-up button."""
     return _TEXTS[pick_language(language)][template][1]
+
+
+def uses_place(template: str) -> bool:
+    """Is the alert about a room rather than about a device?"""
+    return any("{place}" in text for text in _TEXTS["en"][template][2])
+
+
+def is_named(template: str) -> bool:
+    """Does any sentence say the name of the device or of the room?"""
+    sentences = _TEXTS["en"][template][2]
+    if not sentences:
+        return template != "fridge"
+    words = ("{name}", "{name_low}", "{place}", "{list}")
+    return any(word in text for text in sentences for word in words)
 
 
 def clean_name(name: str) -> str:

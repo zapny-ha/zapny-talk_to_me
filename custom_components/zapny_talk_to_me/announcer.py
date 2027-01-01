@@ -73,7 +73,7 @@ class Announcer:
         values = {
             "seconds": seconds,
             "event": event,
-            "names": self._names(who or [alert["entity_id"]], language),
+            "names": self._names(alert, who or [alert["entity_id"]], language),
             "value": self._value(who or [alert["entity_id"]], language),
         }
         text = render(alert["sentence"], language, **values)
@@ -99,11 +99,12 @@ class Announcer:
                 self.manager.remember_mobile(alert)
             self.manager.create_task(self._notify_phones(alert, text), "phones")
 
-    def _names(self, who: list[str], language: str) -> str:
+    def _names(self, alert: dict[str, Any], who: list[str], language: str) -> str:
         states = [self.hass.states.get(entity_id) for entity_id in who]
         return join_names(
             [
-                clean_name(state.name if state else entity_id)
+                alert["names"].get(entity_id)
+                or clean_name(state.name if state else entity_id)
                 for state, entity_id in zip(states, who, strict=True)
             ],
             language,

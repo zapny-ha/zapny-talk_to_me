@@ -97,11 +97,12 @@ def _overview(manager: Manager) -> dict[str, Any]:
 @_command
 async def ws_get(hass, connection, msg, manager: Manager) -> dict[str, Any]:
     """Return everything the panel shows."""
+    await manager.async_look_at_usage()
     return {
         **_overview(manager),
         "version": VERSION,
         "is_admin": connection.user.is_admin,
-        "devices": find_devices(hass),
+        "devices": find_devices(hass, manager.unused),
         "templates": describe_templates(),
         "options": find_options(hass),
     }
@@ -140,13 +141,22 @@ async def ws_subscribe(hass, connection, msg, manager: Manager) -> None:
         vol.Required("type"): f"{DOMAIN}/suggest",
         vol.Required("template"): vol.In(tuple(TEMPLATES)),
         vol.Required("entity_id"): str,
+        # How the user wants the device to be called.
+        vol.Optional("name", default=""): vol.All(str, vol.Strip, vol.Length(max=80)),
     }
 )
 @_command
 async def ws_suggest(hass, connection, msg, manager: Manager) -> dict[str, Any]:
     """Return a filled-in alert; nothing is saved."""
     return suggest_alert(
-        hass, msg["template"], msg["entity_id"], manager.language, manager.settings
+        hass,
+        msg["template"],
+        msg["entity_id"],
+        manager.language,
+        manager.settings,
+        call_it=msg["name"],
+        known=manager.names,
+        unused=manager.unused,
     )
 
 

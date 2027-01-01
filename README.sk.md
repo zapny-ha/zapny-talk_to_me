@@ -14,14 +14,14 @@ Integrácia nájde v dome vhodné zariadenia a ponúkne len upozornenia, ktoré 
 
 Táto verzia pozná:
 
-- **Dvere a okná:** otvorená brána, dvere alebo okno, odomknuté dvere, večerná kontrola, niečo ostalo otvorené a nikto nie je doma, otvorené okno pri kúrení alebo v daždi
+- **Dvere a okná:** otvorená brána, dvere alebo okno, žalúzie otvorené po zotmení, odomknuté dvere, večerná kontrola, niečo ostalo otvorené a nikto nie je doma, otvorené okno pri kúrení alebo v daždi
 - **Bezpečnosť:** únik vody, dym, oxid uhoľnatý, plyn, nezapnutý alarm v prázdnom dome
 - **Svetlá a spotrebiče:** svetlo svieti pridlho, cez deň alebo v prázdnom dome, hotová práčka, sušička či umývačka, zabudnutý spotrebič, televízor alebo kúrenie v prázdnom dome
 - **Kuchyňa, vzduch a teplo:** otvorená alebo teplá chladnička, teplá mraznička, vydýchaný vzduch, prach, vlhko, sucho, zima, teplo, mráz vonku
 - **Ľudia a kalendár:** niekto prišiel domov, niekto zvoní, prišla pošta, zajtrajší vývoz smetí, zajtrajšia udalosť
 - **Údržba:** slabá batéria, nedostupné zariadenie, zaseknutý vysávač alebo kosačka, smädné rastliny, nabité auto
 
-Návrhy sú zoradené podľa týchto skupín a dajú sa zúžiť na jednu miestnosť. Niektoré upozornenia sledujú naraz viac zariadení, napríklad všetky svetlá.
+Návrhy sú zoradené podľa týchto skupín a dajú sa zúžiť na jednu miestnosť. Svetlá, zásuvky a prehrávače, ktoré v poslednom čase nikto nepoužil, čakajú za tlačidlom. Niektoré upozornenia sledujú naraz viac zariadení, napríklad všetky svetlá.
 
 **Bezpečnostné upozornenia sú len správa navyše.** Nenahrádzajú skutočný detektor s vlastnou sirénou.
 
@@ -76,6 +76,7 @@ Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastav
 - Každé upozornenie má aj vypínač, tlačidlo a senzor, ktoré môžeš použiť na dashboarde alebo vo vlastných automatizáciách.
 - Ak prehliadač beží na pozadí, napríklad v zamknutom telefóne, okno sa tam neukáže. Na to slúži oznámenie do mobilu.
 - **Obrazovku, ktorá má povolené prepínanie,** si integrácia pamätá pod názvom, ktorý jej dáš. Zabudne ju, keď sa 30 dní nepoužila a nepotrebuje ju žiadne upozornenie.
+- **Názvy:** dom môže zariadenie volať inak než Home Assistant. K bežným anglickým názvom ponúkne slovenský a ty si ho upravíš. V Home Assistante sa nič nepremenuje.
 
 ## Súkromie
 
