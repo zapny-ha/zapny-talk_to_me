@@ -1,7 +1,7 @@
 // The panel in the sidebar: alerts, suggestions and settings.
 
 import { h } from "./dom.js";
-import { longTime, shortTime, translator } from "./i18n.js";
+import { afterTime, loadLanguage, longTime, shortTime, translator } from "./i18n.js";
 import { icon } from "./icons.js";
 import "./screen.js"; // Also for a page that was open before the integration was added.
 import {
@@ -51,13 +51,19 @@ class TalkPanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     this.toggleAttribute("dark", Boolean(hass.themes?.darkMode));
-    const t = translator(hass.locale?.language || hass.language);
-    if (t.language !== this.t.language || first) {
-      this.t = t;
-      this.lang = t.language;
-      this.render();
-    }
+    if (first) this.speak(hass.locale?.language || hass.language);
     if (first && this.isConnected) this.start();
+  }
+
+  // One language for everything: the panel, the sentences and the names.
+  async speak(language) {
+    if (this.wanted === language) return;
+    this.wanted = language;
+    await loadLanguage(language);
+    if (this.wanted !== language) return;
+    this.t = translator(language);
+    this.lang = this.t.language;
+    this.render();
   }
 
   get hass() {
@@ -111,6 +117,7 @@ class TalkPanel extends HTMLElement {
     this.stop();
     try {
       this.data = await this.send("get");
+      await this.speak(this.data.language);
       const unsubscribe = await this._hass.connection.subscribeMessage((message) => this.update(message), {
         type: `${NAMESPACE}/subscribe`,
       }, { resubscribe: false });
@@ -137,6 +144,7 @@ class TalkPanel extends HTMLElement {
     const screens = JSON.stringify(this.data.screens);
     const days = JSON.stringify(this.data.days);
     Object.assign(this.data, message);
+    this.speak(this.data.language);
     const moved = screens !== JSON.stringify(this.data.screens);
     const daysMoved = days !== JSON.stringify(this.data.days);
     if (this.draft?.id) {
@@ -210,7 +218,7 @@ class TalkPanel extends HTMLElement {
       return result ?? true;
     } catch (error) {
       const key = `error_${error?.code}`;
-      this.toast(this.t(this.t.has(key) ? key : "error"), true);
+      this.toast(this.t(this.t(key) ? key : "error"), true);
       return null;
     }
   }
@@ -651,16 +659,7 @@ class TalkPanel extends HTMLElement {
     const { kind } = this.rules(alert);
     if (["tomorrow", "today", "check"].includes(kind)) return t("line_at", { how, time: alert.at });
     if (kind === "moment" || kind === "finished") return how;
-    return alert.delay ? t("line_after", { how, time: this.after(alert.delay) }) : t("line_now", { how });
-  }
-
-  after(seconds) {
-    // "po 10 minútach" needs another case than the rest of the panel.
-    if (this.t.language !== "sk") return shortTime(this.t, seconds);
-    if (seconds < 60 || seconds % 30) return `${seconds} s`;
-    const n = seconds / 60;
-    if (n === 1) return "1 minúte";
-    return n % 1 ? `${String(n).replace(".", ",")} minúty` : `${n} minútach`;
+    return alert.delay ? t("line_after", { how, time: afterTime(t, alert.delay) }) : t("line_now", { how });
   }
 
   // -- the editor -------------------------------------------------------------
@@ -1148,6 +1147,7 @@ class TalkPanel extends HTMLElement {
       ),
       draft.mode === "silent" && h("p", { class: "muted" }, t("silent_text")),
       draft.mode === "voice" && !this.data.voice && h("p", { class: "warn" }, t("no_voice")),
+      draft.mode === "voice" && this.voiceProblem(),
       draft.mode === "sound" &&
         h(
           "div",
@@ -1192,20 +1192,20 @@ class TalkPanel extends HTMLElement {
   // The sentence as it will sound, with an example of the time and the event.
   example() {
     const { draft } = this;
-    const language = this.data.language;
-    const words = translator(language);
+    const { t } = this;
+    const { grammar, examples } = t.texts;
     const known = this.devices(draft.template);
     const names = [draft.entity_id, ...draft.others]
       .slice(0, 2)
-      .map((id) => (known.some((device) => device.entity_id === id) ? this.nameOf(id) : words("device_example")));
+      .map((id) => (known.some((device) => device.entity_id === id) ? this.nameOf(id) : t("device_example")));
     const rules = this.rules(draft);
     let value = String(draft.threshold ?? rules.threshold ?? "");
-    if (words.language === "sk") value = value.replace(".", ",");
+    value = value.replace(".", grammar.decimal);
     return draft.sentence
-      .replace(/\{\s*(duration|trvanie)\s*\}/gi, () => longTime(language, Math.max(draft.delay, 60)))
-      .replace(/\{\s*(list|zoznam)\s*\}/gi, () => names.join(words.language === "sk" ? " a " : " and "))
+      .replace(/\{\s*(duration|trvanie)\s*\}/gi, () => longTime(t, Math.max(draft.delay, 60)))
+      .replace(/\{\s*(list|zoznam)\s*\}/gi, () => names.join(grammar.and))
       .replace(/\{\s*(value|hodnota)\s*\}/gi, () => `${value} ${this.unit()}`.trim())
-      .replace(/\{\s*(event|udalosť|udalost)\s*\}/gi, () => words("event_example"));
+      .replace(/\{\s*(event|udalosť|udalost)\s*\}/gi, () => examples[draft.template === "waste" ? "waste" : "event"]);
   }
 
   renderExample() {
@@ -1231,13 +1231,7 @@ class TalkPanel extends HTMLElement {
         }
       },
     });
-    const sk = this.data.language === "sk";
-    const tokens = {
-      duration: sk ? "{trvanie}" : "{duration}",
-      event: sk ? "{udalosť}" : "{event}",
-      list: sk ? "{zoznam}" : "{list}",
-      value: sk ? "{hodnota}" : "{value}",
-    };
+    const { tokens } = t.texts;
     const label = (value) =>
       value === "duration" && !["gate", "door", "window", "fridge"].includes(draft.template)
         ? "insert_time"
@@ -1284,7 +1278,7 @@ class TalkPanel extends HTMLElement {
                 const before = input.value.slice(0, at);
                 const space = before && !before.endsWith(" ") ? " " : "";
                 this.change({
-                  sentence: before + space + tokens[value] + input.value.slice(input.selectionEnd ?? at),
+                  sentence: before + `${space}{${tokens[value]}}` + input.value.slice(input.selectionEnd ?? at),
                 });
               },
             },
@@ -1403,6 +1397,14 @@ class TalkPanel extends HTMLElement {
       }),
     );
     return [filter, shown.length ? choices : h("p", { class: "muted" }, t("none_available"))];
+  }
+
+  // A Slovak sentence read by an English voice cannot be understood.
+  voiceProblem() {
+    const { voice, language, options } = this.data;
+    const mine = options.voices.find((item) => item.entity_id === voice);
+    if (!mine?.languages || mine.languages.includes(language === "nb" ? "no" : language)) return null;
+    return h("p", { class: "warn" }, this.t("voice_language", { voice: mine.name }));
   }
 
   // What the alert does at night, next to the other hours and days.
@@ -1877,15 +1879,18 @@ class TalkPanel extends HTMLElement {
             t("set_language"),
             this.select(
               [
-                ["", t("set_auto")],
-                ["en", "English"],
-                ["sk", "Slovenčina"],
+                ["", t("set_language_auto", { name: data.options.languages.find((item) => item.id === data.automatic).name })],
+                ...data.options.languages.map((item) => [item.id, item.name]),
               ],
               settings.language,
               (language) => save({ language }),
             ),
           ),
         ),
+        h("p", { class: "muted small" }, t("set_language_text")),
+        !data.options.languages.find((item) => item.id === data.language).reviewed &&
+          h("p", { class: "muted" }, t("unreviewed")),
+        this.voiceProblem(),
         h("p", { class: "muted small" }, t("set_speakers")),
         data.options.speakers.length || settings.speakers.length
           ? this.speakers(settings.speakers, (speakers, redraw) => save({ speakers }, redraw))

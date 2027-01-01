@@ -5,6 +5,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 
 from custom_components.zapny_talk_to_me.catalog import find_devices, suggest_alert
+from custom_components.zapny_talk_to_me.languages import LANGUAGES
 from custom_components.zapny_talk_to_me.templates import TEMPLATES
 from custom_components.zapny_talk_to_me.texts import (
     button,
@@ -106,7 +107,7 @@ async def test_suggestion_is_off_and_saves_nothing(home):
         ("light", "Lampa", "sk", "Lampa: stále sa svieti."),
         ("door", "Front door sensor", "en", "The front door is open."),
         ("fridge", "Kitchen fridge", "en", "The fridge is open."),
-        ("gate", "Gate", "de", "The gate is open."),
+        ("gate", "Gate", "xx", "The gate is open."),
     ],
 )
 def test_sentences(template, name, language, first):
@@ -144,7 +145,7 @@ def test_names_are_joined():
     assert join_names(names, "en") == "Okno, Dvere, Brána, A and 2 more"
 
 
-@pytest.mark.parametrize("language", ["en", "sk"])
+@pytest.mark.parametrize("language", sorted(LANGUAGES))
 @pytest.mark.parametrize("template", list(TEMPLATES))
 def test_every_alert_has_sentences_that_leave_nothing_unfilled(template, language):
     sentences = suggestions(template, "Spálňa", language)

@@ -23,6 +23,7 @@ import voluptuous as vol
 from .const import DOMAIN, MODE_SILENT, MODE_SOUND, NAME, STATIC_URL
 from .templates import TEMPLATES, number, unit_of
 from .texts import clean_name, format_value, join_names, render
+from .voices import voice_language
 
 if TYPE_CHECKING:
     from .manager import Manager
@@ -232,6 +233,7 @@ class Announcer:
         engine = self.manager.voice
         if engine is None:
             raise HomeAssistantError("Home Assistant has no text-to-speech voice")
+        language = voice_language(self.hass, engine, self.manager.language)
         if self._is_music_assistant(entity_id):
             # Music Assistant rings a bell before every announcement, and
             # tts.speak has no way to ask it not to.
@@ -244,7 +246,10 @@ class Announcer:
                 {
                     "entity_id": entity_id,
                     "media_content_id": generate_media_source_id(
-                        self.hass, message=message, engine=engine
+                        self.hass,
+                        message=message,
+                        engine=engine,
+                        language=language,
                     ),
                     "media_content_type": "music",
                     "announce": True,
@@ -259,6 +264,7 @@ class Announcer:
                 "entity_id": engine,
                 "media_player_entity_id": entity_id,
                 "message": message,
+                **({"language": language} if language else {}),
             },
         )
 
