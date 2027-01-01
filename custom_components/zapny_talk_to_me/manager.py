@@ -16,12 +16,13 @@ from .announcer import Announcer
 from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
 from .engine import Runner
 from .models import ALERT_SCHEMA, SETTINGS_SCHEMA, validate_alert
+from .templates import CHECK, TEMPLATES, TOMORROW
 from .texts import pick_language
 
 _LOGGER = logging.getLogger(__name__)
 
 # A change of these means that a new problem is being watched.
-WATCHED = ("template", "entity_id", "at", "filter")
+WATCHED = ("template", "entity_id", "others", "second", "threshold", "at", "filter")
 
 
 class Manager:
@@ -142,7 +143,7 @@ class Manager:
         if old:
             runner.active = old.active
         self._runners[alert_id] = runner
-        if fresh and alert["template"] == "waste":
+        if fresh and TEMPLATES[alert["template"]].kind in (CHECK, TOMORROW):
             # A restart in the evening must still remind; setting up must not.
             runner.skip_today()
         runner.start()
@@ -214,13 +215,18 @@ class Manager:
     @callback
     def test_alert(self, alert: dict[str, Any], *, only_speakers: bool = False) -> None:
         """Announce now, also at night and when the alert is switched off."""
-        example = self.runtime.get(alert["id"], {}).get("event") or (
-            "Plasty" if self.language == "sk" else "Plastic"
-        )
+        event = self.runtime.get(alert["id"], {}).get("event")
+        if not event:
+            sk = self.language == "sk"
+            if alert["template"] == "waste":
+                event = "Plasty" if sk else "Plastic"
+            else:
+                event = "Oslava" if sk else "Party"
         self.announcer.announce(
             alert,
             seconds=max(alert["delay"], 60),
-            event=example,
+            event=event,
+            who=[alert["entity_id"], *alert["others"][:1]],
             test=True,
             only_speakers=only_speakers,
         )

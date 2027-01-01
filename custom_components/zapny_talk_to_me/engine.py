@@ -19,8 +19,17 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from .catalog import parse_date, plain
 from .const import QUIET_DEFAULT, QUIET_MORNING, QUIET_SPEAK, UNAVAILABLE_GRACE
+from .templates import (
+    CHECK,
+    FINISHED,
+    MOMENT,
+    TEMPLATES,
+    TOMORROW,
+    UNKNOWN,
+    entity_problem,
+    plain,
+)
 
 if TYPE_CHECKING:
     from .manager import Manager
@@ -29,6 +38,16 @@ _LOGGER = logging.getLogger(__name__)
 
 # How long to wait before asking a calendar again when it does not answer.
 CALENDAR_RETRY = timedelta(minutes=5)
+
+# Somebody who rings three times still rings once.
+MOMENT_PAUSE = timedelta(seconds=30)
+
+
+def parse_date(value: str) -> date | None:
+    """Return the local date of a sensor state."""
+    if parsed := dt_util.parse_datetime(value):
+        return dt_util.as_local(parsed).date() if parsed.tzinfo else parsed.date()
+    return dt_util.parse_date(value)
 
 
 def parse_time(value: str) -> time:
@@ -72,7 +91,10 @@ class Runner:
         self.hass = hass
         self.manager = manager
         self.alert = alert
+        self.template = TEMPLATES[alert["template"]]
+        self.entities = [alert["entity_id"], *alert["others"]]
         self.active = False
+        self._last_moment: datetime | None = None
         self._unsub_state: CALLBACK_TYPE | None = None
         self._unsub_timer: CALLBACK_TYPE | None = None
 
@@ -107,9 +129,16 @@ class Runner:
     @callback
     def start(self) -> None:
         """Start watching and look at the current state."""
-        if self.alert["template"] != "waste":
+        watched = list(self.entities)
+        if self.template.away:
+            watched += self.hass.states.async_entity_ids("person")
+        if self.template.daylight:
+            watched.append("sun.sun")
+        if self.alert["second"]:
+            watched.append(self.alert["second"])
+        if self.template.kind != TOMORROW:
             self._unsub_state = async_track_state_change_event(
-                self.hass, self.alert["entity_id"], self._state_changed
+                self.hass, watched, self._state_changed
             )
         self.evaluate()
 
@@ -141,41 +170,92 @@ class Runner:
         self._unsub_timer = async_track_point_in_utc_time(self.hass, fire, moment)
 
     @callback
-    def _state_changed(self, _event: Event) -> None:
-        self.evaluate()
+    def _state_changed(self, event: Event) -> None:
+        if self.template.kind != MOMENT:
+            self.evaluate()
+        elif self._happened(event):
+            self._announce_moment()
 
     @callback
     def evaluate(self) -> None:
         """Look at the world and decide what to do next."""
         self._cancel_timer()
-        if self.alert["template"] == "waste":
+        kind = self.template.kind
+        if kind == TOMORROW:
             self._evaluate_waste()
-        else:
+        elif kind == CHECK:
+            self._evaluate_check()
+        elif kind == FINISHED:
+            self._evaluate_finished()
+        elif kind != MOMENT:
             self._evaluate_state()
 
-    # -- something is open -------------------------------------------------
+    # -- something is not right --------------------------------------------
 
-    def _is_open(self) -> bool | None:
-        """Return None when the device does not say."""
-        state = self.hass.states.get(self.alert["entity_id"])
-        if state is None or state.state in ("unavailable", "unknown"):
+    def _away(self) -> bool | None:
+        """Is nobody home? None when Home Assistant cannot tell."""
+        states = [state.state for state in self.hass.states.async_all("person")]
+        if "home" in states:
+            return False
+        if not states or any(state in UNKNOWN for state in states):
             return None
-        if state.domain == "cover":
-            return state.state != "closed"
-        return state.state == "on"
+        return True
 
-    def _evaluate_state(self) -> None:
+    def _circumstances(self) -> bool | None:
+        """Is everything else true that the alert needs?"""
+        checks: list[bool | None] = []
+        if self.template.away:
+            checks.append(self._away())
+        if self.template.daylight:
+            sun = self.hass.states.get("sun.sun")
+            checks.append(sun.state == "above_horizon" if sun else None)
+        if self.template.second and self.alert["second"]:
+            state = self.hass.states.get(self.alert["second"])
+            if state is None or state.state in UNKNOWN:
+                checks.append(None)
+            else:
+                checks.append(self.template.second[1](state))
+        if False in checks:
+            return False
+        return None if None in checks else True
+
+    def _look(self) -> tuple[bool | None, list[str]]:
+        """Return whether there is a problem, and with which devices."""
+        record = self.manager.runtime.get(self.alert["id"], {})
+        before = record.get("who", [])
+        answers = {
+            entity_id: entity_problem(
+                self.alert["template"],
+                self.hass.states.get(entity_id),
+                self.alert["threshold"],
+                was=entity_id in before,
+            )
+            for entity_id in self.entities
+        }
+        who = [entity_id for entity_id, answer in answers.items() if answer]
+        circumstances = self._circumstances()
+        if circumstances is False:
+            return False, []
+        if who:
+            return circumstances, who
+        # A device that only stopped answering has not been put right.
+        watched = before or self.entities
+        return (
+            None if any(answers[e] is None for e in watched if e in answers) else False
+        ), []
+
+    def _evaluate_state(self, end: datetime | None = None) -> None:
         now = dt_util.utcnow()
-        is_open = self._is_open()
+        problem, who = self._look()
 
-        if is_open is None:
+        if problem is None:
             # Unavailable is not open. Say nothing, but remember where we were.
             if self.manager.runtime.get(self.alert["id"]):
                 self.record.setdefault("lost", now.timestamp())
                 self.manager.save_runtime()
             return
 
-        if not is_open:
+        if not problem:
             self._reset()
             return
 
@@ -184,19 +264,135 @@ class Runner:
         if lost and now.timestamp() - lost > UNAVAILABLE_GRACE:
             # Away for too long to claim that it was open the whole time.
             self.manager.announcer.clear(self.alert)
+            day = record.get("day")
             record.clear()
+            if day:
+                record["day"] = day
         if "since" not in record:
-            state = self.hass.states.get(self.alert["entity_id"])
-            record.update(
-                since=min(state.last_changed, now).timestamp(), count=0, last=None
-            )
+            record.update(since=self._since(who, now), count=0, last=None)
+        elif self.template.joins and set(who) - set(record.get("who", who)):
+            # Another device has the same problem, so it is worth saying again.
+            record.update(since=now.timestamp(), count=0, last=None)
+        record["who"] = who
         self.manager.save_runtime()
         self._set_active(True)
         self._announce_or_wait(
             now,
             dt_util.utc_from_timestamp(record["since"])
             + timedelta(seconds=self.alert["delay"]),
+            end,
         )
+
+    def _since(self, who: list[str], now: datetime) -> float:
+        """Return since when it lasts, as far as Home Assistant knows."""
+        simple = not (
+            self.template.away
+            or self.template.daylight
+            or self.template.second
+            or self.template.side
+            or len(who) != 1
+        )
+        state = self.hass.states.get(who[0])
+        if not simple or state is None:
+            return now.timestamp()
+        return min(state.last_changed, now).timestamp()
+
+    # -- something is not right in the evening ------------------------------
+
+    def _evaluate_check(self) -> None:
+        now = dt_util.utcnow()
+        today = dt_util.as_local(now).date()
+        start = local_moment(today, self.alert["at"])
+        if self.record.get("day") not in (None, today.isoformat()):
+            self._reset()
+        if now < start:
+            self._reset()
+            self._schedule(start)
+            return
+        if self.record.get("skip"):
+            self._schedule(self._midnight(today))
+            return
+        if "since" not in self.record and self._look()[0] is not True:
+            # All is well; what somebody opens later is not our business.
+            self.record.update(day=today.isoformat(), skip=True)
+            self.manager.save_runtime()
+            self._schedule(self._midnight(today))
+            return
+        self.record["day"] = today.isoformat()
+        self._evaluate_state(self._midnight(today))
+        if not self.active and "since" not in self.manager.runtime.get(
+            self.alert["id"], {}
+        ):
+            self.record.update(day=today.isoformat(), skip=True)
+            self.manager.save_runtime()
+        if self._unsub_timer is None:
+            self._schedule(self._midnight(today))
+
+    # -- a machine is done ---------------------------------------------------
+
+    def _evaluate_finished(self) -> None:
+        now = dt_util.utcnow()
+        working, _who = self._look()
+        if working is None:
+            return
+        record = self.manager.runtime.get(self.alert["id"], {})
+        if working:
+            if not record.get("ran"):
+                self._reset()
+                self.record["ran"] = True
+            else:
+                # Still working, or only a pause between two phases.
+                for key in ("since", "count", "last"):
+                    self.record.pop(key, None)
+            self._set_active(False)
+            self.manager.save_runtime()
+            return
+        if not record.get("ran"):
+            return
+        if "since" not in record:
+            record.update(since=now.timestamp(), count=0, last=None)
+        self.manager.save_runtime()
+        self._announce_or_wait(
+            now,
+            dt_util.utc_from_timestamp(record["since"])
+            + timedelta(seconds=self.alert["delay"]),
+        )
+        self._set_active(record["count"] > 0)
+        if record["count"] >= self.alert["repeat_count"] and not record.get("morning"):
+            # Everybody was told. Keep what is on screens and phones.
+            for key in ("ran", "since", "last"):
+                record.pop(key, None)
+            self._set_active(False)
+            self.manager.save_runtime()
+
+    # -- something has just happened -----------------------------------------
+
+    def _happened(self, event: Event) -> bool:
+        old, new = event.data["old_state"], event.data["new_state"]
+        if new is None or new.state in UNKNOWN:
+            return False
+        now = dt_util.utcnow()
+        if new.domain == "event":
+            # The state is the time of the last ring, also after a restart.
+            moment = dt_util.parse_datetime(new.state)
+            return bool(
+                moment
+                and abs((now - moment).total_seconds()) < 10
+                and (old is None or old.state != new.state)
+            )
+        if old is None or old.state in UNKNOWN:
+            return False
+        return self.template.problem(new) and not self.template.problem(old)
+
+    def _announce_moment(self) -> None:
+        now = dt_util.utcnow()
+        if self._last_moment and now - self._last_moment < MOMENT_PAUSE:
+            return
+        window = self.alert["window"]
+        if window and not in_window(now, window["from"], window["to"]):
+            return
+        self._last_moment = now
+        self.manager.announcer.announce(self.alert, seconds=0, quiet=self.is_quiet(now))
 
     # -- bins are collected tomorrow ---------------------------------------
 
@@ -321,7 +517,7 @@ class Runner:
         quiet = self.is_quiet(now)
         catching_up = record.pop("morning", False) and not quiet
         if quiet and (
-            self.quiet_policy() == QUIET_MORNING and self.alert["template"] != "waste"
+            self.quiet_policy() == QUIET_MORNING and self.template.kind != TOMORROW
         ):
             # "Tomorrow" would be wrong in the morning, so bins are left out.
             record["morning"] = True
@@ -337,6 +533,7 @@ class Runner:
             self.alert,
             seconds=now.timestamp() - record["since"],
             event=record.get("event", ""),
+            who=record.get("who"),
             quiet=quiet,
             navigate=navigate,
             # The phone already got it during the night.

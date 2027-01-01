@@ -136,7 +136,7 @@ def test_alert_that_could_never_work(change, code):
 def test_refused(change):
     with pytest.raises(Exception) as err:  # noqa: B017, PT011
         validate_alert({**ALERT, **change})
-    assert "Invalid" in type(err.value).__name__
+    assert "Invalid" in type(err.value).__name__ or err.value.code == "wrong_device"
 
 
 async def test_entities(home):

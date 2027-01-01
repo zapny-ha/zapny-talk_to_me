@@ -6,43 +6,24 @@ leaves the home and nothing is switched on.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 import re
 from typing import Any
-import unicodedata
 
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .const import DOMAIN, SOUNDS
-from .models import TEMPLATES, validate_alert
+from .engine import parse_date
+from .models import validate_alert
+from .templates import DOMAINS, TEMPLATES, TOMORROW, Found, plain
 from .texts import button, clean_name, suggestions, title
 
-FRIDGE = re.compile(r"fridge|refrigerat|freezer|chladnic|mraznic|lednic|kuhlschrank")
-GATE = re.compile(r"\bgate|garage|\bbran[aykue]?\b|garaz|vrata|\btor\b")
-WINDOW = re.compile(r"window|\bokn|fenster")
-WASTE = re.compile(
-    r"waste|trash|garbage|rubbish|\bbins?\b|recycl|smeti|odpad|vyvoz|popeln|mull|abfall"
-)
-
-DEFAULT_DELAY = {"gate": 600, "door": 300, "fridge": 120, "waste": 0}
-
-
-def plain(text: str) -> str:
-    """Lower case, without diacritics and underscores."""
-    text = unicodedata.normalize("NFKD", text.lower().replace("_", " "))
-    return "".join(char for char in text if not unicodedata.combining(char))
-
-
-def parse_date(value: str) -> date | None:
-    """Return the local date of a sensor state."""
-    if parsed := dt_util.parse_datetime(value):
-        return dt_util.as_local(parsed).date() if parsed.tzinfo else parsed.date()
-    return dt_util.parse_date(value)
+# Entities that only describe a device are worth watching just for these.
+DIAGNOSTIC = ("battery",)
 
 
 class _Home:
@@ -53,12 +34,16 @@ class _Home:
         self._devices = dr.async_get(hass)
         self._areas = ar.async_get(hass)
 
-    def describe(self, state: State) -> dict[str, Any] | None:
+    def describe(
+        self, state: State, *, diagnostic: bool = False
+    ) -> dict[str, Any] | None:
         entry = self._entities.async_get(state.entity_id)
         area_id = None
         device_name = ""
         if entry:
-            if entry.platform == DOMAIN or entry.hidden_by or entry.entity_category:
+            if entry.platform == DOMAIN or entry.hidden_by:
+                return None
+            if entry.entity_category and not diagnostic:
                 return None
             area_id = entry.area_id
             if entry.device_id and (device := self._devices.async_get(entry.device_id)):
@@ -69,6 +54,10 @@ class _Home:
             "entity_id": state.entity_id,
             "name": state.name,
             "area": area.name if area else "",
+            "device": entry.device_id if entry else None,
+            "unit": state.attributes.get("unit_of_measurement")
+            or state.attributes.get("temperature_unit")
+            or "",
             "_text": plain(f"{state.name} {device_name} {state.entity_id}"),
         }
 
@@ -76,63 +65,96 @@ class _Home:
 def _is_date_sensor(state: State) -> bool:
     if state.attributes.get("device_class") in ("date", "timestamp"):
         return True
-    return isinstance(parse_date(state.state), date | datetime)
+    return isinstance(parse_date(state.state), date)
 
 
 @callback
 def find_devices(hass: HomeAssistant) -> dict[str, dict[str, list[dict[str, Any]]]]:
     """Return devices for every alert: a clear match, and others that could work."""
     found: dict[str, dict[str, list]] = {
-        template: {"match": [], "other": []} for template in TEMPLATES
+        name: {"match": [], "other": []} for name in TEMPLATES
     }
     home = _Home(hass)
 
-    for state in hass.states.async_all(("binary_sensor", "cover")):
-        device_class = state.attributes.get("device_class")
-        is_cover = state.domain == "cover"
-        if is_cover:
-            if device_class not in (None, "gate", "garage", "door"):
+    for state in hass.states.async_all(DOMAINS):
+        diagnostic = state.attributes.get("device_class") in DIAGNOSTIC
+        if (info := home.describe(state, diagnostic=diagnostic)) is None:
+            continue
+        item = Found(state, info.pop("_text"))
+        for name, template in TEMPLATES.items():
+            if state.domain not in template.domains:
                 continue
-        elif device_class not in ("door", "garage_door", "opening"):
-            continue
-        if (info := home.describe(state)) is None:
-            continue
-        text = info.pop("_text")
+            answer = template.find(item)
+            if (
+                answer
+                and template.kind == TOMORROW
+                and state.domain == "sensor"
+                and not _is_date_sensor(state)
+            ):
+                continue
+            if answer is not None:
+                found[name]["match" if answer else "other"].append(info)
 
-        if not is_cover and FRIDGE.search(text):
-            kind = "fridge"
-        elif device_class in ("gate", "garage", "garage_door") or GATE.search(text):
-            kind = "gate"
-        elif device_class == "door" or (
-            device_class == "opening" and not WINDOW.search(text)
+    # Offer only what can really work here.
+    for name, template in TEMPLATES.items():
+        if (
+            (template.away and not hass.states.async_entity_ids("person"))
+            or (template.daylight and hass.states.get("sun.sun") is None)
+            or (
+                template.second and not hass.states.async_entity_ids(template.second[0])
+            )
         ):
-            kind = "door"
-        else:
-            kind = None
-        for template in ("gate", "door", "fridge"):
-            if template == "fridge" and is_cover:
-                continue
-            found[template]["match" if template == kind else "other"].append(info)
+            found[name] = {"match": [], "other": []}
 
-    for state in hass.states.async_all(("calendar", "sensor")):
-        if state.domain == "sensor":
-            if state.state in ("unknown", "unavailable"):
-                if state.attributes.get("device_class") not in ("date", "timestamp"):
-                    continue
-            elif not _is_date_sensor(state):
+    # One device that went away should be reported once, not for all its parts.
+    seen: set[str] = set()
+    for group in ("match", "other"):
+        kept = []
+        for info in found["offline"][group]:
+            if info["device"] in seen:
                 continue
-        if (info := home.describe(state)) is None:
-            continue
-        text = info.pop("_text")
-        if WASTE.search(text):
-            found["waste"]["match"].append(info)
-        elif state.domain == "calendar":
-            found["waste"]["other"].append(info)
+            if info["device"]:
+                seen.add(info["device"])
+            kept.append(info)
+        found["offline"][group] = kept
 
     for lists in found.values():
         for items in lists.values():
             items.sort(key=lambda item: (item["name"].lower(), item["entity_id"]))
     return found
+
+
+@callback
+def describe_templates() -> list[dict[str, Any]]:
+    """Tell the panel what can be set for each alert."""
+    return [
+        {
+            "id": name,
+            "group": item.group,
+            "kind": item.kind,
+            "many": item.many,
+            "second": item.second[0] if item.second else None,
+            "side": item.side,
+            "threshold": item.threshold,
+            "values": item.values,
+            "icon": item.icon or name,
+            "lasts": item.lasts,
+        }
+        for name, item in TEMPLATES.items()
+    ]
+
+
+@callback
+def find_second(hass: HomeAssistant, domain: str, area: str) -> str | None:
+    """Return the heating of the same room, or the first one there is."""
+    home = _Home(hass)
+    infos = [
+        info
+        for state in hass.states.async_all(domain)
+        if (info := home.describe(state))
+    ]
+    infos.sort(key=lambda info: (not area or info["area"] != area, info["entity_id"]))
+    return infos[0]["entity_id"] if infos else None
 
 
 @callback
@@ -171,7 +193,23 @@ def find_options(hass: HomeAssistant) -> dict[str, Any]:
         ],
         "phones": sorted(phones, key=lambda item: item["name"].lower()),
         "sounds": list(SOUNDS),
+        **{
+            domain: [
+                {"entity_id": state.entity_id, "name": state.name}
+                for state in sorted(
+                    hass.states.async_all(domain), key=lambda item: item.name.lower()
+                )
+            ]
+            for domain in ("climate", "weather")
+        },
     }
+
+
+_MEASURED = re.compile(
+    r"\s+(current\s+|active\s+|aktuálny\s+)?"
+    r"(power|consumption|výkon|spotreba|príkon|state|status|stav)$",
+    re.IGNORECASE,
+)
 
 
 @callback
@@ -183,19 +221,45 @@ def suggest_alert(
     settings: dict[str, Any],
 ) -> dict[str, Any]:
     """Return a filled-in alert that is still switched off, and its sentences."""
+    rules = TEMPLATES[template]
     state = hass.states.get(entity_id)
+    info = _Home(hass).describe(state, diagnostic=True) if state else None
     name = state.name if state else entity_id
-    sentences = suggestions(template, name, language)
-    silent = not settings["speakers"]
+    if template == "machine":
+        # "Washer power" is the plug's name, people say just "washer".
+        name = _MEASURED.sub("", name) or name
+    area = info["area"] if info else ""
+    sentences = suggestions(template, name, language, area=area)
+
+    others = []
+    if rules.many:
+        others = [
+            item["entity_id"]
+            for item in find_devices(hass)[template]["match"]
+            if item["entity_id"] != entity_id
+        ]
+    threshold = rules.threshold
+    if state and threshold is not None:
+        unit = state.attributes.get("unit_of_measurement") or state.attributes.get(
+            "temperature_unit"
+        )
+        if unit == "°F":
+            threshold = round(threshold * 1.8 + 32)
+
     alert = {
         "template": template,
         "name": title(template, language),
         "entity_id": entity_id,
-        "delay": DEFAULT_DELAY[template],
-        "repeat_count": 1 if template == "waste" else 3,
-        "repeat_interval": 3600 if template == "waste" else 600,
-        "mode": "silent" if silent else "voice",
-        "sentence": sentences[0 if template == "waste" else 2],
+        "others": others,
+        "second": find_second(hass, rules.second[0], area) if rules.second else None,
+        "threshold": threshold,
+        "delay": rules.delay,
+        "at": rules.at,
+        "repeat_count": rules.repeat_count,
+        "repeat_interval": rules.repeat_interval,
+        "quiet": rules.quiet,
+        "sound": rules.sound,
+        "sentence": sentences[0],
         "speakers": settings["speakers"],
         "path": settings["path"],
         "popup": {
@@ -204,8 +268,9 @@ def suggest_alert(
             "button": button(template, language),
         },
         "mobile": {"enabled": False, "targets": settings["phones"]},
+        # Checked as a silent one, because the user may still have to pick a speaker.
+        "mode": "silent",
     }
     alert = validate_alert(alert)
-    # Without a default speaker the user still starts with the voice and picks one.
     alert["mode"] = "voice"
     return {"alert": alert, "sentences": sentences, "device": clean_name(name)}
