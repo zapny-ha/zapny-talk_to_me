@@ -6,6 +6,7 @@ leaves the home and nothing is switched on.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 import re
 from typing import Any
@@ -19,11 +20,16 @@ from homeassistant.util import slugify
 from .const import DOMAIN, SOUNDS
 from .engine import parse_date
 from .models import validate_alert
-from .templates import DOMAINS, TEMPLATES, TOMORROW, Found, plain
-from .texts import button, clean_name, suggestions, title
+from .names import translate
+from .templates import DOMAINS, TEMPLATES, TOMORROW, Found, is_shade, plain
+from .texts import button, clean_name, is_named, suggestions, title, uses_place
 
 # Entities that only describe a device are worth watching just for these.
 DIAGNOSTIC = ("battery",)
+# Every browser becomes a light, a player and sensors, none of them a real one.
+NOT_DEVICES = ("browser_mod",)
+# What people switch; when it is not available, it is probably not in use.
+SWITCHED = ("light", "switch", "media_player", "cover")
 
 
 class _Home:
@@ -55,6 +61,7 @@ class _Home:
             "name": state.name,
             "area": area.name if area else "",
             "device": entry.device_id if entry else None,
+            "_platform": entry.platform if entry else "",
             "unit": state.attributes.get("unit_of_measurement")
             or state.attributes.get("temperature_unit")
             or "",
@@ -69,18 +76,39 @@ def _is_date_sensor(state: State) -> bool:
 
 
 @callback
-def find_devices(hass: HomeAssistant) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """Return devices for every alert: a clear match, and others that could work."""
+def find_devices(
+    hass: HomeAssistant, unused: set[str] | frozenset[str] = frozenset()
+) -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """Return devices for every alert: a clear match, and others that could work.
+
+    A device that does not seem to be in use is marked as idle.
+    """
     found: dict[str, dict[str, list]] = {
         name: {"match": [], "other": []} for name in TEMPLATES
     }
     home = _Home(hass)
 
+    items: list[tuple[dict[str, Any], Found]] = []
+    shades: set[str] = set()
     for state in hass.states.async_all(DOMAINS):
         diagnostic = state.attributes.get("device_class") in DIAGNOSTIC
         if (info := home.describe(state, diagnostic=diagnostic)) is None:
             continue
-        item = Found(state, info.pop("_text"))
+        item = Found(state, info.pop("_text"), info.pop("_platform"))
+        if item.platform in NOT_DEVICES:
+            continue
+        info["idle"] = (
+            state.entity_id in unused
+            or bool(state.attributes.get("restored"))
+            or (state.domain in SWITCHED and state.state == "unavailable")
+        )
+        if state.domain == "cover" and info["device"] and is_shade(item):
+            shades.add(info["device"])
+        items.append((info, item))
+
+    for info, plain_item in items:
+        item = replace(plain_item, shade=info["device"] in shades)
+        state = item.state
         for name, template in TEMPLATES.items():
             if state.domain not in template.domains:
                 continue
@@ -99,7 +127,10 @@ def find_devices(hass: HomeAssistant) -> dict[str, dict[str, list[dict[str, Any]
     for name, template in TEMPLATES.items():
         if (
             (template.away and not hass.states.async_entity_ids("person"))
-            or (template.daylight and hass.states.get("sun.sun") is None)
+            or (
+                (template.daylight or template.dark)
+                and hass.states.get("sun.sun") is None
+            )
             or (
                 template.second and not hass.states.async_entity_ids(template.second[0])
             )
@@ -120,7 +151,9 @@ def find_devices(hass: HomeAssistant) -> dict[str, dict[str, list[dict[str, Any]
 
     for lists in found.values():
         for items in lists.values():
-            items.sort(key=lambda item: (item["name"].lower(), item["entity_id"]))
+            items.sort(
+                key=lambda item: (item["idle"], item["name"].lower(), item["entity_id"])
+            )
     return found
 
 
@@ -139,6 +172,7 @@ def describe_templates() -> list[dict[str, Any]]:
             "values": item.values,
             "icon": item.icon or name,
             "lasts": item.lasts,
+            "named": is_named(name),
         }
         for name, item in TEMPLATES.items()
     ]
@@ -166,6 +200,7 @@ def find_options(hass: HomeAssistant) -> dict[str, Any]:
         if (info := home.describe(state)) is None:
             continue
         info.pop("_text")
+        info.pop("_platform")
         info["available"] = state.state != "unavailable"
         info["can_set_volume"] = bool(
             int(state.attributes.get("supported_features") or 0) & 4
@@ -205,6 +240,27 @@ def find_options(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+def _propose(
+    template: str, info: dict[str, Any], language: str, known: dict[str, str]
+) -> dict[str, Any]:
+    """Return how Home Assistant calls a device and how the home could say it."""
+    if uses_place(template) and info["area"]:
+        own = info["area"]
+    else:
+        own = clean_name(info["name"])
+        if template == "machine":
+            own = _MEASURED.sub("", own) or own
+        # A name somebody has already approved in another alert.
+        if info["entity_id"] in known:
+            return {"own": own, "name": known[info["entity_id"]], "translated": False}
+    translated = None if template == "arrived" else translate(own, language)
+    return {
+        "own": own,
+        "name": translated or own,
+        "translated": translated is not None and translated != own,
+    }
+
+
 _MEASURED = re.compile(
     r"\s+(current\s+|active\s+|aktuálny\s+)?"
     r"(power|consumption|výkon|spotreba|príkon|state|status|stav)$",
@@ -219,24 +275,40 @@ def suggest_alert(
     entity_id: str,
     language: str,
     settings: dict[str, Any],
+    *,
+    call_it: str = "",
+    known: dict[str, str] | None = None,
+    unused: set[str] | frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
-    """Return a filled-in alert that is still switched off, and its sentences."""
+    """Return a filled-in alert that is still switched off, and its sentences.
+
+    call_it is a name the user has just typed, known are names from other alerts.
+    """
     rules = TEMPLATES[template]
     state = hass.states.get(entity_id)
     info = _Home(hass).describe(state, diagnostic=True) if state else None
+    found = find_devices(hass, unused)[template]
+    names = {
+        item["entity_id"]: _propose(template, item, language, known or {})
+        for item in (*found["match"], *found["other"])
+    }
+    mine = names.get(entity_id)
     name = state.name if state else entity_id
     if template == "machine":
         # "Washer power" is the plug's name, people say just "washer".
         name = _MEASURED.sub("", name) or name
     area = info["area"] if info else ""
-    sentences = suggestions(template, name, language, area=area)
+    place = area
+    if call_it or (mine and mine["name"] != mine["own"]):
+        name = place = call_it or mine["name"]
+    sentences = suggestions(template, name, language, area=place)
 
     others = []
     if rules.many:
         others = [
             item["entity_id"]
-            for item in find_devices(hass)[template]["match"]
-            if item["entity_id"] != entity_id
+            for item in found["match"]
+            if item["entity_id"] != entity_id and not item["idle"]
         ]
     threshold = rules.threshold
     if state and threshold is not None:
@@ -273,4 +345,4 @@ def suggest_alert(
     }
     alert = validate_alert(alert)
     alert["mode"] = "voice"
-    return {"alert": alert, "sentences": sentences, "device": clean_name(name)}
+    return {"alert": alert, "sentences": sentences, "names": names}

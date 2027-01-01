@@ -132,7 +132,7 @@ class Runner:
         watched = list(self.entities)
         if self.template.away:
             watched += self.hass.states.async_entity_ids("person")
-        if self.template.daylight:
+        if self.template.daylight or self.template.dark:
             watched.append("sun.sun")
         if self.alert["second"]:
             watched.append(self.alert["second"])
@@ -206,9 +206,10 @@ class Runner:
         checks: list[bool | None] = []
         if self.template.away:
             checks.append(self._away())
-        if self.template.daylight:
+        if self.template.daylight or self.template.dark:
             sun = self.hass.states.get("sun.sun")
-            checks.append(sun.state == "above_horizon" if sun else None)
+            wanted = "above_horizon" if self.template.daylight else "below_horizon"
+            checks.append(sun.state == wanted if sun else None)
         if self.template.second and self.alert["second"]:
             state = self.hass.states.get(self.alert["second"])
             if state is None or state.state in UNKNOWN:
@@ -288,6 +289,7 @@ class Runner:
         simple = not (
             self.template.away
             or self.template.daylight
+            or self.template.dark
             or self.template.second
             or self.template.side
             or len(who) != 1

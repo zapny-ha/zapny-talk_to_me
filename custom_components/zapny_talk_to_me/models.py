@@ -22,6 +22,7 @@ from .templates import CHECK, DOMAINS, TEMPLATES
 
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+_SCREEN = re.compile(r"^[a-z0-9]{8,40}$")
 _PHONE = re.compile(r"^mobile_app_[a-z0-9_]+$")
 
 
@@ -46,6 +47,12 @@ def _phone(value: Any) -> str:
     # Only phones: this must never become a way to call any notify action.
     if not isinstance(value, str) or not _PHONE.match(value):
         raise vol.Invalid("expected a phone with the Home Assistant app")
+    return value
+
+
+def _screen(value: Any) -> str:
+    if not isinstance(value, str) or not _SCREEN.match(value):
+        raise vol.Invalid("expected a screen")
     return value
 
 
@@ -93,6 +100,11 @@ ALERT_SCHEMA = vol.Schema(
         vol.Optional("second", default=None): vol.Any(
             None, _entity("climate", "weather")
         ),
+        # How the home says the name, when not as Home Assistant does.
+        vol.Optional("names", default=dict): vol.All(
+            {_entity(*DOMAINS): vol.All(_text(80), vol.Length(min=1))},
+            vol.Length(max=301),
+        ),
         # None = the usual value of the alert.
         vol.Optional("threshold", default=None): vol.Any(
             None, vol.All(vol.Coerce(float), vol.Range(min=-1000, max=1000000))
@@ -135,6 +147,10 @@ ALERT_SCHEMA = vol.Schema(
             }
         ),
         vol.Optional("navigate", default=False): bool,
+        # None = every screen where it is allowed.
+        vol.Optional("screens", default=None): vol.Any(
+            None, vol.All([_screen], vol.Length(max=50))
+        ),
         vol.Optional("mobile", default=dict): vol.Schema(
             {
                 vol.Optional("enabled", default=False): bool,
@@ -143,6 +159,16 @@ ALERT_SCHEMA = vol.Schema(
                 ),
             }
         ),
+    }
+)
+
+# A screen that may switch views by itself, for example a tablet on the wall.
+SCREEN_SCHEMA = vol.Schema(
+    {
+        vol.Required("id"): _screen,
+        vol.Required("name"): vol.All(_text(60), vol.Length(min=1)),
+        vol.Required("allowed"): bool,
+        vol.Required("seen"): vol.Coerce(float),
     }
 )
 
@@ -189,6 +215,11 @@ def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
     alert["others"] = [
         item for item in dict.fromkeys(alert["others"]) if item != alert["entity_id"]
     ]
+    alert["names"] = {
+        entity_id: name
+        for entity_id, name in alert["names"].items()
+        if entity_id in (alert["entity_id"], *alert["others"])
+    }
     for entity_id in (alert["entity_id"], *alert["others"]):
         if entity_id.split(".", 1)[0] not in template.domains:
             raise AlertError("wrong_device")
@@ -206,6 +237,8 @@ def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
         alert["delay"] = 0
     if alert["navigate"] and not alert["path"]:
         raise AlertError("no_view")
+    if alert["navigate"] and alert["screens"] == []:
+        raise AlertError("no_screen")
     if alert["mobile"]["enabled"] and not alert["mobile"]["targets"]:
         raise AlertError("no_phone")
     if alert["mode"] == MODE_SILENT:

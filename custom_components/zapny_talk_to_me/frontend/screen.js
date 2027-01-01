@@ -4,7 +4,7 @@
 import { h } from "./dom.js";
 import { SIDEBAR, icon } from "./icons.js";
 import { translator } from "./i18n.js";
-import { mayNavigate, mayShowPopups } from "./local.js";
+import { deviceName, mayNavigate, mayShowPopups, screenId } from "./local.js";
 
 window.customIcons = window.customIcons || {};
 window.customIcons.zapny = {
@@ -91,6 +91,9 @@ class Popups {
     try {
       await this.connection.subscribeMessage((message) => this.receive(message), {
         type: `${NAMESPACE}/screen`,
+        screen_id: screenId(),
+        device: deviceName(),
+        navigate: mayNavigate(),
       }, { resubscribe: false });
     } catch {
       // Not set up yet, or Home Assistant is still starting.

@@ -4,7 +4,16 @@ import { h } from "./dom.js";
 import { longTime, shortTime, translator } from "./i18n.js";
 import { icon } from "./icons.js";
 import "./screen.js"; // Also for a page that was open before the integration was added.
-import { allowNavigate, allowPopups, mayNavigate, mayShowPopups } from "./local.js";
+import {
+  allowNavigate,
+  allowPopups,
+  deviceName,
+  isOnly,
+  mayNavigate,
+  mayShowPopups,
+  screenId,
+  setOnly,
+} from "./local.js";
 import { STYLE } from "./style.js";
 
 const NAMESPACE = "zapny_talk_to_me";
@@ -26,6 +35,7 @@ class TalkPanel extends HTMLElement {
     this.views = [];
     this.room = "";
     this.expanded = new Set();
+    this.only = { available: isOnly("available"), active: isOnly("active") };
     this.t = translator("en");
     this.head = h("header");
     this.nav = h("nav", { role: "tablist" });
@@ -124,7 +134,9 @@ class TalkPanel extends HTMLElement {
       this.retry = setTimeout(() => this.connect(), 2000);
       return;
     }
+    const screens = JSON.stringify(this.data.screens);
     Object.assign(this.data, message);
+    const moved = screens !== JSON.stringify(this.data.screens);
     if (this.draft?.id) {
       const saved = this.alert(this.draft.id);
       if (!saved) this.close();
@@ -134,7 +146,10 @@ class TalkPanel extends HTMLElement {
       }
     }
     // Do not take the field away from somebody who is typing.
+    const field = this.shadowRoot.activeElement;
+    const typing = field?.matches("select, input:not([type=checkbox]):not([type=radio])");
     if (this.tab === "alerts") this.renderSide();
+    if (moved && !typing && this.tab !== "ideas") this.renderMain();
     else if (this.tab === "ideas") this.renderMain();
     this.renderHead();
     this.renderTabs();
@@ -237,8 +252,10 @@ class TalkPanel extends HTMLElement {
     this.draft = null;
     this.setDirty(false);
     this.sentences = [];
+    this.proposals = {};
     this.deviceOrder = null;
     this.expanded.delete("devices");
+    this.expanded.delete("names");
   }
 
   setDirty(dirty) {
@@ -258,9 +275,14 @@ class TalkPanel extends HTMLElement {
     this.main.scrollTop = 0;
     if (!this.data.is_admin) return;
     try {
-      const { sentences } = await this.send("suggest", { template: alert.template, entity_id: alert.entity_id });
+      const { sentences, names } = await this.send("suggest", {
+        template: alert.template,
+        entity_id: alert.entity_id,
+        name: alert.names[alert.entity_id] || "",
+      });
       if (this.draft?.id !== alert.id) return;
       this.sentences = sentences;
+      this.proposals = names;
       this.renderMain();
     } catch {
       // Only the ready-made sentences are missing.
@@ -278,6 +300,7 @@ class TalkPanel extends HTMLElement {
     if (!this.data.options.speakers.length) this.draft.mode = "silent";
     else if (!this.data.voice) this.draft.mode = "sound";
     this.sentences = suggestion.sentences;
+    this.proposals = suggestion.names;
     this.ownPath = false;
     this.tab = "alerts";
     this.render();
@@ -297,6 +320,32 @@ class TalkPanel extends HTMLElement {
     this.renderMain();
   }
 
+  // How the home says a device. A new alert starts with the suggested name.
+  nameOf(id) {
+    const { draft } = this;
+    const proposal = this.proposals?.[id];
+    return draft.names[id] || (draft.id ? proposal?.own : proposal?.name) || proposal?.own || this.original(id);
+  }
+
+  original(id) {
+    return this.devices(this.draft.template).find((device) => device.entity_id === id)?.name || id;
+  }
+
+  async rename(id, value) {
+    const draft = this.draft;
+    const name = value.trim() || this.proposals?.[id]?.own || this.original(id);
+    this.change({ names: { ...draft.names, [id]: name } });
+    if (this.rules(draft).many) return;
+    const index = this.sentences.indexOf(draft.sentence);
+    const suggestion = await this.attempt(() =>
+      this.send("suggest", { template: draft.template, entity_id: id, name }),
+    );
+    if (!suggestion || this.draft !== draft) return;
+    this.sentences = suggestion.sentences;
+    if (index >= 0) draft.sentence = suggestion.sentences[index];
+    this.renderMain();
+  }
+
   change(values, redraw = true) {
     Object.assign(this.draft, values);
     this.setDirty(true);
@@ -308,6 +357,12 @@ class TalkPanel extends HTMLElement {
     const alert = copy(this.draft);
     delete alert.active;
     if (alert.mode === "silent") alert.speakers = [];
+    alert.names = {};
+    for (const id of [alert.entity_id, ...alert.others]) {
+      const name = this.nameOf(id);
+      // The name from Home Assistant may change, so it is not written down.
+      if (name !== (this.proposals?.[id]?.own || this.original(id))) alert.names[id] = name;
+    }
     return alert;
   }
 
@@ -664,6 +719,7 @@ class TalkPanel extends HTMLElement {
           ),
         ),
         this.partWhen(),
+        this.partNames(),
         this.partHow(),
         this.partSentence(),
         this.partSpeakers(),
@@ -754,6 +810,56 @@ class TalkPanel extends HTMLElement {
             },
           },
           t("show_more", { count: list.length - shown.length }),
+        ),
+    );
+  }
+
+  // Names are shown before they are used, above all the translated ones.
+  partNames() {
+    const { t, draft } = this;
+    const rules = this.rules(draft);
+    if (!rules.named) return null;
+    const chosen = [draft.entity_id, ...draft.others];
+    const shown = this.expanded.has("names") ? chosen : chosen.slice(0, CHIPS);
+    const translated = !draft.id && chosen.some((id) => this.proposals?.[id]?.translated && !draft.names[id]);
+    return h(
+      "section",
+      {},
+      h("h3", {}, t("names")),
+      h("p", { class: "muted" }, t("names_text"), translated && ` ${t("names_check")}`),
+      h(
+        "div",
+        { class: "choices" },
+        shown.map((id) => {
+          const proposal = this.proposals?.[id];
+          const own = proposal?.own || this.original(id);
+          const input = h("input", {
+            id: `name-${id}`,
+            value: this.nameOf(id),
+            maxlength: 80,
+            onchange: (event) => this.rename(id, event.target.value),
+          });
+          const offer = proposal?.translated && this.nameOf(id) === own;
+          return h(
+            "div",
+            {},
+            this.field(own, input),
+            offer &&
+              h("button", { class: "chip", onclick: () => this.rename(id, proposal.name) }, t("names_use", { name: proposal.name })),
+          );
+        }),
+      ),
+      shown.length < chosen.length &&
+        h(
+          "button",
+          {
+            class: "button more",
+            onclick: () => {
+              this.expanded.add("names");
+              this.renderMain();
+            },
+          },
+          t("show_more", { count: chosen.length - shown.length }),
         ),
     );
   }
@@ -950,7 +1056,7 @@ class TalkPanel extends HTMLElement {
     const known = this.devices(draft.template);
     const names = [draft.entity_id, ...draft.others]
       .slice(0, 2)
-      .map((id) => known.find((device) => device.entity_id === id)?.name || words("device_example"));
+      .map((id) => (known.some((device) => device.entity_id === id) ? this.nameOf(id) : words("device_example")));
     const rules = this.rules(draft);
     let value = String(draft.threshold ?? rules.threshold ?? "");
     if (words.language === "sk") value = value.replace(".", ",");
@@ -1071,6 +1177,28 @@ class TalkPanel extends HTMLElement {
     );
   }
 
+  // "Show only …" above a long list; the choice is remembered on this screen.
+  filter(what, count) {
+    if (!count) return null;
+    const { t } = this;
+    return h(
+      "label",
+      { class: "filter" },
+      h("input", {
+        type: "checkbox",
+        id: `only-${what}`,
+        checked: this.only[what],
+        onchange: (event) => {
+          this.only[what] = event.target.checked;
+          setOnly(what, event.target.checked);
+          this.renderMain();
+        },
+      }),
+      h("span", {}, t(`only_${what}`)),
+      this.only[what] && h("span", { class: "muted small" }, t("hidden_count", { count })),
+    );
+  }
+
   // Check boxes with a volume, used by an alert and by the settings.
   speakers(chosen, change) {
     const { t } = this;
@@ -1080,12 +1208,18 @@ class TalkPanel extends HTMLElement {
         list.push({ entity_id: speaker.entity_id, name: speaker.entity_id, available: false });
       }
     }
+    // A picked speaker stays in sight even when it is not available.
+    const hideable = list.filter(
+      (speaker) => !speaker.available && !chosen.some((item) => item.entity_id === speaker.entity_id),
+    );
+    const shown = this.only.available ? list.filter((speaker) => !hideable.includes(speaker)) : list;
+    const filter = this.filter("available", hideable.length);
     const volumes = [["", t("volume_keep")]];
     for (let percent = 5; percent <= 100; percent += 5) volumes.push([percent, `${percent} %`]);
-    return h(
+    const choices = h(
       "div",
       { class: "choices" },
-      list.map((speaker) => {
+      shown.map((speaker) => {
         const mine = chosen.find((item) => item.entity_id === speaker.entity_id);
         const about = [speaker.area, !speaker.available && t("unavailable")].filter(Boolean).join(", ");
         const volume =
@@ -1127,6 +1261,7 @@ class TalkPanel extends HTMLElement {
         );
       }),
     );
+    return [filter, shown.length ? choices : h("p", { class: "muted" }, t("none_available"))];
   }
 
   partSpeakers() {
@@ -1253,10 +1388,82 @@ class TalkPanel extends HTMLElement {
           { class: "muted" },
           t("navigate_text"),
           " ",
-          !draft.path ? t("navigate_no_view") : draft.navigate && !mayNavigate() ? t("navigate_here") : "",
+          !draft.path ? t("navigate_no_view") : "",
         ),
+        draft.navigate && this.screens(),
       ),
     ];
+  }
+
+  // Which screens switch to the view: all that may, or only the picked ones.
+  screens() {
+    const { t, draft } = this;
+    const mine = screenId();
+    const chosen = draft.screens;
+    const list = this.data.screens.filter((screen) => screen.allowed || chosen?.includes(screen.id));
+    for (const id of chosen || []) {
+      if (!list.some((screen) => screen.id === id)) list.push({ id, name: t("screen_gone"), active: false, allowed: true });
+    }
+    if (!list.length) return h("p", { class: "warn" }, t("no_screens"));
+    const which = this.field(
+      t("screens"),
+      this.select(
+        [
+          ["all", t("screens_all")],
+          ["some", t("screens_some")],
+        ],
+        chosen ? "some" : "all",
+        (value) => this.change({ screens: value === "all" ? null : [] }),
+      ),
+    );
+    if (!chosen) {
+      const names = list.map((screen) => screen.name).join(", ");
+      return [h("div", { class: "row" }, which), h("p", { class: "muted" }, t("screens_now", { names }))];
+    }
+    const hideable = list.filter((screen) => !screen.active && !chosen.includes(screen.id));
+    const shown = this.only.active ? list.filter((screen) => !hideable.includes(screen)) : list;
+    return [
+      h("div", { class: "row" }, which),
+      this.filter("active", hideable.length),
+      shown.length
+        ? h(
+            "div",
+            { class: "choices" },
+            shown.map((screen) => {
+              const on = chosen.includes(screen.id);
+              const about = [
+                screen.id === mine && t("set_here"),
+                !screen.allowed ? t("screen_refused") : t(screen.active ? "screen_active" : "screen_inactive"),
+              ].filter(Boolean);
+              return h(
+                "div",
+                { class: on ? "choice on" : "choice" },
+                h(
+                  "label",
+                  {},
+                  h("input", {
+                    type: "checkbox",
+                    id: `screen-${screen.id}`,
+                    checked: on,
+                    onchange: (event) =>
+                      this.change({
+                        screens: event.target.checked ? [...chosen, screen.id] : chosen.filter((id) => id !== screen.id),
+                      }),
+                  }),
+                  h("span", {}, h("b", {}, screen.name), h("span", { class: "muted small" }, about.join(", "))),
+                ),
+              );
+            }),
+          )
+        : h("p", { class: "muted" }, t("none_active")),
+      h("p", { class: "muted small" }, t("screens_more")),
+    ];
+  }
+
+  setScreen(values) {
+    return this.attempt(() =>
+      this.send("set_screen", { screen_id: screenId(), device: deviceName(), navigate: mayNavigate(), ...values }),
+    );
   }
 
   phones(chosen, change) {
@@ -1331,7 +1538,7 @@ class TalkPanel extends HTMLElement {
         const { match, other } = data.devices[rules.id];
         const devices = match.filter(here);
         if (devices.length) {
-          count += rules.many ? 1 : devices.length;
+          count += rules.many ? 1 : devices.filter((device) => !device.idle).length;
           cards.push(this.idea(rules, devices, used));
         } else if (!match.length && other.length && !this.room) cards.push(this.idea(rules, [], used, other));
         else if (!match.length && !other.length) missing.push(rules);
@@ -1388,11 +1595,13 @@ class TalkPanel extends HTMLElement {
     const { t } = this;
     const isUsed = (device) => used.has(`${rules.id} ${device.entity_id}`);
     const byHand = !devices.length;
+    // What nobody uses waits behind a button, unless there is nothing else.
+    const busy = devices.filter((device) => !device.idle);
     let body;
     if (rules.many || byHand) {
-      const list = byHand ? other.slice(0, 1) : devices;
-      const names = devices.slice(0, 3).map((device) => device.name);
-      const rest = devices.length - names.length;
+      const list = byHand ? other.slice(0, 1) : busy.length ? busy : devices;
+      const names = list.slice(0, 3).map((device) => device.name);
+      const rest = list.length - names.length;
       body = [
         h(
           "p",
@@ -1416,7 +1625,7 @@ class TalkPanel extends HTMLElement {
       ];
     } else {
       const open = this.expanded.has(rules.id);
-      const shown = open ? devices : devices.slice(0, CHIPS);
+      const shown = open ? devices : busy.slice(0, CHIPS);
       body = h(
         "div",
         { class: "chips" },
@@ -1425,7 +1634,7 @@ class TalkPanel extends HTMLElement {
             "button",
             {
               class: isUsed(device) ? "chip used" : "chip",
-              title: device.area || undefined,
+              title: [device.area, device.idle && t("idle")].filter(Boolean).join(", ") || undefined,
               onclick: () => this.create(rules.id, device.entity_id),
             },
             isUsed(device) ? "✓ " : "+ ",
@@ -1442,7 +1651,7 @@ class TalkPanel extends HTMLElement {
                 this.renderMain();
               },
             },
-            t("show_more", { count: devices.length - shown.length }),
+            t(shown.length < busy.length ? "show_more" : "show_idle", { count: devices.length - shown.length }),
           ),
       );
     }
@@ -1469,7 +1678,27 @@ class TalkPanel extends HTMLElement {
       { class: "card" },
       h("div", {}, h("h3", {}, t("set_here")), h("p", { class: "muted small" }, t("set_here_text"))),
       this.line(t("here_popups"), t("here_popups_text"), mayShowPopups(), allowPopups),
-      this.line(t("here_navigate"), t("here_navigate_text"), mayNavigate(), allowNavigate),
+      this.line(t("here_navigate"), t("here_navigate_text"), mayNavigate(), async (allow) => {
+        allowNavigate(allow);
+        await this.setScreen({});
+        this.renderMain();
+      }),
+      mayNavigate() &&
+        h(
+          "div",
+          { class: "row" },
+          this.field(
+            t("here_name"),
+            h("input", {
+              id: "screen-name",
+              value: data.screens.find((screen) => screen.id === screenId())?.name || "",
+              maxlength: 60,
+              placeholder: t("here_name_hint"),
+              onchange: (event) => event.target.value.trim() && this.setScreen({ name: event.target.value }),
+            }),
+            true,
+          ),
+        ),
     );
     if (!data.is_admin) return h("div", { class: "settings" }, here);
 

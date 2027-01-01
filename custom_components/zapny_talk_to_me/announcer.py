@@ -49,7 +49,8 @@ class Announcer:
         self._locks: dict[str, asyncio.Lock] = {}
         self._popups: dict[str, dict[str, Any]] = {}
         self._popup_timers: dict[str, CALLBACK_TYPE] = {}
-        self._screens: set[Callable[[dict[str, Any]], None]] = set()
+        # The open pages, and which screen each of them belongs to.
+        self._screens: dict[Callable[[dict[str, Any]], None], str | None] = {}
 
     # -- entry points ------------------------------------------------------
 
@@ -72,7 +73,7 @@ class Announcer:
         values = {
             "seconds": seconds,
             "event": event,
-            "names": self._names(who or [alert["entity_id"]], language),
+            "names": self._names(alert, who or [alert["entity_id"]], language),
             "value": self._value(who or [alert["entity_id"]], language),
         }
         text = render(alert["sentence"], language, **values)
@@ -89,17 +90,21 @@ class Announcer:
                 # Nothing would ever end a test that lasts as long as the problem.
                 self._show_popup(alert, text, seconds or (30 if test else 0))
             if navigate and alert["navigate"] and alert["path"]:
-                self._send({"type": "navigate", "path": alert["path"]})
+                wanted = alert["screens"]
+                for send, screen_id in list(self._screens.items()):
+                    if wanted is None or screen_id in wanted:
+                        send({"type": "navigate", "path": alert["path"]})
         if phones and alert["mobile"]["enabled"]:
             if not test:
                 self.manager.remember_mobile(alert)
             self.manager.create_task(self._notify_phones(alert, text), "phones")
 
-    def _names(self, who: list[str], language: str) -> str:
+    def _names(self, alert: dict[str, Any], who: list[str], language: str) -> str:
         states = [self.hass.states.get(entity_id) for entity_id in who]
         return join_names(
             [
-                clean_name(state.name if state else entity_id)
+                alert["names"].get(entity_id)
+                or clean_name(state.name if state else entity_id)
                 for state, entity_id in zip(states, who, strict=True)
             ],
             language,
@@ -320,16 +325,22 @@ class Announcer:
     # -- screens -----------------------------------------------------------
 
     @callback
-    def add_screen(self, send: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
+    def add_screen(
+        self, send: Callable[[dict[str, Any]], None], screen_id: str | None = None
+    ) -> CALLBACK_TYPE:
         """Connect a screen and show it what is open now."""
-        self._screens.add(send)
+        self._screens[send] = screen_id
         send(self._popup_message())
 
         @callback
         def remove() -> None:
-            self._screens.discard(send)
+            self._screens.pop(send, None)
 
         return remove
+
+    def is_connected(self, screen_id: str) -> bool:
+        """Has the screen Home Assistant open right now?"""
+        return screen_id in self._screens.values()
 
     @callback
     def _send(self, message: dict[str, Any]) -> None:
