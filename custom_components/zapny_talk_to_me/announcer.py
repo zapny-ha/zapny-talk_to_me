@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 import logging
 from typing import TYPE_CHECKING, Any
 import uuid
@@ -11,6 +11,7 @@ import uuid
 from homeassistant.components import persistent_notification
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
@@ -32,6 +33,8 @@ SUPPORT_ANNOUNCE = 1048576
 
 START_TIMEOUT = 8
 SOUND_SECONDS = 4
+CHIME = "lift"
+CHIME_SECONDS = 2.5
 CALL_TIMEOUT = 30
 
 
@@ -133,23 +136,28 @@ class Announcer:
             try:
                 if volume is not None:
                     await self._set_volume(entity_id, volume)
-                started = asyncio.Event()
-                stopped = asyncio.Event()
-                unsub = self._watch(entity_id, started, stopped)
-                try:
-                    if alert["mode"] == MODE_SOUND:
-                        length = SOUND_SECONDS
-                        await self._play_sound(entity_id, alert["sound"], features)
-                    else:
-                        length = 3 + len(spoken) * 0.1
-                        await self._speak(entity_id, spoken)
-                    if state.state == "playing":
-                        # Music goes on, so the state does not tell when we end.
-                        await asyncio.sleep(length)
-                    else:
-                        await self._wait(started, stopped, length)
-                finally:
-                    unsub()
+                busy = state.state == "playing"
+                if alert["mode"] == MODE_SOUND:
+                    await self._until_done(
+                        entity_id,
+                        self._play_sound(entity_id, alert["sound"], features),
+                        SOUND_SECONDS,
+                        busy,
+                    )
+                else:
+                    if alert["chime"]:
+                        await self._until_done(
+                            entity_id,
+                            self._play_sound(entity_id, CHIME, features),
+                            CHIME_SECONDS,
+                            busy,
+                        )
+                    await self._until_done(
+                        entity_id,
+                        self._speak(entity_id, spoken),
+                        3 + len(spoken) * 0.1,
+                        busy,
+                    )
             except (HomeAssistantError, vol.Invalid, TimeoutError) as err:
                 _LOGGER.warning("Could not play on %s: %s", entity_id, err)
                 return False
@@ -157,6 +165,27 @@ class Announcer:
                 if volume is not None and before is not None:
                     await self._restore_volume(entity_id, volume, before)
         return True
+
+    async def _until_done(
+        self, entity_id: str, play: Coroutine, length: float, busy: bool
+    ) -> None:
+        """Play and wait until it ends."""
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+        unsub = self._watch(entity_id, started, stopped)
+        try:
+            await play
+            if busy:
+                # Music goes on, so the state does not tell when we end.
+                await asyncio.sleep(length)
+            else:
+                await self._wait(started, stopped, length)
+        finally:
+            unsub()
+
+    def _is_music_assistant(self, entity_id: str) -> bool:
+        entry = er.async_get(self.hass).async_get(entity_id)
+        return entry is not None and entry.platform == "music_assistant"
 
     async def _call(self, domain: str, service: str, data: dict[str, Any]) -> None:
         async with asyncio.timeout(CALL_TIMEOUT):
@@ -166,6 +195,26 @@ class Announcer:
         engine = self.manager.voice
         if engine is None:
             raise HomeAssistantError("Home Assistant has no text-to-speech voice")
+        if self._is_music_assistant(entity_id):
+            # Music Assistant rings a bell before every announcement, and
+            # tts.speak has no way to ask it not to.
+            # Imported here, because a home that only plays sounds may have no voice.
+            from homeassistant.components.tts import generate_media_source_id
+
+            await self._call(
+                "media_player",
+                "play_media",
+                {
+                    "entity_id": entity_id,
+                    "media_content_id": generate_media_source_id(
+                        self.hass, message=message, engine=engine
+                    ),
+                    "media_content_type": "music",
+                    "announce": True,
+                    "extra": {"use_pre_announce": False},
+                },
+            )
+            return
         await self._call(
             "tts",
             "speak",
@@ -189,6 +238,8 @@ class Announcer:
         }
         if features & SUPPORT_ANNOUNCE:
             data["announce"] = True
+        if self._is_music_assistant(entity_id):
+            data["extra"] = {"use_pre_announce": False}
         await self._call("media_player", "play_media", data)
 
     async def _set_volume(self, entity_id: str, volume: float) -> None:

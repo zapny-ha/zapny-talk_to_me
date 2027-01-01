@@ -194,6 +194,8 @@ async def test_incomplete_alert_cannot_be_switched_on(home):
 async def test_panel_comes_and_goes_with_the_integration(home):
     panels = home.hass.data[frontend.DATA_PANELS]
     assert panels["zapny-talk-to-me"].require_admin is False
+    # Added while Home Assistant runs: open pages do not know our own icon yet.
+    assert panels["zapny-talk-to-me"].sidebar_icon.startswith("mdi:")
     modules = home.hass.data[frontend.DATA_EXTRA_MODULE_URL]
     assert f"{STATIC_URL}/frontend/screen.js" in modules.urls
     await home.add()

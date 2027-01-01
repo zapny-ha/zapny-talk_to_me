@@ -1,7 +1,11 @@
 """Speakers, screens and phones."""
 
+import sys
+from types import ModuleType
+
 from homeassistant.components import persistent_notification
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 import pytest
 
 from .conftest import PHONE, SPEAKER
@@ -89,6 +93,34 @@ async def test_sound_instead_of_a_sentence(home):
     assert home.said == []
     assert home.played[0]["media_content_id"].endswith("/sounds/plane.mp3")
     assert home.played[0]["announce"] is True
+
+
+async def test_no_sound_before_a_sentence_unless_asked(home):
+    alert_id = await home.add(repeat_count=2)
+    await open_for_ten_minutes(home)
+    assert home.said and home.played == []
+    await home.change(alert_id, chime=True)
+    await home.wait(10)
+    assert [item["media_content_id"][-8:] for item in home.played] == ["lift.mp3"]
+    assert len(home.said) == 2
+
+
+@pytest.mark.parametrize("mode", ["voice", "sound"])
+async def test_music_assistant_is_told_not_to_ring(home, mode, monkeypatch):
+    registry = er.async_get(home.hass)
+    player = registry.async_get_or_create("media_player", "music_assistant", "1")
+    home.set_speaker(entity_id=player.entity_id)
+    tts = ModuleType("tts")
+    tts.generate_media_source_id = lambda hass, message, engine: f"{engine}?{message}"
+    monkeypatch.setitem(sys.modules, "homeassistant.components.tts", tts)
+    await home.add(
+        mode=mode, speakers=[{"entity_id": player.entity_id, "volume": None}]
+    )
+    await open_for_ten_minutes(home)
+    assert home.said == []
+    assert len(home.played) == 1
+    assert home.played[0]["announce"] is True
+    assert home.played[0]["extra"] == {"use_pre_announce": False}
 
 
 async def test_silent_only_notifies(home):

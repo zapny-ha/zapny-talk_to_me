@@ -16,6 +16,7 @@ from .const import (
     DOMAIN,
     PANEL_ELEMENT,
     PANEL_ICON,
+    PANEL_ICON_FALLBACK,
     PANEL_TITLE,
     PANEL_URL_PATH,
     STATIC_URL,
@@ -50,6 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TalkConfigEntry) -> bool
     manager = Manager(hass, entry)
     await manager.async_load()
     entry.runtime_data = manager
+    just_added = hass.is_running
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await panel_custom.async_register_panel(
@@ -57,7 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: TalkConfigEntry) -> bool
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name=PANEL_ELEMENT,
         sidebar_title=PANEL_TITLE,
-        sidebar_icon=PANEL_ICON,
+        sidebar_icon=PANEL_ICON_FALLBACK if just_added else PANEL_ICON,
         module_url=f"{STATIC_URL}/frontend/panel.js",
         config={"version": VERSION, "static": STATIC_URL},
         require_admin=False,

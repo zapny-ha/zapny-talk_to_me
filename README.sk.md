@@ -62,6 +62,7 @@ Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastav
 - **Nočný pokoj** je na začiatku od 22:00 do 6:30. Reproduktory a obrazovky ostanú v pokoji a problém, ktorý trvá aj ráno, dom povie raz. Do mobilu príde oznámenie aj v noci. Jednotlivému upozorneniu môžeš dovoliť ozvať sa aj v noci.
 - **Nedostupné zariadenie dom nehlási ako otvorené.** Ak sa vráti do 10 minút, upozornenie pokračuje. Po dlhšom výpadku začína odznova.
 - **Po reštarte** dom neopakuje, čo už povedal.
+- **Zazvonenie pred vetou** je vypnuté. Pri každom upozornení sa dá zapnúť. Music Assistant na začiatku zvoní pred každým hlásením, integrácia ho preto požiada, aby to nerobil.
 - **Keď nefunguje žiadny zvolený reproduktor**, správu nájdeš medzi upozorneniami v Home Assistante.
 - **Skrytie okna** ho skryje na všetkých obrazovkách.
 - **Každý v domácnosti** môže upozornenia zapínať, vypínať, vyskúšať a skrývať okná. Meniť a odstraňovať ich môže iba správca.

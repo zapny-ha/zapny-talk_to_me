@@ -93,6 +93,9 @@ const TEXTS = {
     will_show: "You will see: “{text}”",
     event_example: "Plastic",
 
+    chime: "Play a short tone before the sentence",
+    chime_text: "Off by default. The home then speaks straight away.",
+
     speaker_voice: "Which speaker says it",
     speaker_sound: "Which speaker plays it",
     no_speakers: "No speaker was found in Home Assistant. Choose “Stays silent”, or add a speaker first.",
@@ -277,6 +280,9 @@ const TEXTS = {
     will_say: "Zaznie: „{text}“",
     will_show: "Zobrazí sa: „{text}“",
     event_example: "Plasty",
+
+    chime: "Pred vetou krátko zazvoniť",
+    chime_text: "Na začiatku je to vypnuté a dom rovno prehovorí.",
 
     speaker_voice: "Ktorý reproduktor to povie",
     speaker_sound: "Ktorý reproduktor to zahrá",
