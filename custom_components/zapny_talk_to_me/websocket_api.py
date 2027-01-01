@@ -41,6 +41,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
         ws_preview,
         ws_save_settings,
         ws_screen,
+        ws_set_screen,
         ws_dismiss,
     ):
         websocket_api.async_register_command(hass, command)
@@ -84,6 +85,7 @@ def _overview(manager: Manager) -> dict[str, Any]:
         "settings": manager.settings,
         "language": manager.language,
         "voice": manager.voice,
+        "screens": manager.describe_screens(),
         "alerts": [
             {**alert, "active": manager.is_active(alert["id"])}
             for alert in manager.alerts.values()
@@ -215,7 +217,23 @@ async def ws_save_settings(hass, connection, msg, manager: Manager) -> None:
     await manager.async_save_settings(msg["settings"])
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/screen"})
+_SCREEN_ID = vol.All(str, vol.Match(r"^[a-z0-9]{8,40}$"))
+
+
+def _hint(connection: websocket_api.ActiveConnection, device: str) -> str:
+    """Name a screen until somebody gives it a better name."""
+    return f"{device} ({connection.user.name})"[:60] if device else ""
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/screen",
+        vol.Optional("screen_id"): _SCREEN_ID,
+        vol.Optional("device", default=""): vol.All(str, vol.Length(max=30)),
+        # May this screen switch to another view by itself?
+        vol.Optional("navigate", default=False): bool,
+    }
+)
 @_command
 async def ws_screen(hass, connection, msg, manager: Manager) -> None:
     """Connect a screen that shows pop-ups."""
@@ -224,7 +242,47 @@ async def ws_screen(hass, connection, msg, manager: Manager) -> None:
     def send(message: dict[str, Any]) -> None:
         connection.send_message(websocket_api.event_message(msg["id"], message))
 
-    connection.subscriptions[msg["id"]] = manager.announcer.add_screen(send)
+    screen_id = msg.get("screen_id")
+    remove = manager.announcer.add_screen(send, screen_id)
+
+    @callback
+    def changed() -> None:
+        if screen_id in manager.screens:
+            manager.notify_alert(None)
+
+    @callback
+    def unsubscribe() -> None:
+        remove()
+        changed()
+
+    connection.subscriptions[msg["id"]] = unsubscribe
+    if screen_id:
+        await manager.async_set_screen(
+            screen_id,
+            allowed=msg["navigate"],
+            hint=_hint(connection, msg["device"]),
+        )
+        changed()
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_screen",
+        vol.Required("screen_id"): _SCREEN_ID,
+        vol.Required("navigate"): bool,
+        vol.Optional("name", default=""): str,
+        vol.Optional("device", default=""): vol.All(str, vol.Length(max=30)),
+    }
+)
+@_command
+async def ws_set_screen(hass, connection, msg, manager: Manager) -> None:
+    """Change what the screen somebody is using allows, and its name."""
+    await manager.async_set_screen(
+        msg["screen_id"],
+        allowed=msg["navigate"],
+        name=msg["name"],
+        hint=_hint(connection, msg["device"]),
+    )
 
 
 @websocket_api.websocket_command(

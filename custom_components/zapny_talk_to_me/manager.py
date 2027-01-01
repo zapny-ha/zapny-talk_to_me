@@ -10,12 +10,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .announcer import Announcer
 from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
 from .engine import Runner
-from .models import ALERT_SCHEMA, SETTINGS_SCHEMA, validate_alert
+from .models import ALERT_SCHEMA, SCREEN_SCHEMA, SETTINGS_SCHEMA, validate_alert
 from .templates import CHECK, TEMPLATES, TOMORROW
 from .texts import pick_language
 
@@ -23,6 +24,10 @@ _LOGGER = logging.getLogger(__name__)
 
 # A change of these means that a new problem is being watched.
 WATCHED = ("template", "entity_id", "others", "second", "threshold", "at", "filter")
+
+DAY = 86400
+# A browser that lost its memory comes back as a new screen; forget the old one.
+FORGET_SCREEN = 30 * DAY
 
 
 class Manager:
@@ -35,6 +40,7 @@ class Manager:
         self.settings: dict[str, Any] = SETTINGS_SCHEMA({})
         self.alerts: dict[str, dict[str, Any]] = {}
         self.runtime: dict[str, dict[str, Any]] = {}
+        self.screens: dict[str, dict[str, Any]] = {}
         self.announcer = Announcer(hass, self)
         self._runners: dict[str, Runner] = {}
         self._config_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_CONFIG)
@@ -59,6 +65,14 @@ class Manager:
                 _LOGGER.error("A saved alert is not valid and is skipped: %s", err)
                 continue
             self.alerts[alert["id"]] = alert
+        for data in stored.get("screens", []):
+            try:
+                screen = SCREEN_SCHEMA(data)
+            except vol.Invalid as err:
+                _LOGGER.error("A saved screen is not valid and is skipped: %s", err)
+                continue
+            self.screens[screen["id"]] = screen
+        self._forget_old_screens()
         runtime = (await self._runtime_store.async_load() or {}).get("alerts", {})
         self.runtime = {
             alert_id: record
@@ -204,7 +218,65 @@ class Manager:
 
     async def _async_save_config(self) -> None:
         await self._config_store.async_save(
-            {"settings": self.settings, "alerts": list(self.alerts.values())}
+            {
+                "settings": self.settings,
+                "alerts": list(self.alerts.values()),
+                "screens": list(self.screens.values()),
+            }
+        )
+
+    # -- screens that may switch views --------------------------------------
+
+    async def async_set_screen(
+        self, screen_id: str, *, allowed: bool, name: str = "", hint: str = ""
+    ) -> None:
+        """Remember what a screen allows and how people call it."""
+        old = self.screens.get(screen_id)
+        now = dt_util.utcnow().timestamp()
+        if old is None and not allowed:
+            return  # Nobody needs a list of all browsers in the home.
+        new = SCREEN_SCHEMA(
+            {
+                "id": screen_id,
+                "name": name.strip() or (old["name"] if old else hint) or screen_id,
+                "allowed": allowed,
+                "seen": now,
+            }
+        )
+        same = old and {**new, "seen": 0} == {**old, "seen": 0}
+        if same and now - old["seen"] < DAY:
+            return
+        self.screens[screen_id] = new
+        self._forget_old_screens()
+        await self._async_save_config()
+        self.notify_alert(None)
+
+    def _forget_old_screens(self) -> None:
+        wanted = {
+            screen_id
+            for alert in self.alerts.values()
+            for screen_id in alert["screens"] or ()
+        }
+        oldest = dt_util.utcnow().timestamp() - FORGET_SCREEN
+        self.screens = {
+            screen_id: screen
+            for screen_id, screen in self.screens.items()
+            if screen["seen"] > oldest or screen_id in wanted
+        }
+
+    def describe_screens(self) -> list[dict[str, Any]]:
+        """Return the screens an alert may pick from."""
+        return sorted(
+            (
+                {
+                    "id": screen["id"],
+                    "name": screen["name"],
+                    "allowed": screen["allowed"],
+                    "active": self.announcer.is_connected(screen["id"]),
+                }
+                for screen in self.screens.values()
+            ),
+            key=lambda item: item["name"].lower(),
         )
 
     @callback

@@ -31,7 +31,7 @@ For each alert you choose:
 - **How the home speaks up:** it says a sentence, plays a sound, or stays silent
 - **Where:** one or more speakers, each with its own volume
 - **On the screen:** a pop-up over any page of Home Assistant, how long it stays, and a button that opens the right view
-- **Switching to a view:** a screen, for example a tablet on the wall, opens the chosen view by itself. This works only on screens where you allow it.
+- **Switching to a view:** a screen, for example a tablet on the wall, opens the chosen view by itself. This works only on screens where you allow it, and each alert can pick which of them.
 - **On a phone:** a notification to the phones you pick
 
 There are quiet hours, a switch for every alert and for all of them, and a button to try each alert.
@@ -62,7 +62,7 @@ Without Marketplace, copy the folder `custom_components/zapny_talk_to_me` into `
 3. Pick a speaker and press **Try it**.
 4. Press **Save**, then **Switch on**.
 
-To let a tablet on the wall switch views, open **Talk to Me → Settings → This screen** on that tablet and allow it there.
+To let a tablet on the wall switch views, open **Talk to Me → Settings → This screen** on that tablet, allow it there and give the screen a name. Then pick it in the alert, or leave the alert on all screens that allow it.
 
 ## Good to know
 
@@ -75,6 +75,7 @@ To let a tablet on the wall switch views, open **Talk to Me → Settings → Thi
 - **Everyone in the household** can switch alerts, try them and hide pop-ups. Only administrators can change or delete them.
 - Each alert also has a switch, a button and a sensor you can use on a dashboard or in your own automations.
 - If your browser runs in the background, for example on a locked phone, no pop-up appears there. Use the phone notification for that.
+- **A screen that allows switching** is remembered under the name you give it. It is forgotten when it has not been used for 30 days and no alert needs it.
 
 ## Privacy
 

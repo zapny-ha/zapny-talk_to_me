@@ -49,7 +49,8 @@ class Announcer:
         self._locks: dict[str, asyncio.Lock] = {}
         self._popups: dict[str, dict[str, Any]] = {}
         self._popup_timers: dict[str, CALLBACK_TYPE] = {}
-        self._screens: set[Callable[[dict[str, Any]], None]] = set()
+        # The open pages, and which screen each of them belongs to.
+        self._screens: dict[Callable[[dict[str, Any]], None], str | None] = {}
 
     # -- entry points ------------------------------------------------------
 
@@ -89,7 +90,10 @@ class Announcer:
                 # Nothing would ever end a test that lasts as long as the problem.
                 self._show_popup(alert, text, seconds or (30 if test else 0))
             if navigate and alert["navigate"] and alert["path"]:
-                self._send({"type": "navigate", "path": alert["path"]})
+                wanted = alert["screens"]
+                for send, screen_id in list(self._screens.items()):
+                    if wanted is None or screen_id in wanted:
+                        send({"type": "navigate", "path": alert["path"]})
         if phones and alert["mobile"]["enabled"]:
             if not test:
                 self.manager.remember_mobile(alert)
@@ -320,16 +324,22 @@ class Announcer:
     # -- screens -----------------------------------------------------------
 
     @callback
-    def add_screen(self, send: Callable[[dict[str, Any]], None]) -> CALLBACK_TYPE:
+    def add_screen(
+        self, send: Callable[[dict[str, Any]], None], screen_id: str | None = None
+    ) -> CALLBACK_TYPE:
         """Connect a screen and show it what is open now."""
-        self._screens.add(send)
+        self._screens[send] = screen_id
         send(self._popup_message())
 
         @callback
         def remove() -> None:
-            self._screens.discard(send)
+            self._screens.pop(send, None)
 
         return remove
+
+    def is_connected(self, screen_id: str) -> bool:
+        """Has the screen Home Assistant open right now?"""
+        return screen_id in self._screens.values()
 
     @callback
     def _send(self, message: dict[str, Any]) -> None:

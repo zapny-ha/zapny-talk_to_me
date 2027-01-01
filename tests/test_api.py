@@ -227,3 +227,93 @@ async def test_adding_asks_first(home):
         DOMAIN, context={"source": SOURCE_USER}
     )
     assert result["type"] == "form"
+
+
+TABLET = "aaaaaaaaaaaa"
+OTHER = "bbbbbbbbbbbb"
+
+
+async def screen(home, client, screen_id, navigate=True):
+    """Connect a screen and wait until it is known."""
+    await call(
+        client, "screen", screen_id=screen_id, device="Android", navigate=navigate
+    )
+    await home.settle()
+
+
+async def views(home, client):
+    """Return the views a screen was told to open so far."""
+    await client.send_json_auto_id({"type": "ping"})
+    found = []
+    while (message := await client.receive_json())["type"] != "pong":
+        if message.get("event", {}).get("type") == "navigate":
+            found.append(message["event"]["path"])
+    return found
+
+
+async def test_view_opens_only_on_picked_screens(home, hass_ws_client):
+    tablet = await hass_ws_client(home.hass)
+    other = await hass_ws_client(home.hass)
+    await screen(home, tablet, TABLET)
+    await screen(home, other, OTHER)
+    await home.add(delay=0, navigate=True, screens=[TABLET])
+    home.open()
+    await home.settle()
+    assert await views(home, tablet) == ["/dom/brana"]
+    assert await views(home, other) == []
+
+
+async def test_view_opens_on_all_screens_when_none_is_picked(home, hass_ws_client):
+    tablet = await hass_ws_client(home.hass)
+    old = await hass_ws_client(home.hass)
+    await screen(home, tablet, TABLET)
+    await call(old, "screen")  # A page that was open before the update.
+    await home.add(delay=0, navigate=True)
+    home.open()
+    await home.settle()
+    assert await views(home, tablet) == ["/dom/brana"]
+    assert await views(home, old) == ["/dom/brana"]
+
+
+async def test_screens_are_listed_named_and_survive_a_restart(
+    home, admin, member, hass_ws_client
+):
+    tablet = await hass_ws_client(home.hass)
+    await screen(home, tablet, TABLET)
+    await screen(home, member, OTHER, navigate=False)
+    listed = (await call(admin, "get"))["result"]["screens"]
+    # A browser that does not allow switching is nobody's business.
+    assert [(item["id"], item["active"]) for item in listed] == [(TABLET, True)]
+    assert listed[0]["name"].startswith("Android (")
+
+    await call(
+        admin, "set_screen", screen_id=TABLET, navigate=True, name=" Tablet chodba "
+    )
+    await tablet.close()
+    await home.settle()
+    await home.restart()
+    listed = home.manager.describe_screens()
+    assert listed == [
+        {"id": TABLET, "name": "Tablet chodba", "allowed": True, "active": False}
+    ]
+    # Connecting again keeps the name.
+    again = await hass_ws_client(home.hass)
+    await screen(home, again, TABLET)
+    assert home.manager.describe_screens()[0]["name"] == "Tablet chodba"
+    assert home.manager.describe_screens()[0]["active"] is True
+
+
+async def test_old_screens_are_forgotten_unless_an_alert_needs_them(home):
+    manager = home.manager
+    for screen_id in (TABLET, OTHER):
+        await manager.async_set_screen(screen_id, allowed=True, name=screen_id)
+    await home.add(enabled=False, navigate=True, screens=[TABLET])
+    home.freezer.tick(31 * 86400)
+    await home.restart()
+    assert list(home.manager.screens) == [TABLET]
+
+
+def test_picking_no_screen_is_refused():
+    with pytest.raises(AlertError) as err:
+        validate_alert({**ALERT, "navigate": True, "path": "/a", "screens": []})
+    assert err.value.code == "no_screen"

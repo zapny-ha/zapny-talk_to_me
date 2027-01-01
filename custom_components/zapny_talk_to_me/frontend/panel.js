@@ -7,10 +7,12 @@ import "./screen.js"; // Also for a page that was open before the integration wa
 import {
   allowNavigate,
   allowPopups,
+  deviceName,
+  isOnly,
   mayNavigate,
   mayShowPopups,
-  onlyAvailable,
-  showOnlyAvailable,
+  screenId,
+  setOnly,
 } from "./local.js";
 import { STYLE } from "./style.js";
 
@@ -33,6 +35,7 @@ class TalkPanel extends HTMLElement {
     this.views = [];
     this.room = "";
     this.expanded = new Set();
+    this.only = { available: isOnly("available"), active: isOnly("active") };
     this.t = translator("en");
     this.head = h("header");
     this.nav = h("nav", { role: "tablist" });
@@ -131,7 +134,9 @@ class TalkPanel extends HTMLElement {
       this.retry = setTimeout(() => this.connect(), 2000);
       return;
     }
+    const screens = JSON.stringify(this.data.screens);
     Object.assign(this.data, message);
+    const moved = screens !== JSON.stringify(this.data.screens);
     if (this.draft?.id) {
       const saved = this.alert(this.draft.id);
       if (!saved) this.close();
@@ -141,7 +146,10 @@ class TalkPanel extends HTMLElement {
       }
     }
     // Do not take the field away from somebody who is typing.
+    const field = this.shadowRoot.activeElement;
+    const typing = field?.matches("select, input:not([type=checkbox]):not([type=radio])");
     if (this.tab === "alerts") this.renderSide();
+    if (moved && !typing && this.tab !== "ideas") this.renderMain();
     else if (this.tab === "ideas") this.renderMain();
     this.renderHead();
     this.renderTabs();
@@ -1078,6 +1086,28 @@ class TalkPanel extends HTMLElement {
     );
   }
 
+  // "Show only …" above a long list; the choice is remembered on this screen.
+  filter(what, count) {
+    if (!count) return null;
+    const { t } = this;
+    return h(
+      "label",
+      { class: "filter" },
+      h("input", {
+        type: "checkbox",
+        id: `only-${what}`,
+        checked: this.only[what],
+        onchange: (event) => {
+          this.only[what] = event.target.checked;
+          setOnly(what, event.target.checked);
+          this.renderMain();
+        },
+      }),
+      h("span", {}, t(`only_${what}`)),
+      this.only[what] && h("span", { class: "muted small" }, t("hidden_count", { count })),
+    );
+  }
+
   // Check boxes with a volume, used by an alert and by the settings.
   speakers(chosen, change) {
     const { t } = this;
@@ -1091,26 +1121,8 @@ class TalkPanel extends HTMLElement {
     const hideable = list.filter(
       (speaker) => !speaker.available && !chosen.some((item) => item.entity_id === speaker.entity_id),
     );
-    const only = this.only ?? onlyAvailable();
-    const shown = only ? list.filter((speaker) => !hideable.includes(speaker)) : list;
-    const filter =
-      hideable.length > 0 &&
-      h(
-        "label",
-        { class: "filter" },
-        h("input", {
-          type: "checkbox",
-          id: "only-available",
-          checked: only,
-          onchange: (event) => {
-            this.only = event.target.checked;
-            showOnlyAvailable(this.only);
-            this.renderMain();
-          },
-        }),
-        h("span", {}, t("only_available")),
-        only && h("span", { class: "muted small" }, t("hidden_count", { count: hideable.length })),
-      );
+    const shown = this.only.available ? list.filter((speaker) => !hideable.includes(speaker)) : list;
+    const filter = this.filter("available", hideable.length);
     const volumes = [["", t("volume_keep")]];
     for (let percent = 5; percent <= 100; percent += 5) volumes.push([percent, `${percent} %`]);
     const choices = h(
@@ -1285,10 +1297,82 @@ class TalkPanel extends HTMLElement {
           { class: "muted" },
           t("navigate_text"),
           " ",
-          !draft.path ? t("navigate_no_view") : draft.navigate && !mayNavigate() ? t("navigate_here") : "",
+          !draft.path ? t("navigate_no_view") : "",
         ),
+        draft.navigate && this.screens(),
       ),
     ];
+  }
+
+  // Which screens switch to the view: all that may, or only the picked ones.
+  screens() {
+    const { t, draft } = this;
+    const mine = screenId();
+    const chosen = draft.screens;
+    const list = this.data.screens.filter((screen) => screen.allowed || chosen?.includes(screen.id));
+    for (const id of chosen || []) {
+      if (!list.some((screen) => screen.id === id)) list.push({ id, name: t("screen_gone"), active: false, allowed: true });
+    }
+    if (!list.length) return h("p", { class: "warn" }, t("no_screens"));
+    const which = this.field(
+      t("screens"),
+      this.select(
+        [
+          ["all", t("screens_all")],
+          ["some", t("screens_some")],
+        ],
+        chosen ? "some" : "all",
+        (value) => this.change({ screens: value === "all" ? null : [] }),
+      ),
+    );
+    if (!chosen) {
+      const names = list.map((screen) => screen.name).join(", ");
+      return [h("div", { class: "row" }, which), h("p", { class: "muted" }, t("screens_now", { names }))];
+    }
+    const hideable = list.filter((screen) => !screen.active && !chosen.includes(screen.id));
+    const shown = this.only.active ? list.filter((screen) => !hideable.includes(screen)) : list;
+    return [
+      h("div", { class: "row" }, which),
+      this.filter("active", hideable.length),
+      shown.length
+        ? h(
+            "div",
+            { class: "choices" },
+            shown.map((screen) => {
+              const on = chosen.includes(screen.id);
+              const about = [
+                screen.id === mine && t("set_here"),
+                !screen.allowed ? t("screen_refused") : t(screen.active ? "screen_active" : "screen_inactive"),
+              ].filter(Boolean);
+              return h(
+                "div",
+                { class: on ? "choice on" : "choice" },
+                h(
+                  "label",
+                  {},
+                  h("input", {
+                    type: "checkbox",
+                    id: `screen-${screen.id}`,
+                    checked: on,
+                    onchange: (event) =>
+                      this.change({
+                        screens: event.target.checked ? [...chosen, screen.id] : chosen.filter((id) => id !== screen.id),
+                      }),
+                  }),
+                  h("span", {}, h("b", {}, screen.name), h("span", { class: "muted small" }, about.join(", "))),
+                ),
+              );
+            }),
+          )
+        : h("p", { class: "muted" }, t("none_active")),
+      h("p", { class: "muted small" }, t("screens_more")),
+    ];
+  }
+
+  setScreen(values) {
+    return this.attempt(() =>
+      this.send("set_screen", { screen_id: screenId(), device: deviceName(), navigate: mayNavigate(), ...values }),
+    );
   }
 
   phones(chosen, change) {
@@ -1501,7 +1585,27 @@ class TalkPanel extends HTMLElement {
       { class: "card" },
       h("div", {}, h("h3", {}, t("set_here")), h("p", { class: "muted small" }, t("set_here_text"))),
       this.line(t("here_popups"), t("here_popups_text"), mayShowPopups(), allowPopups),
-      this.line(t("here_navigate"), t("here_navigate_text"), mayNavigate(), allowNavigate),
+      this.line(t("here_navigate"), t("here_navigate_text"), mayNavigate(), async (allow) => {
+        allowNavigate(allow);
+        await this.setScreen({});
+        this.renderMain();
+      }),
+      mayNavigate() &&
+        h(
+          "div",
+          { class: "row" },
+          this.field(
+            t("here_name"),
+            h("input", {
+              id: "screen-name",
+              value: data.screens.find((screen) => screen.id === screenId())?.name || "",
+              maxlength: 60,
+              placeholder: t("here_name_hint"),
+              onchange: (event) => event.target.value.trim() && this.setScreen({ name: event.target.value }),
+            }),
+            true,
+          ),
+        ),
     );
     if (!data.is_admin) return h("div", { class: "settings" }, here);
 

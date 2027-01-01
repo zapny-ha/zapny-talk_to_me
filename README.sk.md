@@ -31,7 +31,7 @@ Pri každom upozornení si zvolíš:
 - **Ako sa dom ozve:** povie vetu, zahrá zvuk alebo ostane potichu
 - **Kde:** jeden alebo viac reproduktorov, každý s vlastnou hlasitosťou
 - **Na obrazovke:** okno nad ktoroukoľvek stránkou Home Assistanta, ako dlho zostane a tlačidlo, ktoré otvorí správny view
-- **Prepnutie na view:** obrazovka, napríklad tablet na stene, sama otvorí zvolený view. Funguje to len na obrazovkách, kde to povolíš.
+- **Prepnutie na view:** obrazovka, napríklad tablet na stene, sama otvorí zvolený view. Funguje to len na obrazovkách, kde to povolíš, a pri každom upozornení vieš vybrať, na ktorých.
 - **V mobile:** oznámenie do telefónov, ktoré vyberieš
 
 Má nočný pokoj, vypínač pre každé upozornenie aj pre všetky naraz a tlačidlo na vyskúšanie.
@@ -62,7 +62,7 @@ Bez Marketplace skopíruj priečinok `custom_components/zapny_talk_to_me` do `cu
 3. Vyber reproduktor a stlač **Vyskúšať**.
 4. Stlač **Uložiť** a potom **Zapnúť**.
 
-Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastavenia → Táto obrazovka** a povoľ to tam.
+Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastavenia → Táto obrazovka** povoľ to tam a obrazovku pomenuj. Potom ju vyber pri upozornení, alebo nechaj upozornenie pre všetky obrazovky, ktoré to majú povolené.
 
 ## Dobré vedieť
 
@@ -75,6 +75,7 @@ Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastav
 - **Každý v domácnosti** môže upozornenia zapínať, vypínať, vyskúšať a skrývať okná. Meniť a odstraňovať ich môže iba správca.
 - Každé upozornenie má aj vypínač, tlačidlo a senzor, ktoré môžeš použiť na dashboarde alebo vo vlastných automatizáciách.
 - Ak prehliadač beží na pozadí, napríklad v zamknutom telefóne, okno sa tam neukáže. Na to slúži oznámenie do mobilu.
+- **Obrazovku, ktorá má povolené prepínanie,** si integrácia pamätá pod názvom, ktorý jej dáš. Zabudne ju, keď sa 30 dní nepoužila a nepotrebuje ju žiadne upozornenie.
 
 ## Súkromie
 
