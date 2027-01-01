@@ -18,10 +18,11 @@ from homeassistant.core import State
 STATE = "state"  # something lasts for some time
 CHECK = "check"  # something is not right at a given time of day
 TOMORROW = "tomorrow"  # a calendar has something for tomorrow
+TODAY = "today"  # the forecast for today is worth knowing
 FINISHED = "finished"  # a machine worked and stopped
 MOMENT = "moment"  # something has just happened
 
-GROUPS = ("doors", "safety", "lights", "air", "people", "care")
+GROUPS = ("doors", "safety", "lights", "air", "weather", "people", "care")
 
 UNKNOWN = ("unavailable", "unknown", None)
 
@@ -71,6 +72,12 @@ IDLE = {
     "not_running", "programmed", "waiting_to_start",
 }  # fmt: skip
 WET = {"rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"}
+SNOW = {"snowy", "snowy-rainy"}
+STORM = {"lightning", "lightning-rainy"}
+
+# Which forecasts a weather entity offers (WeatherEntityFeature).
+DAILY = 1
+HOURLY = 2
 
 
 def plain(text: str) -> str:
@@ -79,16 +86,29 @@ def plain(text: str) -> str:
     return "".join(char for char in text if not unicodedata.combining(char))
 
 
-def number(state: State) -> float | None:
-    """Return the measured value; a weather entity gives the temperature."""
+def number(state: State, template: str = "") -> float | None:
+    """Return the measured value; a weather entity gives the temperature or wind."""
     value = state.state
-    if state.domain == "weather":
+    if state.domain == "weather" and template == "wind":
+        # A gust breaks an awning, not the average.
+        value = state.attributes.get("wind_gust_speed")
+        if value is None:
+            value = state.attributes.get("wind_speed")
+    elif state.domain == "weather":
         value = state.attributes.get("temperature")
     try:
         result = float(value)
     except (TypeError, ValueError):
         return None
     return result if abs(result) < 1e9 else None
+
+
+def unit_of(state: State, template: str = "") -> str:
+    """Return the unit that belongs to number()."""
+    attribute = "unit_of_measurement"
+    if state.domain == "weather":
+        attribute = "wind_speed_unit" if template == "wind" else "temperature_unit"
+    return state.attributes.get(attribute) or ""
 
 
 # -- is there a problem? ------------------------------------------------------
@@ -332,6 +352,19 @@ def _outside_temperature(item: Found) -> bool | None:
     return item.has(OUTSIDE)
 
 
+def _forecast(item: Found) -> bool | None:
+    if item.domain != "weather":
+        return None
+    features = int(item.state.attributes.get("supported_features") or 0)
+    return True if features & (DAILY | HOURLY) else None
+
+
+def _wind(item: Found) -> bool | None:
+    if item.domain == "weather":
+        return True if number(item.state, "wind") is not None else None
+    return True if item.domain == "sensor" and item.kind == "wind_speed" else None
+
+
 def _bell(item: Found) -> bool | None:
     if item.domain == "event":
         return True if item.kind == "doorbell" or item.has(BELL) else None
@@ -431,6 +464,12 @@ SAFETY: dict[str, Any] = {
     "values": ("list",),
 }
 
+# Said once in the morning.
+DAY: dict[str, Any] = {"at": "07:00", "delay": 0}
+
+# Danger: these never stay silent because of the day.
+ALWAYS = ("leak", "smoke", "co", "gas")
+
 TEMPLATES: dict[str, Template] = {
     # Doors and windows
     "gate": Template("doors", _is_opening("gate"), OPENINGS, problem=is_open,
@@ -508,8 +547,22 @@ TEMPLATES: dict[str, Template] = {
                      delay=1800, repeat_interval=7200, values=("value", "duration")),
     "hot": Template("air", _room_temperature, ("sensor",), side="above", threshold=27,
                     delay=1800, repeat_interval=7200, values=("value", "duration")),
-    "frost": Template("air", _outside_temperature, ("sensor", "weather"), side="below",
-                      threshold=2, delay=600, values=("value",), icon="cold"),
+    # Weather
+    "ice": Template("weather", _outside_temperature, ("weather", "sensor"), kind=TODAY,
+                    side="below", threshold=1, values=("value",), icon="cold", **DAY),
+    "rain": Template("weather", _forecast, ("weather",), kind=TODAY, icon="rain",
+                     **DAY, values=()),
+    "snow": Template("weather", _forecast, ("weather",), kind=TODAY, icon="cold",
+                     **DAY, values=()),
+    "storm": Template("weather", _forecast, ("weather",), kind=TODAY, **DAY, values=()),
+    "heat": Template("weather", _forecast, ("weather",), kind=TODAY, side="above",
+                     threshold=32, values=("value",), icon="hot", **DAY),
+    "wind": Template("weather", _wind, ("weather", "sensor"), side="above",
+                     threshold=50, delay=60, repeat_interval=3600, values=("value",),
+                     icon="air"),
+    "frost": Template("weather", _outside_temperature, ("sensor", "weather"),
+                      side="below", threshold=2, delay=600, values=("value",),
+                      icon="cold"),
     # People and calendar
     "arrived": Template("people", _domain("person"), ("person",), kind=MOMENT,
                         problem=is_home, delay=0, values=(), icon="person"),
@@ -554,7 +607,7 @@ def entity_problem(
     if state is None or state.state in UNKNOWN:
         return None
     if template.side and state.domain != "binary_sensor":
-        value = number(state)
+        value = number(state, name)
         if value is None:
             if template.kind == FINISHED:  # A machine that reports its phase in words.
                 return state.state.lower() not in IDLE

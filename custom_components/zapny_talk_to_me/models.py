@@ -18,7 +18,8 @@ from .const import (
     QUIET_SPEAK,
     SOUNDS,
 )
-from .templates import CHECK, DOMAINS, TEMPLATES
+from .days import HOLIDAY, KINDS, SCHOOL
+from .templates import ALWAYS, CHECK, DOMAINS, TEMPLATES
 
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
@@ -117,6 +118,8 @@ ALERT_SCHEMA = vol.Schema(
         vol.Optional("window", default=None): vol.Any(
             None, vol.Schema({vol.Required("from"): _time, vol.Required("to"): _time})
         ),
+        # Days when the alert stays silent.
+        vol.Optional("skip_days", default=list): [vol.In(KINDS)],
         vol.Optional("repeat_count", default=1): vol.All(int, vol.Range(min=1, max=20)),
         vol.Optional("repeat_interval", default=600): vol.All(
             int, vol.Range(min=60, max=86400)
@@ -190,6 +193,20 @@ SETTINGS_SCHEMA = vol.Schema(
                 ),
             }
         ),
+        vol.Optional("days", default=dict): vol.Schema(
+            {
+                # "" = as in Home Assistant
+                vol.Optional("country", default=""): vol.Match(r"^([A-Z]{2})?$"),
+                vol.Optional("region", default=""): _text(40),
+                # "" = dates the integration knows
+                vol.Optional(f"{HOLIDAY}_calendar", default=""): vol.Any(
+                    "", _entity("calendar")
+                ),
+                vol.Optional(f"{SCHOOL}_calendar", default=""): vol.Any(
+                    "", _entity("calendar")
+                ),
+            }
+        ),
         vol.Optional("popup_seconds", default=120): vol.All(
             int, vol.Range(min=0, max=86400)
         ),
@@ -233,6 +250,12 @@ def validate_alert(data: dict[str, Any]) -> dict[str, Any]:
     if not template.lasts and alert["popup"]["seconds"] == 0:
         # There is nothing to solve, so nothing would ever close the pop-up.
         alert["popup"]["seconds"] = 600
+    # Water and smoke do not wait for Monday.
+    alert["skip_days"] = [
+        kind
+        for kind in KINDS
+        if kind in alert["skip_days"] and alert["template"] not in ALWAYS
+    ]
     if template.kind == CHECK:
         alert["delay"] = 0
     if alert["navigate"] and not alert["path"]:

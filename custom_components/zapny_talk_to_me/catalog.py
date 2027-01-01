@@ -18,10 +18,20 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import slugify
 
 from .const import DOMAIN, SOUNDS
-from .engine import parse_date
+from .engine import in_hours, parse_date
 from .models import validate_alert
 from .names import translate
-from .templates import DOMAINS, TEMPLATES, TOMORROW, Found, is_shade, plain
+from .templates import (
+    ALWAYS,
+    DOMAINS,
+    TEMPLATES,
+    TODAY,
+    TOMORROW,
+    Found,
+    is_shade,
+    plain,
+    unit_of,
+)
 from .texts import button, clean_name, is_named, suggestions, title, uses_place
 
 # Entities that only describe a device are worth watching just for these.
@@ -121,7 +131,11 @@ def find_devices(
             ):
                 continue
             if answer is not None:
-                found[name]["match" if answer else "other"].append(info)
+                found[name]["match" if answer else "other"].append(
+                    {**info, "unit": unit_of(state, name)}
+                    if state.domain == "weather"
+                    else info
+                )
 
     # Offer only what can really work here.
     for name, template in TEMPLATES.items():
@@ -173,6 +187,7 @@ def describe_templates() -> list[dict[str, Any]]:
             "icon": item.icon or name,
             "lasts": item.lasts,
             "named": is_named(name),
+            "days": name not in ALWAYS,
         }
         for name, item in TEMPLATES.items()
     ]
@@ -235,7 +250,7 @@ def find_options(hass: HomeAssistant) -> dict[str, Any]:
                     hass.states.async_all(domain), key=lambda item: item.name.lower()
                 )
             ]
-            for domain in ("climate", "weather")
+            for domain in ("climate", "weather", "calendar")
         },
     }
 
@@ -260,6 +275,9 @@ def _propose(
         "translated": translated is not None and translated != own,
     }
 
+
+# The limit for wind is in km/h.
+_KMH = {"m/s": 1 / 3.6, "mph": 0.621371, "kn": 0.539957, "ft/s": 0.911344}
 
 _MEASURED = re.compile(
     r"\s+(current\s+|active\s+|aktuálny\s+)?"
@@ -312,11 +330,20 @@ def suggest_alert(
         ]
     threshold = rules.threshold
     if state and threshold is not None:
-        unit = state.attributes.get("unit_of_measurement") or state.attributes.get(
-            "temperature_unit"
-        )
+        unit = unit_of(state, template)
         if unit == "°F":
             threshold = round(threshold * 1.8 + 32)
+        elif unit in _KMH:
+            threshold = round(threshold * _KMH[unit])
+
+    at = rules.at
+    if (
+        rules.kind == TODAY
+        and (quiet := settings["quiet"])["enabled"]
+        and in_hours(at, quiet["from"], quiet["to"])
+    ):
+        # In the morning, but not before the night is over.
+        at = quiet["to"]
 
     alert = {
         "template": template,
@@ -326,7 +353,7 @@ def suggest_alert(
         "second": find_second(hass, rules.second[0], area) if rules.second else None,
         "threshold": threshold,
         "delay": rules.delay,
-        "at": rules.at,
+        "at": at,
         "repeat_count": rules.repeat_count,
         "repeat_interval": rules.repeat_interval,
         "quiet": rules.quiet,

@@ -32,8 +32,24 @@ _SK_SPOKEN = {
 }
 
 _UNITS = {
-    "en": {"°C": "degrees", "°F": "degrees", "%": "percent", "µg/m³": "micrograms"},
-    "sk": {"°C": "stupňov", "°F": "stupňov", "%": "percent", "µg/m³": "mikrogramov"},
+    "en": {
+        "°C": "degrees",
+        "°F": "degrees",
+        "%": "percent",
+        "µg/m³": "micrograms",
+        "km/h": "kilometres per hour",
+        "m/s": "metres per second",
+        "mph": "miles per hour",
+    },
+    "sk": {
+        "°C": "stupňov",
+        "°F": "stupňov",
+        "%": "percent",
+        "µg/m³": "mikrogramov",
+        "km/h": "kilometrov za hodinu",
+        "m/s": "metrov za sekundu",
+        "mph": "míľ za hodinu",
+    },
 }
 
 # {name} is the device, {place} its room, or the device when it has no room.
@@ -226,6 +242,42 @@ _TEXTS: dict[str, dict[str, tuple[str, str, tuple[str, ...]]]] = {
             "{place}: the temperature has risen to {value}.",
             "{place}: it has been hot for {duration}. Please pull the blinds down.",
             "{place}: it is hot. Could someone turn the cooling on?",
+        )),
+        "ice": ("Ice in the morning", "Show me", (
+            "Watch out for ice, roads and pavements may be slippery.",
+            "It is around {value} and there may be ice outside. Take care.",
+            "There may be ice on the car this morning. Allow time to scrape the windows.",
+            "It is freezing and damp outside. Careful on the steps.",
+        )),
+        "rain": ("Rain today", "Show me", (
+            "Rain is expected today. Take an umbrella.",
+            "It is going to rain today. Put on a raincoat.",
+            "Rain is expected today. Bring in what should not get wet.",
+            "Good morning. It is going to rain today.",
+        )),
+        "snow": ("Snow today", "Show me", (
+            "Snow is expected today. Put on warm boots.",
+            "It is going to snow today. Allow more time for the journey.",
+            "Snow is expected today. The pavement may need clearing.",
+            "Good morning. Snow is expected today.",
+        )),
+        "storm": ("Storms today", "Show me", (
+            "Storms are expected today. Close the windows before you leave.",
+            "There may be a storm today. Retract the awning.",
+            "Storms are expected today. Keep an eye on the weather.",
+            "There may be a storm today. Unplug what you do not need.",
+        )),
+        "heat": ("Hot day", "Show me", (
+            "It will be up to {value} today. Drink enough water.",
+            "A hot day is ahead, up to {value}. Close the blinds in time.",
+            "It will be up to {value} today. Do not leave anyone in the car.",
+            "It will be hot today, up to {value}. Water the plants.",
+        )),
+        "wind": ("Strong wind", "Show me", (
+            "The wind is strong, {value}. Retract the awning.",
+            "The wind is strong outside. Close the windows.",
+            "The wind is strong, {value}. Secure things on the terrace.",
+            "Strong wind, {value}. Take care outside.",
         )),
         "frost": ("Frost outside", "Show me", (
             "It is {value} outside. The roads may be icy.",
@@ -454,6 +506,42 @@ _TEXTS: dict[str, dict[str, tuple[str, str, tuple[str, ...]]]] = {
             "{place}: teplota stúpla na {hodnota}.",
             "{place}: teplo je tu už {trvanie}. Stiahnite, prosím, žalúzie.",
             "{place}: je tu teplo. Zapne niekto klimatizáciu?",
+        )),
+        "ice": ("Ranná námraza", "Zobraziť", (
+            "Pozor na námrazu, cesty a chodníky môžu byť klzké.",
+            "Vonku je okolo {hodnota} a môže byť námraza. Choďte opatrne.",
+            "Na aute môže byť ráno námraza. Rátajte s čistením skiel.",
+            "Vonku mrzne a je vlhko. Pozor na schodoch.",
+        )),
+        "rain": ("Dnes bude pršať", "Zobraziť", (
+            "Dnes má pršať. Vezmite si dáždnik.",
+            "Dnes bude pršať. Oblečte si nepremokavú bundu.",
+            "Dnes má pršať. Schovajte, čo nemá zmoknúť.",
+            "Dobré ráno. Dnes bude pršať.",
+        )),
+        "snow": ("Dnes bude snežiť", "Zobraziť", (
+            "Dnes má snežiť. Obujte si teplé topánky.",
+            "Dnes bude snežiť. Rátajte s dlhšou cestou.",
+            "Dnes má snežiť. Možno bude treba odhrnúť chodník.",
+            "Dobré ráno. Dnes má snežiť.",
+        )),
+        "storm": ("Dnes môžu byť búrky", "Zobraziť", (
+            "Dnes majú byť búrky. Pred odchodom zatvorte okná.",
+            "Dnes môže prísť búrka. Stiahnite markízu.",
+            "Dnes majú byť búrky. Sledujte počasie.",
+            "Dnes môže prísť búrka. Odpojte, čo nepotrebujete.",
+        )),
+        "heat": ("Horúci deň", "Zobraziť", (
+            "Dnes bude až {hodnota}. Nezabudnite piť.",
+            "Čaká nás horúci deň, až {hodnota}. Zatiahnite včas žalúzie.",
+            "Dnes bude až {hodnota}. Nikoho nenechávajte v aute.",
+            "Dnes bude horúco, až {hodnota}. Polejte kvety.",
+        )),
+        "wind": ("Silný vietor", "Zobraziť", (
+            "Fúka silný vietor, {hodnota}. Stiahnite markízu.",
+            "Vonku silno fúka. Zatvorte okná.",
+            "Fúka silný vietor, {hodnota}. Odložte veci z terasy.",
+            "Silný vietor, {hodnota}. Vonku buďte opatrní.",
         )),
         "frost": ("Vonku mrzne", "Zobraziť", (
             "Vonku je {hodnota}. Cesty môžu byť klzké.",
