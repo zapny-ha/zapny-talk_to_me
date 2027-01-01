@@ -4,7 +4,14 @@ import { h } from "./dom.js";
 import { longTime, shortTime, translator } from "./i18n.js";
 import { icon } from "./icons.js";
 import "./screen.js"; // Also for a page that was open before the integration was added.
-import { allowNavigate, allowPopups, mayNavigate, mayShowPopups } from "./local.js";
+import {
+  allowNavigate,
+  allowPopups,
+  mayNavigate,
+  mayShowPopups,
+  onlyAvailable,
+  showOnlyAvailable,
+} from "./local.js";
 import { STYLE } from "./style.js";
 
 const NAMESPACE = "zapny_talk_to_me";
@@ -1080,12 +1087,36 @@ class TalkPanel extends HTMLElement {
         list.push({ entity_id: speaker.entity_id, name: speaker.entity_id, available: false });
       }
     }
+    // A picked speaker stays in sight even when it is not available.
+    const hideable = list.filter(
+      (speaker) => !speaker.available && !chosen.some((item) => item.entity_id === speaker.entity_id),
+    );
+    const only = this.only ?? onlyAvailable();
+    const shown = only ? list.filter((speaker) => !hideable.includes(speaker)) : list;
+    const filter =
+      hideable.length > 0 &&
+      h(
+        "label",
+        { class: "filter" },
+        h("input", {
+          type: "checkbox",
+          id: "only-available",
+          checked: only,
+          onchange: (event) => {
+            this.only = event.target.checked;
+            showOnlyAvailable(this.only);
+            this.renderMain();
+          },
+        }),
+        h("span", {}, t("only_available")),
+        only && h("span", { class: "muted small" }, t("hidden_count", { count: hideable.length })),
+      );
     const volumes = [["", t("volume_keep")]];
     for (let percent = 5; percent <= 100; percent += 5) volumes.push([percent, `${percent} %`]);
-    return h(
+    const choices = h(
       "div",
       { class: "choices" },
-      list.map((speaker) => {
+      shown.map((speaker) => {
         const mine = chosen.find((item) => item.entity_id === speaker.entity_id);
         const about = [speaker.area, !speaker.available && t("unavailable")].filter(Boolean).join(", ");
         const volume =
@@ -1127,6 +1158,7 @@ class TalkPanel extends HTMLElement {
         );
       }),
     );
+    return [filter, shown.length ? choices : h("p", { class: "muted" }, t("none_available"))];
   }
 
   partSpeakers() {

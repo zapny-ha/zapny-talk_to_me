@@ -69,6 +69,7 @@ input:not([type="checkbox"], [type="radio"]), select, textarea { width: 100%; mi
 input[type="checkbox"]:not([role]), input[type="radio"] { width: 18px; height: 18px; margin: 0; flex: none;
   accent-color: var(--blue); }
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.filter { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 44px; cursor: pointer; }
 .choice { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 14px; min-width: 0;
   border: 1px solid var(--field-line); border-radius: 7px; }
 .choice.on { border-color: var(--blue-text); background: var(--blue-soft); }
