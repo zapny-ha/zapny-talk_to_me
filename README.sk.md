@@ -17,7 +17,8 @@ Táto verzia pozná:
 - **Dvere a okná:** otvorená brána, dvere alebo okno, žalúzie otvorené po zotmení, odomknuté dvere, večerná kontrola, niečo ostalo otvorené a nikto nie je doma, otvorené okno pri kúrení alebo v daždi
 - **Bezpečnosť:** únik vody, dym, oxid uhoľnatý, plyn, nezapnutý alarm v prázdnom dome
 - **Svetlá a spotrebiče:** svetlo svieti pridlho, cez deň alebo v prázdnom dome, hotová práčka, sušička či umývačka, zabudnutý spotrebič, televízor alebo kúrenie v prázdnom dome
-- **Kuchyňa, vzduch a teplo:** otvorená alebo teplá chladnička, teplá mraznička, vydýchaný vzduch, prach, vlhko, sucho, zima, teplo, mráz vonku
+- **Kuchyňa, vzduch a teplo:** otvorená alebo teplá chladnička, teplá mraznička, vydýchaný vzduch, prach, vlhko, sucho, zima, teplo
+- **Počasie:** ranná námraza, dnešný dážď, sneh, búrky alebo horúčava, silný vietor, mráz vonku
 - **Ľudia a kalendár:** niekto prišiel domov, niekto zvoní, prišla pošta, zajtrajší vývoz smetí, zajtrajšia udalosť
 - **Údržba:** slabá batéria, nedostupné zariadenie, zaseknutý vysávač alebo kosačka, smädné rastliny, nabité auto
 
@@ -27,7 +28,7 @@ Návrhy sú zoradené podľa týchto skupín a dajú sa zúžiť na jednu miestn
 
 Pri každom upozornení si zvolíš:
 
-- **Kedy:** ako dlho musí problém trvať, v ktorých hodinách sa môže ozvať, koľkokrát a po akom čase sa zopakuje
+- **Kedy:** ako dlho musí problém trvať, v ktorých hodinách sa môže ozvať, či mlčí cez víkend, štátne sviatky a školské prázdniny, koľkokrát a po akom čase sa zopakuje
 - **Ako sa dom ozve:** povie vetu, zahrá zvuk alebo ostane potichu
 - **Kde:** jeden alebo viac reproduktorov, každý s vlastnou hlasitosťou
 - **Na obrazovke:** okno nad ktoroukoľvek stránkou Home Assistanta, ako dlho zostane a tlačidlo, ktoré otvorí správny view
@@ -76,6 +77,9 @@ Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastav
 - Každé upozornenie má aj vypínač, tlačidlo a senzor, ktoré môžeš použiť na dashboarde alebo vo vlastných automatizáciách.
 - Ak prehliadač beží na pozadí, napríklad v zamknutom telefóne, okno sa tam neukáže. Na to slúži oznámenie do mobilu.
 - **Obrazovku, ktorá má povolené prepínanie,** si integrácia pamätá pod názvom, ktorý jej dáš. Zabudne ju, keď sa 30 dní nepoužila a nepotrebuje ju žiadne upozornenie.
+- **Počasie:** domov používa počasie, ktoré už máš v Home Assistante, a sám nič nesťahuje. Námrazu priamo nikto nehlási, preto je to odhad z teploty, vlhkosti a zrážok.
+- **Noc:** každé upozornenie sa môže riadiť nočným pokojom, mlčať, počkať do rána alebo sa ozvať aj v noci. Voda, dym, oxid uhoľnatý a plyn sa v noci ozvú od začiatku.
+- **Voľné dni:** štátne sviatky a školské prázdniny počíta integrácia priamo u teba doma z knižnice [holidays](https://pypi.org/project/holidays/), podľa krajiny v Home Assistante. V nastaveniach vieš zmeniť krajinu, vybrať kraj alebo použiť vlastný kalendár z Home Assistanta. Keď termíny nepozná, upozornenie sa ozve ako v bežný deň a panel ti to povie. Upozornenia na vodu, dym a plyn na pracovný deň nikdy nečakajú.
 - **Názvy:** dom môže zariadenie volať inak než Home Assistant. K bežným anglickým názvom ponúkne slovenský a ty si ho upravíš. V Home Assistante sa nič nepremenuje.
 
 ## Súkromie

@@ -9,15 +9,17 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .announcer import Announcer
 from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
+from .days import Days
 from .engine import Runner
 from .models import ALERT_SCHEMA, SCREEN_SCHEMA, SETTINGS_SCHEMA, validate_alert
-from .templates import CHECK, TEMPLATES, TOMORROW
+from .templates import CHECK, TEMPLATES, TODAY, TOMORROW
 from .texts import pick_language, uses_place
 from .usage import async_find_unused
 
@@ -43,6 +45,7 @@ class Manager:
         self.runtime: dict[str, dict[str, Any]] = {}
         self.screens: dict[str, dict[str, Any]] = {}
         self.announcer = Announcer(hass, self)
+        self.days = Days(hass, self)
         self._runners: dict[str, Runner] = {}
         self._config_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_CONFIG)
         self._runtime_store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY_RUNTIME)
@@ -51,6 +54,7 @@ class Manager:
         self._started = False
         self.unused: set[str] = set()
         self._looked = 0.0
+        self._unsub_days: CALLBACK_TYPE | None = None
 
     # -- life cycle --------------------------------------------------------
 
@@ -82,6 +86,33 @@ class Manager:
             for alert_id, record in runtime.items()
             if alert_id in self.alerts
         }
+        await self.days.async_refresh()
+        self._plan_days()
+
+    @callback
+    def _plan_days(self) -> None:
+        """Look at the calendars again later, sooner if one did not answer."""
+
+        async def again(_now: Any) -> None:
+            self._unsub_days = None
+            await self.async_refresh_days()
+
+        if self._unsub_days:
+            self._unsub_days()
+        self._unsub_days = async_call_later(
+            self.hass, 300 if self.days.incomplete else 6 * 3600, again
+        )
+
+    async def async_refresh_days(self) -> None:
+        """Read holidays and breaks again and let the alerts know."""
+        before = {kind: dict(days) for kind, days in self.days.found.items()}
+        await self.days.async_refresh()
+        self._plan_days()
+        if before != self.days.found:
+            for runner in list(self._runners.values()):
+                if runner.alert["skip_days"]:
+                    runner.evaluate()
+            self.notify_alert(None)
 
     @callback
     def async_start(self) -> None:
@@ -106,6 +137,9 @@ class Manager:
 
     async def async_stop(self) -> None:
         """Stop watching, but remember what was said."""
+        if self._unsub_days:
+            self._unsub_days()
+            self._unsub_days = None
         self._started = False
         for runner in self._runners.values():
             runner.stop()
@@ -160,7 +194,7 @@ class Manager:
         if old:
             runner.active = old.active
         self._runners[alert_id] = runner
-        if fresh and TEMPLATES[alert["template"]].kind in (CHECK, TOMORROW):
+        if fresh and TEMPLATES[alert["template"]].kind in (CHECK, TODAY, TOMORROW):
             # A restart in the evening must still remind; setting up must not.
             runner.skip_today()
         runner.start()
@@ -213,8 +247,12 @@ class Manager:
 
     async def async_save_settings(self, data: dict[str, Any]) -> None:
         """Change the settings, apart from the main switch."""
-        self.settings = SETTINGS_SCHEMA({**data, "enabled": self.settings["enabled"]})
+        old = self.settings
+        self.settings = SETTINGS_SCHEMA({**data, "enabled": old["enabled"]})
         await self._async_save_config()
+        if any(old[key] != self.settings[key] for key in ("days", "language")):
+            await self.days.async_refresh()
+            self._plan_days()
         for alert_id in self.alerts:
             self._sync(alert_id)
         self.notify_alert(None)
@@ -290,7 +328,11 @@ class Manager:
     @callback
     def test_alert(self, alert: dict[str, Any], *, only_speakers: bool = False) -> None:
         """Announce now, also at night and when the alert is switched off."""
-        event = self.runtime.get(alert["id"], {}).get("event")
+        record = self.runtime.get(alert["id"], {})
+        event = record.get("event")
+        value = record.get("value")
+        if value is None and TEMPLATES[alert["template"]].kind == TODAY:
+            value = alert["threshold"]  # "Up to -2 degrees today" would sound odd.
         if not event:
             sk = self.language == "sk"
             if alert["template"] == "waste":
@@ -301,6 +343,7 @@ class Manager:
             alert,
             seconds=max(alert["delay"], 60),
             event=event,
+            value=value,
             who=[alert["entity_id"], *alert["others"][:1]],
             test=True,
             only_speakers=only_speakers,

@@ -21,7 +21,7 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import DOMAIN, MODE_SILENT, MODE_SOUND, NAME, STATIC_URL
-from .templates import TEMPLATES, number
+from .templates import TEMPLATES, number, unit_of
 from .texts import clean_name, format_value, join_names, render
 
 if TYPE_CHECKING:
@@ -61,6 +61,7 @@ class Announcer:
         *,
         seconds: float,
         event: str = "",
+        value: float | None = None,
         who: list[str] | None = None,
         quiet: bool = False,
         navigate: bool = True,
@@ -74,7 +75,7 @@ class Announcer:
             "seconds": seconds,
             "event": event,
             "names": self._names(alert, who or [alert["entity_id"]], language),
-            "value": self._value(who or [alert["entity_id"]], language),
+            "value": self._value(alert, who, value, language),
         }
         text = render(alert["sentence"], language, **values)
         spoken = render(alert["sentence"], language, **values, spoken=True)
@@ -110,15 +111,20 @@ class Announcer:
             language,
         )
 
-    def _value(self, who: list[str], language: str) -> str:
-        state = self.hass.states.get(who[0])
-        value = number(state) if state else None
+    def _value(
+        self,
+        alert: dict[str, Any],
+        who: list[str] | None,
+        value: float | None,
+        language: str,
+    ) -> str:
+        state = self.hass.states.get(who[0] if who else alert["entity_id"])
+        if value is None and state:
+            value = number(state, alert["template"])
         if value is None:
             return "?"
-        unit = state.attributes.get(
-            "temperature_unit" if state.domain == "weather" else "unit_of_measurement"
-        )
-        return format_value(value, unit or "", language)
+        unit = unit_of(state, alert["template"]) if state else ""
+        return format_value(value, unit, language)
 
     @callback
     def clear(self, alert: dict[str, Any]) -> None:

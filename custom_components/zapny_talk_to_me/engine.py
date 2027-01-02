@@ -20,11 +20,13 @@ from homeassistant.helpers.event import (
 from homeassistant.util import dt as dt_util
 
 from .const import QUIET_DEFAULT, QUIET_MORNING, QUIET_SPEAK, UNAVAILABLE_GRACE
+from .forecast import async_weather_today
 from .templates import (
     CHECK,
     FINISHED,
     MOMENT,
     TEMPLATES,
+    TODAY,
     TOMORROW,
     UNKNOWN,
     entity_problem,
@@ -38,6 +40,8 @@ _LOGGER = logging.getLogger(__name__)
 
 # How long to wait before asking a calendar again when it does not answer.
 CALENDAR_RETRY = timedelta(minutes=5)
+# What the day will be like is no news in the afternoon.
+TODAY_LATE = timedelta(hours=2)
 
 # Somebody who rings three times still rings once.
 MOMENT_PAUSE = timedelta(seconds=30)
@@ -58,7 +62,12 @@ def parse_time(value: str) -> time:
 
 def in_window(moment: datetime, start: str, end: str) -> bool:
     """Is the local time between start and end, also across midnight?"""
-    now = dt_util.as_local(moment).time().replace(tzinfo=None)
+    return in_hours(f"{dt_util.as_local(moment):%H:%M}", start, end)
+
+
+def in_hours(value: str, start: str, end: str) -> bool:
+    """Is a time such as "07:00" between start and end?"""
+    now = parse_time(value)
     first, last = parse_time(start), parse_time(end)
     if first == last:
         return True
@@ -136,7 +145,7 @@ class Runner:
             watched.append("sun.sun")
         if self.alert["second"]:
             watched.append(self.alert["second"])
-        if self.template.kind != TOMORROW:
+        if self.template.kind not in (TOMORROW, TODAY):
             self._unsub_state = async_track_state_change_event(
                 self.hass, watched, self._state_changed
             )
@@ -181,8 +190,8 @@ class Runner:
         """Look at the world and decide what to do next."""
         self._cancel_timer()
         kind = self.template.kind
-        if kind == TOMORROW:
-            self._evaluate_waste()
+        if kind in (TOMORROW, TODAY):
+            self._evaluate_asked()
         elif kind == CHECK:
             self._evaluate_check()
         elif kind == FINISHED:
@@ -393,12 +402,14 @@ class Runner:
         window = self.alert["window"]
         if window and not in_window(now, window["from"], window["to"]):
             return
+        if self._is_day_off(now):
+            return
         self._last_moment = now
         self.manager.announcer.announce(self.alert, seconds=0, quiet=self.is_quiet(now))
 
-    # -- bins are collected tomorrow ---------------------------------------
+    # -- a calendar or a forecast is asked once a day -----------------------
 
-    def _evaluate_waste(self) -> None:
+    def _evaluate_asked(self) -> None:
         now = dt_util.utcnow()
         today = dt_util.as_local(now).date()
         start = local_moment(today, self.alert["at"])
@@ -413,9 +424,15 @@ class Runner:
             self._schedule(self._midnight(today))
             return
         if "event" in self.record:
-            self._continue_waste(now, today)
+            self._set_active(True)
+            self._announce_or_wait(now, now, self._midnight(today))
             return
-        self.manager.create_task(self._ask_waste(today), "waste")
+        if self.template.kind == TODAY and now > start + TODAY_LATE:
+            self.record.update(day=today.isoformat(), skip=True)
+            self.manager.save_runtime()
+            self._schedule(self._midnight(today))
+            return
+        self.manager.create_task(self._ask(today), "ask")
 
     @staticmethod
     def _midnight(today: date) -> datetime:
@@ -430,9 +447,16 @@ class Runner:
             self.record.update(day=today.isoformat(), skip=True)
             self.manager.save_runtime()
 
-    async def _ask_waste(self, today: date) -> None:
+    async def _ask(self, today: date) -> None:
         try:
-            event = await async_waste_event(self.hass, self.alert, today)
+            value = None
+            if self.template.kind == TODAY:
+                found, value = await async_weather_today(
+                    self.hass, self.alert, dt_util.utcnow()
+                )
+                event = "" if found else None
+            else:
+                event = await async_waste_event(self.hass, self.alert, today)
         except HomeAssistantError as err:
             _LOGGER.debug("%s did not answer: %s", self.alert["entity_id"], err)
             if self.manager.is_running(self):
@@ -452,15 +476,12 @@ class Runner:
                 day=today.isoformat(),
                 since=now.timestamp(),
                 event=event,
+                value=value,
                 count=0,
                 last=None,
             )
         self.manager.save_runtime()
         self.evaluate()
-
-    def _continue_waste(self, now: datetime, today: date) -> None:
-        self._set_active(True)
-        self._announce_or_wait(now, now, self._midnight(today))
 
     # -- common ------------------------------------------------------------
 
@@ -505,14 +526,29 @@ class Runner:
                 seconds=self.alert["repeat_interval"]
             )
         due = max(due, now)
-        if (window := self.alert["window"]) and not in_window(
-            due, window["from"], window["to"]
-        ):
-            due = next_time(due, window["from"])
+        window = self.alert["window"]
+        # Longer than any school break.
+        for _ in range(200):
+            if self._is_day_off(due):
+                due = self._midnight(dt_util.as_local(due).date())
+            elif window and not in_window(due, window["from"], window["to"]):
+                due = next_time(due, window["from"])
+            else:
+                return due
         return due
 
+    def _is_day_off(self, moment: datetime) -> bool:
+        """Is it a weekend, a holiday or a break the alert leaves out?"""
+        return self.manager.days.is_skipped(
+            dt_util.as_local(moment).date(), self.alert["skip_days"]
+        )
+
     def _morning_due(self, now: datetime) -> bool:
-        return bool(self.record.get("morning")) and not self.is_quiet(now)
+        return (
+            bool(self.record.get("morning"))
+            and not self.is_quiet(now)
+            and not self._is_day_off(now)
+        )
 
     def _announce(self, now: datetime) -> None:
         record = self.record
@@ -535,6 +571,7 @@ class Runner:
             self.alert,
             seconds=now.timestamp() - record["since"],
             event=record.get("event", ""),
+            value=record.get("value"),
             who=record.get("who"),
             quiet=quiet,
             navigate=navigate,

@@ -17,7 +17,7 @@ import {
 import { STYLE } from "./style.js";
 
 const NAMESPACE = "zapny_talk_to_me";
-const GROUPS = ["doors", "safety", "lights", "air", "people", "care"];
+const GROUPS = ["doors", "safety", "lights", "air", "weather", "people", "care"];
 const CHIPS = 6;
 const POPUP_TIMES = [15, 30, 60, 120, 300, 600, 1800, 0];
 const OWN_PATH = "own";
@@ -135,8 +135,10 @@ class TalkPanel extends HTMLElement {
       return;
     }
     const screens = JSON.stringify(this.data.screens);
+    const days = JSON.stringify(this.data.days);
     Object.assign(this.data, message);
     const moved = screens !== JSON.stringify(this.data.screens);
+    const daysMoved = days !== JSON.stringify(this.data.days);
     if (this.draft?.id) {
       const saved = this.alert(this.draft.id);
       if (!saved) this.close();
@@ -149,7 +151,7 @@ class TalkPanel extends HTMLElement {
     const field = this.shadowRoot.activeElement;
     const typing = field?.matches("select, input:not([type=checkbox]):not([type=radio])");
     if (this.tab === "alerts") this.renderSide();
-    if (moved && !typing && this.tab !== "ideas") this.renderMain();
+    if (((moved || daysMoved) && !typing && this.tab !== "ideas") || (daysMoved && this.tab === "settings")) this.renderMain();
     else if (this.tab === "ideas") this.renderMain();
     this.renderHead();
     this.renderTabs();
@@ -635,10 +637,19 @@ class TalkPanel extends HTMLElement {
 
   summary(alert) {
     const { t } = this;
+    let line = this.timing(alert);
+    if (alert.quiet === "speak" && this.data.settings.quiet.enabled) line += `, ${t("night_line")}`;
+    if (!alert.skip_days.length) return line;
+    const days = alert.skip_days.map((kind) => t(`days_${kind}`).toLowerCase()).join(", ");
+    return `${line}, ${t("days_line", { days })}`;
+  }
+
+  timing(alert) {
+    const { t } = this;
     let how = t(`how_${alert.mode}`, { sound: t(`sound_${alert.sound}`) });
     if (alert.mobile.enabled) how = t("how_phone", { how });
     const { kind } = this.rules(alert);
-    if (kind === "tomorrow" || kind === "check") return t("line_at", { how, time: alert.at });
+    if (["tomorrow", "today", "check"].includes(kind)) return t("line_at", { how, time: alert.at });
     if (kind === "moment" || kind === "finished") return how;
     return alert.delay ? t("line_after", { how, time: this.after(alert.delay) }) : t("line_now", { how });
   }
@@ -869,12 +880,138 @@ class TalkPanel extends HTMLElement {
     return device?.unit || (this.draft.template === "battery" ? "%" : "");
   }
 
+  // "6 January: Epiphany", or a whole break.
+  comingDays(kind) {
+    const { next } = this.data.days[kind];
+    if (!next) return "";
+    const show = (day) =>
+      new Intl.DateTimeFormat(this.t.language, { day: "numeric", month: "numeric", timeZone: "UTC" }).format(
+        new Date(`${day}T00:00:00Z`),
+      );
+    const when = next.to === next.from ? show(next.from) : `${show(next.from)} – ${show(next.to)}`;
+    return next.name ? `${when}, ${next.name}` : when;
+  }
+
+  daysProblem(kind) {
+    const { problem } = this.data.days[kind];
+    return problem ? this.t(`days_${problem}`) : "";
+  }
+
+  // Days when the alert stays silent.
+  partDays() {
+    const { t, draft } = this;
+    if (!this.rules(draft).days) return null;
+    const skipped = draft.skip_days;
+    const problems = ["holiday", "school"].filter((kind) => skipped.includes(kind) && this.data.days[kind].problem);
+    return h(
+      "div",
+      { class: "field wide", role: "group", "aria-label": t("days") },
+      h("span", { class: "label" }, t("days")),
+      h(
+        "div",
+        { class: "choices" },
+        ["weekend", "holiday", "school"].map((kind) => {
+          const on = skipped.includes(kind);
+          const about = kind === "weekend" ? t("days_weekend_text") : this.comingDays(kind);
+          return h(
+            "div",
+            { class: on ? "choice on" : "choice" },
+            h(
+              "label",
+              {},
+              h("input", {
+                type: "checkbox",
+                id: `skip-${kind}`,
+                checked: on,
+                onchange: (event) =>
+                  this.change({
+                    skip_days: event.target.checked ? [...skipped, kind] : skipped.filter((item) => item !== kind),
+                  }),
+              }),
+              h("span", {}, h("b", {}, t(`days_${kind}`)), about && h("span", { class: "muted small" }, about)),
+            ),
+          );
+        }),
+      ),
+      problems.map((kind) => h("p", { class: "warn" }, `${t(`days_${kind}`)}: ${this.daysProblem(kind)}`)),
+      problems.length > 0 && h("p", { class: "muted small" }, t("days_where")),
+    );
+  }
+
+  setDays() {
+    const { t, data } = this;
+    const { days } = data.settings;
+    const save = (changes) => this.saveSettings({ days: { ...this.data.settings.days, ...changes } });
+    const names = {
+      of: (code) => {
+        try {
+          return new Intl.DisplayNames([t.language], { type: "region" }).of(code);
+        } catch {
+          return code; // An old browser shows the codes.
+        }
+      },
+    };
+    const countries = data.days.countries
+      .map((code) => [code, names.of(code)])
+      .sort((x, y) => x[1].localeCompare(y[1], t.language));
+    const own = data.days.country && !days.country ? ` (${names.of(data.days.country)})` : "";
+    const source = (kind) =>
+      this.field(
+        t(`days_${kind}`),
+        this.select(
+          [["", t("days_known")], ...data.options.calendar.map((item) => [item.entity_id, item.name])],
+          days[`${kind}_calendar`],
+          (value) => save({ [`${kind}_calendar`]: value }),
+        ),
+      );
+    const state = (kind) => {
+      const coming = this.comingDays(kind);
+      const problem = this.daysProblem(kind);
+      return [
+        coming && h("p", { class: "muted" }, t(`days_next_${kind}`, { when: coming })),
+        problem && h("p", { class: "warn" }, `${t(`days_${kind}`)}: ${problem}`),
+      ];
+    };
+    return h(
+      "section",
+      { class: "card" },
+      h("div", {}, h("h3", {}, t("set_days")), h("p", { class: "muted small" }, t("set_days_text"))),
+      h(
+        "div",
+        { class: "row" },
+        this.field(
+          t("days_country"),
+          this.select([["", t("days_country_auto") + own], ...countries], days.country, (country) =>
+            save({ country, region: "" }),
+          ),
+        ),
+        data.days.regions.length > 0 &&
+          this.field(
+            t("days_region"),
+            this.select(
+              [
+                ["", t("days_region_none")],
+                ...data.days.regions
+                  .map((item) => [item.id, item.name])
+                  .sort((x, y) => x[1].localeCompare(y[1], t.language)),
+              ],
+              days.region,
+              (region) => save({ region }),
+            ),
+          ),
+      ),
+      h("div", { class: "row" }, source("holiday"), source("school")),
+      state("holiday"),
+      state("school"),
+    );
+  }
+
   partWhen() {
     const { t, draft } = this;
     const rules = this.rules(draft);
     const { kind } = rules;
     const window = draft.window;
-    const daily = kind === "tomorrow" || kind === "check";
+    const daily = ["tomorrow", "today", "check"].includes(kind);
     const opening = ["gate", "door", "window", "fridge"].includes(draft.template);
     const seconds = this.data.options[rules.second] || [];
     // A machine that reports its phase in words has no limit.
@@ -910,6 +1047,8 @@ class TalkPanel extends HTMLElement {
           ),
       ),
       rules.many && this.devicePicker(rules),
+      kind === "today" && h("p", { class: "muted" }, t("today_text")),
+      draft.template === "ice" && h("p", { class: "muted" }, t("ice_text")),
       kind === "moment" && h("p", { class: "muted" }, t("moment_text")),
       h(
         "div",
@@ -923,7 +1062,7 @@ class TalkPanel extends HTMLElement {
           ),
         daily &&
           this.field(
-            t(kind === "check" ? "check_at" : "day_before"),
+            t({ check: "check_at", today: "today_at", tomorrow: "day_before" }[kind]),
             this.time(draft.at, (at) => this.change({ at }, false)),
           ),
         kind === "tomorrow" &&
@@ -980,6 +1119,8 @@ class TalkPanel extends HTMLElement {
             ),
           ),
       ),
+      this.partNight(),
+      this.partDays(),
     );
   }
 
@@ -1264,23 +1405,36 @@ class TalkPanel extends HTMLElement {
     return [filter, shown.length ? choices : h("p", { class: "muted" }, t("none_available"))];
   }
 
-  partSpeakers() {
+  // What the alert does at night, next to the other hours and days.
+  partNight() {
     const { t, draft } = this;
-    const settings = this.data.settings;
+    const { quiet } = this.data.settings;
+    if (!quiet.enabled) return h("p", { class: "muted" }, t("quiet_none"));
     const { kind } = this.rules(draft);
     // "Tomorrow" or "somebody is ringing" would make no sense in the morning.
-    const waste = kind === "tomorrow" || kind === "moment";
-    const usual = t(waste ? "quiet_mute" : `quiet_${settings.quiet.policy}`);
-    const quiet = this.select(
+    const now = kind === "tomorrow" || kind === "moment";
+    const usual = t(now ? "quiet_mute" : `quiet_${quiet.policy}`);
+    const choice = this.select(
       [
         ["default", t("quiet_default", { what: usual })],
         ["mute", t("quiet_mute")],
-        ...(waste ? [] : [["morning", t("quiet_morning")]]),
+        ...(now ? [] : [["morning", t("quiet_morning")]]),
         ["speak", t("quiet_speak")],
       ],
       draft.quiet,
-      (value) => this.change({ quiet: value }, false),
+      (value) => this.change({ quiet: value }),
     );
+    choice.id = "quiet";
+    return [
+      h("div", { class: "row" }, this.field(`${t("quiet_what")} (${quiet.from} – ${quiet.to})`, choice)),
+      draft.quiet === "speak"
+        ? h("p", { class: "muted" }, t("quiet_speaks", quiet))
+        : draft.mobile.enabled && h("p", { class: "muted" }, t("quiet_phone")),
+    ];
+  }
+
+  partSpeakers() {
+    const { t, draft } = this;
     return h(
       "section",
       {},
@@ -1289,8 +1443,6 @@ class TalkPanel extends HTMLElement {
         !this.data.options.speakers.length && h("p", { class: "warn" }, t("no_speakers")),
         this.speakers(draft.speakers, (speakers, redraw) => this.change({ speakers }, redraw)),
       ],
-      settings.quiet.enabled && h("div", { class: "row" }, this.field(t("quiet_what"), quiet)),
-      settings.quiet.enabled && draft.mobile.enabled && h("p", { class: "muted" }, t("quiet_phone")),
     );
   }
 
@@ -1739,6 +1891,7 @@ class TalkPanel extends HTMLElement {
           ? this.speakers(settings.speakers, (speakers, redraw) => save({ speakers }, redraw))
           : h("p", { class: "warn" }, t("no_speakers")),
       ),
+      this.setDays(),
       h(
         "section",
         { class: "card" },

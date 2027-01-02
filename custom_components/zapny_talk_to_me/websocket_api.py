@@ -86,6 +86,7 @@ def _overview(manager: Manager) -> dict[str, Any]:
         "language": manager.language,
         "voice": manager.voice,
         "screens": manager.describe_screens(),
+        "days": manager.days.describe(),
         "alerts": [
             {**alert, "active": manager.is_active(alert["id"])}
             for alert in manager.alerts.values()
