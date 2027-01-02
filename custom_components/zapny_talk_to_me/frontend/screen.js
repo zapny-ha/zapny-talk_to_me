@@ -3,7 +3,7 @@
 
 import { h } from "./dom.js";
 import { SIDEBAR, icon } from "./icons.js";
-import { translator } from "./i18n.js";
+import { loadLanguage, translator } from "./i18n.js";
 import { deviceName, mayNavigate, mayShowPopups, screenId } from "./local.js";
 
 window.customIcons = window.customIcons || {};
@@ -118,7 +118,10 @@ class Popups {
     if (window.location.pathname + window.location.search !== path) goTo(path);
   }
 
-  show(popups) {
+  async show(popups) {
+    const turn = (this.turn = (this.turn || 0) + 1);
+    if (popups.length) await loadLanguage(popups[0].language);
+    if (turn !== this.turn) return; // Something newer came in the meantime.
     const now = performance.now();
     this.popups = mayShowPopups()
       ? popups.map((popup) => ({

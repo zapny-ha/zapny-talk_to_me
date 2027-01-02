@@ -1,0 +1,1101 @@
+{
+  "name": "Čeština",
+  "reviewed": false,
+  "grammar": {
+    "plural": "slavic",
+    "units": {
+      "second": {
+        "one": "sekundu",
+        "few": "sekundy",
+        "other": "sekund"
+      },
+      "minute": {
+        "one": "minutu",
+        "few": "minuty",
+        "other": "minut"
+      },
+      "hour": {
+        "one": "hodinu",
+        "few": "hodiny",
+        "other": "hodin"
+      },
+      "day": {
+        "one": "den",
+        "few": "dny",
+        "other": "dní"
+      }
+    },
+    "spoken": {
+      "second": {
+        "1": "jednu",
+        "2": "dvě"
+      },
+      "minute": {
+        "1": "jednu",
+        "2": "dvě"
+      },
+      "hour": {
+        "1": "jednu",
+        "2": "dvě"
+      },
+      "day": {
+        "1": "jeden",
+        "2": "dva"
+      }
+    },
+    "and": " a ",
+    "more": " a další, celkem ještě {n}",
+    "decimal": ",",
+    "measures": {
+      "°C": "stupňů",
+      "°F": "stupňů",
+      "%": "procent",
+      "µg/m³": "mikrogramů",
+      "km/h": "kilometrů za hodinu",
+      "m/s": "metrů za sekundu",
+      "mph": "mil za hodinu"
+    }
+  },
+  "tokens": {
+    "duration": "trvání",
+    "list": "seznam",
+    "value": "hodnota",
+    "event": "událost"
+  },
+  "examples": {
+    "waste": "Plasty",
+    "event": "Oslava"
+  },
+  "alerts": {
+    "gate": {
+      "title": "Otevřená brána",
+      "button": "Přejít k bráně",
+      "sentences": [
+        "{name}: otevřeno už {trvání}.",
+        "{name}: otevřeno.",
+        "Pozor, je otevřeno: {name}.",
+        "{name}: stále otevřeno. Zavře někdo?"
+      ]
+    },
+    "door": {
+      "title": "Otevřené dveře",
+      "button": "Přejít ke dveřím",
+      "sentences": [
+        "{name}: otevřeno už {trvání}.",
+        "{name}: otevřeno.",
+        "Pozor, je otevřeno: {name}.",
+        "{name}: stále otevřeno. Zavře někdo?"
+      ]
+    },
+    "window": {
+      "title": "Otevřené okno",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: otevřeno už {trvání}.",
+        "{name}: otevřeno.",
+        "Pozor, je otevřeno: {name}.",
+        "{name}: stále otevřeno. Zavře někdo okno?"
+      ]
+    },
+    "fridge": {
+      "title": "Otevřená lednička",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: otevřeno už {trvání}.",
+        "{name}: otevřeno.",
+        "Lednička je otevřená už {trvání}.",
+        "Lednička je stále otevřená. Zavře ji někdo?"
+      ]
+    },
+    "lock": {
+      "title": "Odemčené dveře",
+      "button": "Přejít k zámku",
+      "sentences": [
+        "{name}: odemčeno už {trvání}.",
+        "{name}: není zamčeno.",
+        "Pozor, je odemčeno: {name}.",
+        "{name}: stále odemčeno. Zamkne někdo?"
+      ]
+    },
+    "evening": {
+      "title": "Večerní kontrola dveří",
+      "button": "Zobrazit",
+      "sentences": [
+        "Než půjdete spát, ještě je otevřeno nebo odemčeno: {seznam}.",
+        "Dobrou noc. Zkontrolujte ještě, prosím: {seznam}.",
+        "Něco je ještě otevřené. {seznam}.",
+        "Na noc není všechno zavřené. Podívá se někdo? {seznam}."
+      ]
+    },
+    "open_away": {
+      "title": "Otevřeno a nikdo není doma",
+      "button": "Zobrazit",
+      "sentences": [
+        "Nikdo není doma a zůstalo otevřeno: {seznam}.",
+        "Nechali jste otevřeno: {seznam}.",
+        "Dům je prázdný, ale není zavřený: {seznam}.",
+        "Něco jste zapomněli zavřít. {seznam}."
+      ]
+    },
+    "open_heating": {
+      "title": "Otevřené okno a topí se",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: otevřeno a topí se nebo chladí.",
+        "Topíme na zahradu. Otevřeno: {name}.",
+        "Zavřete, prosím: {name}. Běží topení nebo chlazení.",
+        "{name}: otevřeno už {trvání} a přitom se topí nebo chladí."
+      ]
+    },
+    "open_rain": {
+      "title": "Otevřené okno a prší",
+      "button": "Zobrazit",
+      "sentences": [
+        "Prší a je otevřeno: {seznam}.",
+        "Začalo pršet. Zavřete, prosím: {seznam}.",
+        "Déšť. Stále otevřeno: {seznam}.",
+        "Rychle zavřete okna, prší. {seznam}."
+      ]
+    },
+    "blinds": {
+      "title": "Žaluzie otevřené po setmění",
+      "button": "Přejít k žaluziím",
+      "sentences": [
+        "Je tma a žaluzie jsou stále otevřené: {seznam}.",
+        "Venku je tma. Zatáhněte, prosím, žaluzie: {seznam}.",
+        "Je k nám vidět. Stále otevřeno: {seznam}.",
+        "Žaluzie jsou stále otevřené. Zatáhne je někdo? {seznam}."
+      ]
+    },
+    "leak": {
+      "title": "Únik vody",
+      "button": "Zobrazit",
+      "sentences": [
+        "Pozor, uniká voda! {seznam}.",
+        "Teče voda. Hned to zkontrolujte: {seznam}.",
+        "Pozor, voda je tam, kde nemá být. {seznam}.",
+        "Únik vody: {seznam}. Zavřete přívod vody."
+      ]
+    },
+    "smoke": {
+      "title": "Kouř",
+      "button": "Zobrazit",
+      "sentences": [
+        "Pozor, kouř! {seznam}.",
+        "Pozor, spustil se detektor kouře: {seznam}.",
+        "V domě je kouř. Odejděte a zavolejte pomoc. {seznam}.",
+        "Zjištěn kouř: {seznam}. Hned to zkontrolujte."
+      ]
+    },
+    "co": {
+      "title": "Oxid uhelnatý",
+      "button": "Zobrazit",
+      "sentences": [
+        "Pozor, oxid uhelnatý! Jděte ven. {seznam}.",
+        "Nebezpečí, oxid uhelnatý: {seznam}. Hned opusťte dům.",
+        "Zjištěn oxid uhelnatý. Vyveďte všechny ven a zavolejte pomoc.",
+        "Pozor, oxid uhelnatý. Otevřete okna a jděte ven. {seznam}."
+      ]
+    },
+    "gas": {
+      "title": "Plyn",
+      "button": "Zobrazit",
+      "sentences": [
+        "Pozor, plyn! {seznam}.",
+        "Uniká plyn. Nesahejte na vypínače a jděte ven. {seznam}.",
+        "Pozor, zjištěn plyn: {seznam}.",
+        "V domě je plyn. Odejděte a zavolejte pomoc."
+      ]
+    },
+    "alarm_away": {
+      "title": "Alarm není zapnutý a nikdo není doma",
+      "button": "Přejít k alarmu",
+      "sentences": [
+        "Nikdo není doma a alarm není zapnutý.",
+        "Zapomněli jste zapnout alarm.",
+        "Dům je prázdný a alarm je vypnutý.",
+        "Všichni odešli. Chcete zapnout alarm?"
+      ]
+    },
+    "light": {
+      "title": "Zapomenuté světlo",
+      "button": "Přejít ke světlu",
+      "sentences": [
+        "{name}: svítí se už {trvání}.",
+        "{name}: stále se svítí.",
+        "{name}: potřebuje to někdo? Svítí se už {trvání}.",
+        "{name}: svítí se. Zhasne někdo?"
+      ]
+    },
+    "light_away": {
+      "title": "Svítí se a nikdo není doma",
+      "button": "Přejít ke světlům",
+      "sentences": [
+        "Nikdo není doma a svítí se: {seznam}.",
+        "Nechali jste rozsvíceno: {seznam}.",
+        "Dům je prázdný, ale svítí se: {seznam}.",
+        "V prázdném domě se svítí už {trvání}."
+      ]
+    },
+    "light_day": {
+      "title": "Venku se svítí ve dne",
+      "button": "Přejít ke světlům",
+      "sentences": [
+        "Je světlo a venku se svítí: {seznam}.",
+        "Venku se stále svítí: {seznam}.",
+        "Dobré ráno, venku zůstalo rozsvíceno: {seznam}.",
+        "Venku se ve dne svítí už {trvání}."
+      ]
+    },
+    "machine": {
+      "title": "Doprané",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: hotovo.",
+        "{name}: hotovo, můžete vyndávat.",
+        "Hotovo. {name} na vás čeká.",
+        "{name}: hotovo. Vyndá to někdo?"
+      ]
+    },
+    "forgotten": {
+      "title": "Zapomenutý spotřebič",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: zapnuto už {trvání}.",
+        "{name}: stále zapnuto.",
+        "Pozor, možná jste zapomněli vypnout: {name}.",
+        "{name}: stále zapnuto. Vypne to někdo?"
+      ]
+    },
+    "tv_away": {
+      "title": "Televize hraje a nikdo není doma",
+      "button": "Zobrazit",
+      "sentences": [
+        "Nikdo není doma a stále hraje: {seznam}.",
+        "Nechali jste zapnutou televizi.",
+        "Televize hraje prázdnému domu: {seznam}.",
+        "Zapnuto už {trvání}, i když nikdo není doma: {seznam}."
+      ]
+    },
+    "climate_away": {
+      "title": "Topí se nebo chladí v prázdném domě",
+      "button": "Zobrazit",
+      "sentences": [
+        "Nikdo není doma a běží: {seznam}.",
+        "V prázdném domě běží topení nebo chlazení.",
+        "Nechali jste zapnuté topení nebo chlazení: {seznam}.",
+        "Běží už {trvání}, i když nikdo není doma: {seznam}."
+      ]
+    },
+    "fridge_warm": {
+      "title": "Teplá lednička",
+      "button": "Zobrazit",
+      "sentences": [
+        "Lednička je příliš teplá. Uvnitř je {hodnota}.",
+        "Zkontrolujte ledničku, uvnitř je {hodnota}.",
+        "Pozor, lednička nechladí. Uvnitř je {hodnota}.",
+        "Lednička je příliš teplá už {trvání}."
+      ]
+    },
+    "freezer_warm": {
+      "title": "Teplá mraznička",
+      "button": "Zobrazit",
+      "sentences": [
+        "Mraznička je příliš teplá. Uvnitř je {hodnota}.",
+        "Zkontrolujte mrazničku, uvnitř je {hodnota}.",
+        "Pozor, mraznička rozmrzá. Uvnitř je {hodnota}.",
+        "Mraznička je příliš teplá už {trvání}."
+      ]
+    },
+    "co2": {
+      "title": "Vydýchaný vzduch",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: vzduch je vydýchaný. Otevřete, prosím, okno.",
+        "{place}: je čas vyvětrat.",
+        "{place}: oxid uhličitý dosáhl {hodnota}.",
+        "{place}: těžko se tu dýchá. Otevře někdo okno?"
+      ]
+    },
+    "dust": {
+      "title": "Prach ve vzduchu",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: ve vzduchu je hodně prachu.",
+        "{place}: vzduch není čistý, prach je na {hodnota}.",
+        "{place}: zapněte, prosím, čističku vzduchu.",
+        "{place}: vzduch je horší než obvykle."
+      ]
+    },
+    "humid": {
+      "title": "Příliš vlhko",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: je příliš vlhko, {hodnota}. Vyvětrejte, prosím.",
+        "{place}: vlhkost je {hodnota}.",
+        "{place}: vlhko je už {trvání}. Pozor na plíseň.",
+        "{place}: otevře někdo okno? Je tu vlhko."
+      ]
+    },
+    "dry": {
+      "title": "Příliš suchý vzduch",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: vzduch je příliš suchý, {hodnota}.",
+        "{place}: vlhkost je jen {hodnota}.",
+        "{place}: vzduch je suchý. Pomohl by zvlhčovač.",
+        "{place}: vzduch je suchý už {trvání}."
+      ]
+    },
+    "cold": {
+      "title": "Zima v pokoji",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: je zima, jen {hodnota}.",
+        "{place}: teplota klesla na {hodnota}.",
+        "{place}: zima je už {trvání}. Není otevřené okno?",
+        "{place}: je zima. Přidá někdo topení?"
+      ]
+    },
+    "hot": {
+      "title": "Horko v pokoji",
+      "button": "Zobrazit",
+      "sentences": [
+        "{place}: je horko, {hodnota}.",
+        "{place}: teplota stoupla na {hodnota}.",
+        "{place}: horko je už {trvání}. Zatáhněte, prosím, žaluzie.",
+        "{place}: je horko. Zapne někdo chlazení?"
+      ]
+    },
+    "ice": {
+      "title": "Ranní námraza",
+      "button": "Zobrazit",
+      "sentences": [
+        "Pozor na námrazu, silnice a chodníky mohou klouzat.",
+        "Venku je kolem {hodnota} a může být námraza. Jděte opatrně.",
+        "Na autě může být ráno námraza. Počítejte s čištěním skel.",
+        "Venku mrzne a je vlhko. Pozor na schodech."
+      ]
+    },
+    "rain": {
+      "title": "Dnes bude pršet",
+      "button": "Zobrazit",
+      "sentences": [
+        "Dnes má pršet. Vezměte si deštník.",
+        "Dnes bude pršet. Oblečte si nepromokavou bundu.",
+        "Dnes má pršet. Schovejte, co nemá zmoknout.",
+        "Dobré ráno. Dnes bude pršet."
+      ]
+    },
+    "snow": {
+      "title": "Dnes bude sněžit",
+      "button": "Zobrazit",
+      "sentences": [
+        "Dnes má sněžit. Obujte si teplé boty.",
+        "Dnes bude sněžit. Počítejte s delší cestou.",
+        "Dnes má sněžit. Možná bude potřeba odklidit chodník.",
+        "Dobré ráno. Dnes má sněžit."
+      ]
+    },
+    "storm": {
+      "title": "Dnes mohou být bouřky",
+      "button": "Zobrazit",
+      "sentences": [
+        "Dnes mají být bouřky. Před odchodem zavřete okna.",
+        "Dnes může přijít bouřka. Stáhněte markýzu.",
+        "Dnes mají být bouřky. Sledujte počasí.",
+        "Dnes může přijít bouřka. Odpojte, co nepotřebujete."
+      ]
+    },
+    "heat": {
+      "title": "Horký den",
+      "button": "Zobrazit",
+      "sentences": [
+        "Dnes bude až {hodnota}. Nezapomeňte pít.",
+        "Čeká nás horký den, až {hodnota}. Zatáhněte včas žaluzie.",
+        "Dnes bude až {hodnota}. Nikoho nenechávejte v autě.",
+        "Dnes bude horko, až {hodnota}. Zalijte květiny."
+      ]
+    },
+    "wind": {
+      "title": "Silný vítr",
+      "button": "Zobrazit",
+      "sentences": [
+        "Fouká silný vítr, {hodnota}. Stáhněte markýzu.",
+        "Venku silně fouká. Zavřete okna.",
+        "Fouká silný vítr, {hodnota}. Ukliďte věci z terasy.",
+        "Silný vítr, {hodnota}. Venku buďte opatrní."
+      ]
+    },
+    "frost": {
+      "title": "Venku mrzne",
+      "button": "Zobrazit",
+      "sentences": [
+        "Venku je {hodnota}. Silnice mohou klouzat.",
+        "Venku je zima, {hodnota}. Teple se oblečte.",
+        "Přichází mráz. Schovejte květiny.",
+        "Venku je {hodnota}. Počítejte s čištěním skel na autě."
+      ]
+    },
+    "arrived": {
+      "title": "Někdo přišel domů",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name} je doma.",
+        "Právě je doma {name}.",
+        "Vítej doma, {name}.",
+        "Ahoj, {name}, dobře, že jsi zpátky."
+      ]
+    },
+    "bell": {
+      "title": "Někdo zvoní",
+      "button": "Přejít na kameru",
+      "sentences": [
+        "Někdo zvoní.",
+        "Někdo je u dveří.",
+        "Zvoní zvonek. Otevře někdo?",
+        "Máte návštěvu."
+      ]
+    },
+    "mail": {
+      "title": "Přišla pošta",
+      "button": "Zobrazit",
+      "sentences": [
+        "Přišla pošta.",
+        "Ve schránce něco přibylo.",
+        "Byla tu pošta.",
+        "Máte poštu. Vyzvedne ji někdo?"
+      ]
+    },
+    "waste": {
+      "title": "Zítřejší svoz odpadu",
+      "button": "Zobrazit",
+      "sentences": [
+        "Zítra se vyvážejí popelnice.",
+        "Zítra se vyváží: {událost}.",
+        "Nezapomeňte, zítra se vyvážejí popelnice.",
+        "Vystavte, prosím, popelnice. Zítra se vyvážejí."
+      ]
+    },
+    "event": {
+      "title": "Zítra v kalendáři",
+      "button": "Zobrazit",
+      "sentences": [
+        "Zítra: {událost}.",
+        "Nezapomeňte, zítra je {událost}.",
+        "V kalendáři máte na zítra: {událost}.",
+        "Zítra je {událost}. Je všechno připravené?"
+      ]
+    },
+    "battery": {
+      "title": "Slabá baterie",
+      "button": "Zobrazit",
+      "sentences": [
+        "Slabá baterie: {seznam}.",
+        "Vyměňte, prosím, baterii: {seznam}.",
+        "Brzy přestane fungovat, má slabou baterii: {seznam}.",
+        "Je potřeba koupit baterie. {seznam}."
+      ]
+    },
+    "offline": {
+      "title": "Nedostupné zařízení",
+      "button": "Zobrazit",
+      "sentences": [
+        "Neodpovídá: {seznam}.",
+        "Bez spojení už {trvání}: {seznam}.",
+        "Zkontrolujte, prosím, neodpovídá: {seznam}.",
+        "Něco nefunguje. {seznam}."
+      ]
+    },
+    "robot": {
+      "title": "Robot potřebuje pomoc",
+      "button": "Zobrazit",
+      "sentences": [
+        "{name}: je potřeba pomoc.",
+        "{name} hlásí problém.",
+        "{name} stojí a neví, jak dál. Podívá se na to někdo?",
+        "{name}: něco se zaseklo."
+      ]
+    },
+    "plant": {
+      "title": "Žíznivé rostliny",
+      "button": "Zobrazit",
+      "sentences": [
+        "Je potřeba zalít: {seznam}.",
+        "Žíznivé rostliny: {seznam}.",
+        "Půda je suchá: {seznam}.",
+        "Nezapomeňte zalít rostliny. {seznam}."
+      ]
+    },
+    "car": {
+      "title": "Auto je nabité",
+      "button": "Zobrazit",
+      "sentences": [
+        "Auto je nabité na {hodnota}.",
+        "Nabíjení je hotové, auto má {hodnota}.",
+        "Auto je připravené na cestu. Má {hodnota}.",
+        "Auto je nabité. Odpojí ho někdo?"
+      ]
+    }
+  },
+  "names": {
+    "places": {
+      "kitchen": [
+        "Kuchyň",
+        "v kuchyni",
+        "do kuchyně"
+      ],
+      "living room|livingroom|lounge": [
+        "Obývací pokoj",
+        "v obývacím pokoji",
+        "do obývacího pokoje"
+      ],
+      "dining room": [
+        "Jídelna",
+        "v jídelně",
+        "do jídelny"
+      ],
+      "bedroom|master bedroom": [
+        "Ložnice",
+        "v ložnici",
+        "do ložnice"
+      ],
+      "kids room|kids bedroom|children room|childrens room|nursery|kid room": [
+        "Dětský pokoj",
+        "v dětském pokoji",
+        "do dětského pokoje"
+      ],
+      "guest room|guest bedroom": [
+        "Pokoj pro hosty",
+        "v pokoji pro hosty",
+        "do pokoje pro hosty"
+      ],
+      "bathroom|bath": [
+        "Koupelna",
+        "v koupelně",
+        "do koupelny"
+      ],
+      "toilet|wc|restroom": [
+        "Toaleta",
+        "na toaletě",
+        "na toaletu"
+      ],
+      "corridor|hallway|hall": [
+        "Chodba",
+        "na chodbě",
+        "na chodbu"
+      ],
+      "entrance|entry|entryway|foyer": [
+        "Vchod",
+        "u vchodu",
+        "ke vchodu"
+      ],
+      "stairs|staircase|stairway": [
+        "Schody",
+        "na schodech",
+        "na schody"
+      ],
+      "office|study": [
+        "Pracovna",
+        "v pracovně",
+        "do pracovny"
+      ],
+      "garage": [
+        "Garáž",
+        "v garáži",
+        "do garáže"
+      ],
+      "basement|cellar": [
+        "Sklep",
+        "ve sklepě",
+        "do sklepa"
+      ],
+      "attic|loft": [
+        "Podkroví",
+        "v podkroví",
+        "do podkroví"
+      ],
+      "pantry": [
+        "Spíž",
+        "ve spíži",
+        "do spíže"
+      ],
+      "laundry|laundry room|utility room": [
+        "Prádelna",
+        "v prádelně",
+        "do prádelny"
+      ],
+      "boiler room": [
+        "Kotelna",
+        "v kotelně",
+        "do kotelny"
+      ],
+      "closet|wardrobe|dressing room": [
+        "Šatna",
+        "v šatně",
+        "do šatny"
+      ],
+      "workshop": [
+        "Dílna",
+        "v dílně",
+        "do dílny"
+      ],
+      "terrace|patio": [
+        "Terasa",
+        "na terase",
+        "na terasu"
+      ],
+      "balcony": [
+        "Balkon",
+        "na balkoně",
+        "na balkon"
+      ],
+      "garden|backyard": [
+        "Zahrada",
+        "na zahradě",
+        "na zahradu"
+      ],
+      "yard": [
+        "Dvůr",
+        "na dvoře",
+        "na dvůr"
+      ],
+      "driveway": [
+        "Příjezdová cesta",
+        "na příjezdové cestě",
+        "na příjezdovou cestu"
+      ],
+      "outdoor|outside": [
+        "Venku",
+        "venku",
+        "ven"
+      ],
+      "upstairs|first floor": [
+        "Patro",
+        "v patře",
+        "do patra"
+      ],
+      "downstairs|ground floor": [
+        "Přízemí",
+        "v přízemí",
+        "do přízemí"
+      ]
+    },
+    "things": {
+      "light|lights|lighting": "Světlo",
+      "ceiling light|ceiling lamp|ceiling": "Stropní světlo",
+      "lamp": "Lampa",
+      "table lamp|desk lamp|desk light": "Stolní lampa",
+      "floor lamp": "Stojací lampa",
+      "bedside lamp|bedside light|nightstand lamp|night light": "Noční lampa",
+      "wall light|wall lamp": "Nástěnné světlo",
+      "led strip|light strip|led|strip|strip light|led light": "LED pásek",
+      "chandelier": "Lustr",
+      "door": "Dveře",
+      "front door|main door|entrance door|entry door": "Vchodové dveře",
+      "back door|rear door": "Zadní dveře",
+      "balcony door": "Balkonové dveře",
+      "terrace door|patio door": "Terasové dveře",
+      "sliding door": "Posuvné dveře",
+      "window|windows": "Okno",
+      "roof window|skylight": "Střešní okno",
+      "gate|main gate|front gate|entrance gate": "Brána",
+      "driveway gate": "Vjezdová brána",
+      "garage door|garage gate": "Garážová vrata",
+      "blind|blinds|venetian blind|venetian blinds": "Žaluzie",
+      "shutter|shutters|roller shutter|roller blind|roller|shade|shades": "Roleta",
+      "curtain|curtains|drape|drapes": "Závěsy",
+      "awning": "Markýza",
+      "lock|door lock|smart lock": "Zámek",
+      "front door lock": "Zámek vchodových dveří",
+      "fridge|refrigerator": "Lednička",
+      "freezer": "Mraznička",
+      "washer|washing machine|clothes washer": "Pračka",
+      "dryer|tumble dryer|clothes dryer": "Sušička",
+      "dishwasher": "Myčka",
+      "oven": "Trouba",
+      "stove|cooker|hob|cooktop": "Sporák",
+      "kettle": "Konvice",
+      "coffee machine|coffee maker|coffee": "Kávovar",
+      "toaster": "Topinkovač",
+      "microwave": "Mikrovlnka",
+      "iron": "Žehlička",
+      "hair dryer|hairdryer": "Fén",
+      "curling iron": "Kulma",
+      "heater": "Přímotop",
+      "heating|radiator|thermostat": "Topení",
+      "floor heating|underfloor heating": "Podlahové topení",
+      "air conditioner|air conditioning|ac|aircon": "Klimatizace",
+      "fan": "Ventilátor",
+      "tv|television": "Televize",
+      "android tv|apple tv|smart tv": "Televize",
+      "computer|pc": "Počítač",
+      "printer": "Tiskárna",
+      "plug|smart plug|socket|outlet|power plug": "Zásuvka",
+      "doorbell": "Zvonek",
+      "mailbox|letterbox|letter box|post box": "Schránka",
+      "vacuum|robot vacuum|vacuum cleaner": "Vysavač",
+      "mower|lawn mower|robot mower": "Sekačka",
+      "water leak|leak|water": "Voda",
+      "smoke|smoke detector|smoke alarm": "Detektor kouře",
+      "gas|gas detector": "Detektor plynu",
+      "carbon monoxide|co detector": "Detektor oxidu uhelnatého",
+      "sink|under sink": "Dřez",
+      "boiler|water heater": "Bojler",
+      "alarm": "Alarm",
+      "car": "Auto",
+      "plant|plants": "Rostlina",
+      "temperature": "Teplota",
+      "humidity": "Vlhkost",
+      "battery|battery level": "Baterie"
+    },
+    "details": {
+      "left": "vlevo",
+      "right": "vpravo",
+      "upper|top": "nahoře",
+      "lower|bottom": "dole",
+      "middle|center|centre": "uprostřed"
+    }
+  },
+  "panel": {
+    "popup_open": "Zobrazit",
+    "popup_hide": "Skrýt",
+    "popup_left": "Zmizí za {time}.",
+    "menu": "Otevřít boční panel",
+    "quiet_line": "Noční klid {from} – {to}",
+    "quiet_line_off": "Noční klid je vypnutý",
+    "all_alerts": "Všechna upozornění",
+    "all_off": "Všechna upozornění jsou vypnutá, takže dům nebude nic hlásit.",
+    "tab_alerts": "Upozornění",
+    "tab_ideas": "Návrhy",
+    "tab_settings": "Nastavení",
+    "loading": "Načítá se…",
+    "not_ready": "Talk to Me teď neběží. Stránka to za chvíli sama zkusí znovu.",
+    "empty_title": "Zatím žádná upozornění",
+    "empty_text": "Podívej se, na co tě může dům upozornit. Nic se nezapne, dokud to neuděláš ty.",
+    "empty_button": "Zobrazit návrhy",
+    "add": "Přidat upozornění",
+    "pick": "Vyber upozornění vlevo nebo přidej nové.",
+    "now": "Právě teď",
+    "line_after": "{how}, po {time}",
+    "line_at": "{how}, v {time}",
+    "how_voice": "Hlas",
+    "how_sound": "Zvuk {sound}",
+    "how_silent": "Potichu",
+    "how_phone": "{how} a mobil",
+    "line_now": "{how}, hned",
+    "only_admin": "Upozornění může měnit jen správce. Ty je můžeš zapínat a zkoušet.",
+    "unsaved": "Zatím neuloženo",
+    "back": "Zpět na seznam",
+    "name": "Název",
+    "try": "Vyzkoušet",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saved_off": "Uloženo. Upozornění je zatím vypnuté.",
+    "turn_on": "Zapnout",
+    "trying": "Zkouším to.",
+    "delete": "Smazat toto upozornění",
+    "delete_ask": "Smazat upozornění „{name}“?",
+    "delete_yes": "Smazat",
+    "discard_ask": "Máš neuložené změny.",
+    "discard_yes": "Zahodit změny",
+    "cancel": "Zpět",
+    "when": "Kdy upozornit",
+    "device": "Zařízení",
+    "calendar": "Kalendář nebo senzor s datem",
+    "device_match": "Vhodné",
+    "device_other": "Ostatní",
+    "device_gone": "{id} (nedostupné)",
+    "open_for": "Otevřené déle než (minuty)",
+    "words": "Jen události s těmito slovy (nepovinné)",
+    "words_hint": "například plasty, sklo",
+    "hours": "V čase",
+    "hours_all": "Celý den",
+    "hours_window": "Jen mezi",
+    "days": "V tyto dny neupozorňovat",
+    "days_weekend": "Víkend",
+    "days_weekend_text": "Sobota a neděle",
+    "days_holiday": "Státní svátky",
+    "days_school": "Školní prázdniny",
+    "days_where": "Změníš to v Nastavení, v části Volné dny.",
+    "days_no_country": "Není nastavená země. Vyber ji, nebo vyber kalendář.",
+    "days_no_dates": "Pro tuto zemi termíny neznáme. Vyber kalendář, ve kterém jsou.",
+    "days_dates_end": "Termíny na další měsíce zatím neznáme. Do té doby se upozornění ozve jako v běžný den. Může pomoci aktualizace integrace, nebo vyber kalendář.",
+    "days_no_region": "Vyber kraj. Bez něj se nepočítají prázdniny, které má každý kraj jindy.",
+    "days_calendar_failed": "Kalendář neodpovídá.",
+    "days_calendar_empty": "V kalendáři na další měsíce nic není.",
+    "days_line": "kromě: {days}",
+    "set_days": "Volné dny",
+    "set_days_text": "Upozornění během nich mohou mlčet. Zvolíš to u každého upozornění.",
+    "days_country": "Země",
+    "days_country_auto": "Podle Home Assistantu",
+    "days_region": "Kraj",
+    "days_region_none": "Nevybraný",
+    "days_known": "Automaticky podle země",
+    "days_next_holiday": "Nejbližší svátek: {when}.",
+    "days_next_school": "Nejbližší prázdniny: {when}.",
+    "from": "Od",
+    "to": "Do",
+    "repeat": "Kolikrát",
+    "repeat_every": "Znovu po (minuty)",
+    "how": "Jak se dům ozve",
+    "mode_voice": "Řekne větu",
+    "mode_sound": "Přehraje zvuk",
+    "mode_silent": "Zůstane potichu",
+    "silent_text": "Reproduktory mlčí. Upozornění přijde jen do mobilu nebo na obrazovku.",
+    "sound_beep": "Pípnutí",
+    "sound_beep_text": "Jedno krátké pípnutí",
+    "sound_lift": "Výtah",
+    "sound_lift_text": "Jeden jemný tón",
+    "sound_plane": "Letadlo",
+    "sound_plane_text": "Dva tóny, jako při znamení připoutejte se",
+    "sound_chime": "Zvonkohra",
+    "sound_chime_text": "Tři stoupající tóny",
+    "sound_urgent": "Naléhavý signál",
+    "sound_urgent_text": "Pro vážné věci",
+    "listen": "Poslechnout",
+    "listen_sound": "Poslechnout {name} na tomto zařízení",
+    "say": "Co dům řekne",
+    "say_sound": "Text na obrazovce a v mobilu",
+    "edit_sentence": "Uprav si větu podle sebe",
+    "insert_duration": "Vložit, jak dlouho je otevřeno",
+    "insert_event": "Vložit, co se vyváží",
+    "will_say": "Uslyšíš: „{text}“",
+    "will_show": "Uvidíš: „{text}“",
+    "event_example": "Plasty",
+    "chime": "Před větou přehrát krátký tón",
+    "chime_text": "Ve výchozím nastavení je vypnutý. Dům pak mluví rovnou.",
+    "speaker_voice": "Který reproduktor to řekne",
+    "speaker_sound": "Který reproduktor to přehraje",
+    "no_speakers": "V Home Assistantu není žádný reproduktor. Zvol „Zůstane potichu“, nebo nejdřív nějaký přidej.",
+    "no_voice": "Home Assistant zatím nemá žádný hlas. Přidej ho, například Piper, nebo zvol zvuk.",
+    "volume": "Hlasitost, {name}",
+    "volume_keep": "Hlasitost beze změny",
+    "unavailable": "Teď nedostupný",
+    "only_available": "Zobrazit jen dostupné",
+    "hidden_count": "Skryto: {count}",
+    "none_available": "Právě teď není dostupný žádný reproduktor.",
+    "quiet_what": "Během nočního klidu",
+    "quiet_default": "Podle nastavení ({what})",
+    "quiet_mute": "Mlčet",
+    "quiet_morning": "Říct jednou ráno",
+    "quiet_speak": "Ozvat se i v noci",
+    "quiet_speaks": "Ozve se i v noci, noční klid {from} – {to} pro něj neplatí.",
+    "quiet_none": "Noční klid je v nastavení vypnutý, proto se může ozvat i v noci.",
+    "night_line": "i v noci",
+    "quiet_phone": "Do mobilu přijde zpráva i během nočního klidu.",
+    "view": "Kde se to dá vyřešit",
+    "view_label": "Pohled na dashboardu",
+    "view_text": "Tento pohled otevře tlačítko ve vyskakovacím okně a zpráva v mobilu.",
+    "view_none": "Žádný",
+    "view_own": "Vlastní adresa…",
+    "view_path": "Adresa v Home Assistantu",
+    "view_path_hint": "například /dashboard-dum/brana",
+    "popup": "Vyskakovací okno na obrazovce",
+    "popup_for": "Zobrazit na",
+    "popup_until": "Dokud se to nevyřeší",
+    "popup_button": "Tlačítko",
+    "popup_no_view": "Vyber výše pohled a okno dostane tlačítko, které ho otevře.",
+    "navigate": "Otevřít pohled na obrazovce samo",
+    "navigate_text": "Když přijde upozornění, obrazovka sama otevře pohled vybraný výše. Někdo například zvoní a tablet na stěně ukáže kameru u dveří.",
+    "navigate_no_view": "Nejdřív vyber pohled.",
+    "only_active": "Zobrazit jen aktivní",
+    "names": "Jak to má dům říkat",
+    "names_text": "Použije se ve větě. V Home Assistantu se nic nepřejmenuje.",
+    "names_check": "Některé názvy jsou přeložené. Zkontroluj je, prosím.",
+    "names_use": "Použít „{name}“",
+    "idle": "v poslední době nepoužívané",
+    "show_idle": "Zobrazit nepoužívané ({count})",
+    "blinds": "Žaluzie otevřené po setmění",
+    "blinds_missing": "Chybí žaluzie, rolety nebo závěsy.",
+    "screens": "Které obrazovky",
+    "screens_all": "Všechny, které to dovolují",
+    "screens_some": "Jen ty, které vyberu",
+    "screens_now": "Teď je to povolené na: {names}.",
+    "screens_more": "Chybí nějaká obrazovka? Otevři na ní Talk to Me → Nastavení → Tato obrazovka a povol tam přepínání.",
+    "no_screens": "Zatím to žádná obrazovka nedovoluje. Na tabletu otevři Talk to Me → Nastavení → Tato obrazovka, povol přepínání a pojmenuj ji.",
+    "none_active": "Právě teď není aktivní žádná obrazovka.",
+    "screen_active": "Aktivní",
+    "screen_inactive": "Teď neaktivní",
+    "screen_refused": "Přepínání už tam není povolené",
+    "screen_gone": "Neznámá obrazovka",
+    "phone": "Zpráva do mobilu",
+    "phone_text": "Obsahuje stejnou větu. Může jít přes internet, přes Google nebo Apple.",
+    "no_phones": "Nenašel se žádný mobil s aplikací Home Assistant.",
+    "ideas_title": "Tohle u tebe může fungovat",
+    "ideas_none": "Zatím se nenašlo žádné vhodné zařízení.",
+    "ideas_missing": "Zatím nejde",
+    "set_up": "Nastavit",
+    "gate": "Otevřená brána",
+    "door": "Otevřené dveře",
+    "fridge": "Otevřená lednička",
+    "waste": "Zítřejší svoz odpadu",
+    "gate_missing": "Chybí brána, garáž nebo kontaktní senzor.",
+    "door_missing": "Chybí kontaktní senzor na dveřích.",
+    "fridge_missing": "Chybí kontaktní senzor na ledničce.",
+    "waste_missing": "Chybí kalendář nebo senzor s datem svozu.",
+    "group_doors": "Dveře a okna",
+    "group_safety": "Bezpečnost",
+    "group_lights": "Světla a spotřebiče",
+    "group_air": "Kuchyň, vzduch a teplota",
+    "group_weather": "Počasí",
+    "group_people": "Lidé a kalendář",
+    "group_care": "Údržba",
+    "all_rooms": "Všechny místnosti",
+    "room": "Zobrazit zařízení z",
+    "no_room": "Bez místnosti",
+    "ideas_count": "K tvému domu se hodí {count} upozornění. Nic se nezapne, dokud neupravíš větu a upozornění nezapneš.",
+    "ideas_room_none": "Pro tuto místnost tu nic není.",
+    "set_up_all": "Nastavit pro {count}",
+    "devices": "Zařízení ({count})",
+    "show_more": "Zobrazit dalších {count}",
+    "second_climate": "Topení nebo chlazení",
+    "second_weather": "Počasí",
+    "above": "Více než ({unit})",
+    "below": "Méně než ({unit})",
+    "lasts_for": "Trvá déle než (minuty)",
+    "done_after": "Hotovo, když je v klidu (minuty)",
+    "check_at": "Zkontrolovat v",
+    "moment_text": "Dům se ozve hned, jak se to stane.",
+    "insert_time": "Vložit, jak dlouho to trvá",
+    "already": "už nastaveno",
+    "by_hand": "Žádné zařízení se nehodí na první pohled. Pokud nějaké máš, vyber ho.",
+    "today_at": "Ráno v",
+    "today_text": "V tuto dobu se dům podívá na předpověď v Home Assistantu a ozve se, jen když je důvod.",
+    "day_before": "Večer předem v",
+    "insert_list": "Vložit, která zařízení",
+    "insert_value": "Vložit naměřenou hodnotu",
+    "device_example": "zařízení",
+    "safety_text": "Je to jen zpráva navíc. Nenahrazuje skutečný detektor s vlastní sirénou.",
+    "error_no_second": "Vyber i druhé zařízení.",
+    "window": "Otevřené okno",
+    "window_missing": "Chybí okno nebo jeho kontaktní senzor.",
+    "lock": "Odemčené dveře",
+    "lock_missing": "Chybí chytrý zámek.",
+    "evening": "Večerní kontrola dveří",
+    "evening_missing": "Chybí senzor na dveřích nebo zámek.",
+    "open_away": "Otevřeno a nikdo není doma",
+    "open_away_missing": "Chybí senzor na dveřích či okně, nebo osoba.",
+    "open_heating": "Otevřené okno a topí se",
+    "open_heating_missing": "Chybí senzor na okně nebo topení.",
+    "open_rain": "Otevřené okno a prší",
+    "open_rain_missing": "Chybí senzor na okně nebo předpověď počasí.",
+    "leak": "Únik vody",
+    "leak_missing": "Chybí senzor úniku vody.",
+    "smoke": "Kouř",
+    "smoke_missing": "Chybí detektor kouře.",
+    "co": "Oxid uhelnatý",
+    "co_missing": "Chybí detektor oxidu uhelnatého.",
+    "gas": "Plyn",
+    "gas_missing": "Chybí detektor plynu.",
+    "alarm_away": "Alarm není zapnutý a nikdo není doma",
+    "alarm_away_missing": "Chybí alarm nebo osoba.",
+    "light": "Zapomenuté světlo",
+    "light_missing": "Chybí světlo.",
+    "light_away": "Svítí se a nikdo není doma",
+    "light_away_missing": "Chybí světlo nebo osoba.",
+    "light_day": "Venku se svítí ve dne",
+    "light_day_missing": "Chybí venkovní světlo.",
+    "machine": "Pračka, sušička nebo myčka je hotová",
+    "machine_missing": "Chybí zásuvka s měřením spotřeby.",
+    "forgotten": "Zapomenutý spotřebič",
+    "forgotten_missing": "Chybí chytrá zásuvka.",
+    "tv_away": "Televize hraje a nikdo není doma",
+    "tv_away_missing": "Chybí televize nebo osoba.",
+    "climate_away": "Topí se nebo chladí v prázdném domě",
+    "climate_away_missing": "Chybí topení nebo osoba.",
+    "fridge_warm": "Teplá lednička",
+    "fridge_warm_missing": "Chybí teploměr v ledničce.",
+    "freezer_warm": "Teplá mraznička",
+    "freezer_warm_missing": "Chybí teploměr v mrazničce.",
+    "co2": "Vydýchaný vzduch",
+    "co2_missing": "Chybí senzor oxidu uhličitého.",
+    "dust": "Prach ve vzduchu",
+    "dust_missing": "Chybí senzor prachu.",
+    "humid": "Příliš vlhko",
+    "humid_missing": "Chybí senzor vlhkosti.",
+    "dry": "Příliš suchý vzduch",
+    "dry_missing": "Chybí senzor vlhkosti.",
+    "cold": "Zima v pokoji",
+    "cold_missing": "Chybí pokojový teploměr.",
+    "hot": "Horko v pokoji",
+    "hot_missing": "Chybí pokojový teploměr.",
+    "ice": "Ranní námraza",
+    "ice_missing": "Chybí předpověď počasí nebo venkovní teploměr.",
+    "ice_text": "Je to jen odhad z teploty, vlhkosti a srážek. Samotný teploměr zná jen teplotu.",
+    "rain": "Dnes bude pršet",
+    "rain_missing": "Chybí předpověď počasí.",
+    "snow": "Dnes bude sněžit",
+    "snow_missing": "Chybí předpověď počasí.",
+    "storm": "Dnes mohou být bouřky",
+    "storm_missing": "Chybí předpověď počasí.",
+    "heat": "Horký den",
+    "heat_missing": "Chybí předpověď počasí.",
+    "wind": "Silný vítr",
+    "wind_missing": "Chybí senzor větru nebo počasí s údajem o větru.",
+    "frost": "Venku mrzne",
+    "frost_missing": "Chybí venkovní teploměr nebo předpověď počasí.",
+    "arrived": "Někdo přišel domů",
+    "arrived_missing": "Chybí osoba.",
+    "bell": "Někdo zvoní",
+    "bell_missing": "Chybí zvonek.",
+    "mail": "Přišla pošta",
+    "mail_missing": "Chybí senzor ve schránce.",
+    "event": "Zítra v kalendáři",
+    "event_missing": "Chybí kalendář.",
+    "battery": "Slabá baterie",
+    "battery_missing": "Chybí zařízení na baterie.",
+    "offline": "Nedostupné zařízení",
+    "offline_missing": "Chybí zařízení, které stojí za hlídání.",
+    "robot": "Vysavač nebo sekačka potřebuje pomoc",
+    "robot_missing": "Chybí robotický vysavač nebo sekačka.",
+    "plant": "Žíznivé rostliny",
+    "plant_missing": "Chybí senzor vlhkosti půdy.",
+    "car": "Auto je nabité",
+    "car_missing": "Chybí senzor baterie auta.",
+    "set_voice": "Hlas",
+    "set_speakers": "Reproduktory nabízené u nových upozornění",
+    "set_tts": "Hlas",
+    "set_auto": "Automaticky",
+    "set_language": "Jazyk",
+    "set_night": "Noční klid",
+    "set_night_text": "Reproduktory a obrazovky zůstanou v klidu.",
+    "set_policy": "Co s upozorněními v noci",
+    "set_screen": "Nová upozornění začnou s",
+    "set_screen_text": "Můžeš to změnit u každého upozornění.",
+    "set_popup": "Jak dlouho zobrazit okno",
+    "set_view": "Pohled",
+    "set_phones": "Mobily",
+    "set_here": "Tato obrazovka",
+    "set_here_text": "Platí jen pro zařízení a prohlížeč, které teď používáš.",
+    "here_popups": "Zobrazovat tu vyskakovací okna",
+    "here_popups_text": "Upozornění se objeví nad každou stránkou Home Assistantu.",
+    "here_navigate": "Tato obrazovka se smí sama přepnout na jiný pohled",
+    "here_navigate_text": "Hodí se pro tablet na stěně. Na vlastním mobilu by tě to rušilo.",
+    "here_name": "Název této obrazovky",
+    "here_name_hint": "například Tablet v předsíni",
+    "minute": "{n} minuta",
+    "minutes": "{n} minut",
+    "seconds": "{n} sekund",
+    "error": "Nepodařilo se to. Zkus to, prosím, znovu.",
+    "error_invalid": "Něco chybí nebo není správně vyplněné.",
+    "error_no_speaker": "Vyber aspoň jeden reproduktor, nebo zvol „Zůstane potichu“.",
+    "error_no_phone": "Vyber aspoň jeden mobil, nebo zprávu vypni.",
+    "error_no_screen": "Vyber aspoň jednu obrazovku, nebo zvol všechny.",
+    "error_no_view": "Vyber pohled, na který se má obrazovka přepnout.",
+    "error_nowhere": "Tohoto upozornění by si nikdo nevšiml. Zapni vyskakovací okno nebo zprávu do mobilu.",
+    "error_wrong_device": "Toto zařízení se k upozornění nehodí.",
+    "error_not_found": "Toto upozornění už neexistuje.",
+    "error_not_ready": "Talk to Me teď neběží.",
+    "error_unauthorized": "Tohle může jen správce.",
+    "set_language_text": "Platí pro panel, věty i názvy v návrzích. Uložená upozornění zůstanou tak, jak je máš napsaná.",
+    "set_language_auto": "Automaticky ({name})",
+    "unreviewed": "Tento překlad zatím nezkontroloval rodilý mluvčí. Pokud něco zní divně, napiš nám to, prosím, na GitHub.",
+    "voice_language": "Hlas „{voice}“ tento jazyk neumí. Vyber jiný hlas.",
+    "minutes_few": "{n} minuty",
+    "after_minute": "1 minutě",
+    "after_minutes": "{n} minutách",
+    "after_part": "{n} minuty",
+    "sentence_language": "Jazyk této věty"
+  }
+}

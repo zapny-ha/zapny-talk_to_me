@@ -17,6 +17,7 @@ import voluptuous as vol
 
 from .catalog import describe_templates, find_devices, find_options, suggest_alert
 from .const import DOMAIN, VERSION
+from .languages import TOKENS, describe_languages, pick_language
 from .manager import Manager
 from .models import AlertError, validate_alert
 from .templates import TEMPLATES
@@ -84,7 +85,8 @@ def _overview(manager: Manager) -> dict[str, Any]:
     return {
         "settings": manager.settings,
         "language": manager.language,
-        "voice": manager.voice,
+        "automatic": pick_language(manager.hass.config.language),
+        "voice": manager.voice(manager.language),
         "screens": manager.describe_screens(),
         "days": manager.days.describe(),
         "alerts": [
@@ -105,7 +107,11 @@ async def ws_get(hass, connection, msg, manager: Manager) -> dict[str, Any]:
         "is_admin": connection.user.is_admin,
         "devices": find_devices(hass, manager.unused),
         "templates": describe_templates(),
-        "options": find_options(hass),
+        "options": {
+            **find_options(hass),
+            "languages": describe_languages(),
+            "tokens": TOKENS,
+        },
     }
 
 

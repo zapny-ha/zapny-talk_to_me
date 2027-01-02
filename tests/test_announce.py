@@ -111,7 +111,9 @@ async def test_music_assistant_is_told_not_to_ring(home, mode, monkeypatch):
     player = registry.async_get_or_create("media_player", "music_assistant", "1")
     home.set_speaker(entity_id=player.entity_id)
     tts = ModuleType("tts")
-    tts.generate_media_source_id = lambda hass, message, engine: f"{engine}?{message}"
+    tts.generate_media_source_id = lambda hass, message, engine, language: (
+        f"{engine}?{message}"
+    )
     monkeypatch.setitem(sys.modules, "homeassistant.components.tts", tts)
     await home.add(
         mode=mode, speakers=[{"entity_id": player.entity_id, "volume": None}]

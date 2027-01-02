@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Dům tě bude umět upozornit na otevřenou bránu, dveře nebo ledničku a na zítřejší svoz odpadu. Po přidání otevři Talk to Me v bočním panelu. Nic se nezapne, dokud to neuděláš ty."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Už je nastaveno."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "Všechna upozornění"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Vyzkoušet: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Aktivní: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "Toto upozornění není úplné. Otevři Talk to Me a zkontroluj ho."
+    }
+  }
+}

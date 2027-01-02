@@ -19,6 +19,7 @@ from .const import (
     SOUNDS,
 )
 from .days import HOLIDAY, KINDS, SCHOOL
+from .languages import LANGUAGES
 from .templates import ALWAYS, CHECK, DOMAINS, TEMPLATES
 
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -130,6 +131,8 @@ ALERT_SCHEMA = vol.Schema(
         vol.Optional("sound", default="chime"): vol.In(SOUNDS),
         # A short tone before the sentence.
         vol.Optional("chime", default=False): bool,
+        # It stays when the language of the panel changes. Empty = the same one.
+        vol.Optional("language", default=""): vol.In(("", *LANGUAGES)),
         vol.Required("sentence"): vol.All(_text(300), vol.Length(min=1)),
         vol.Optional("speakers", default=list): vol.All(
             [SPEAKER_SCHEMA], vol.Length(max=20)
@@ -178,7 +181,7 @@ SCREEN_SCHEMA = vol.Schema(
 SETTINGS_SCHEMA = vol.Schema(
     {
         vol.Optional("enabled", default=True): bool,
-        vol.Optional("language", default=""): vol.In(("", "en", "sk")),
+        vol.Optional("language", default=""): vol.In(("", *LANGUAGES)),
         vol.Optional("tts", default=""): vol.Any("", _entity("tts")),
         vol.Optional("speakers", default=list): vol.All(
             [SPEAKER_SCHEMA], vol.Length(max=20)

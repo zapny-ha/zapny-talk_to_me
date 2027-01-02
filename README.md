@@ -80,7 +80,8 @@ To let a tablet on the wall switch views, open **Talk to Me → Settings → Thi
 - **Weather:** the home uses the weather you already have in Home Assistant and downloads nothing itself. Nobody reports ice directly, so that alert is an estimate from the temperature, humidity and rain or snow.
 - **Night:** every alert can follow the quiet hours, stay silent, wait until the morning, or speak at night too. Water, smoke, carbon monoxide and gas speak at night from the start.
 - **Days off:** public holidays and school breaks are counted in your home from the [holidays](https://pypi.org/project/holidays/) library, by the country set in Home Assistant. In the settings you can change the country, pick a region, or use a calendar from Home Assistant instead. When the dates are not known, the alert speaks as on any other day and the panel tells you. Water, smoke and gas alerts never wait for a working day.
-- **Names:** the home can say a device differently than Home Assistant calls it. When the home speaks Slovak, usual English names come with a suggested Slovak one, and you can change it. Nothing is renamed in Home Assistant.
+- **Languages:** English, Slovak, Czech, German, Polish and Hungarian. One choice in the settings changes the panel, the sentences and the names in suggestions; alerts you have saved stay as you wrote them. Czech, German, Polish and Hungarian were translated by AI and wait for a native speaker to check them. Each language is one file in `languages`, so a correction or a new language is easy to send.
+- **Names:** the home can say a device differently than Home Assistant calls it. Usual English names come with a suggested one in the language of the panel, and you can change it. Nothing is renamed in Home Assistant.
 
 ## Privacy
 
@@ -91,7 +92,7 @@ The integration runs inside your Home Assistant. It needs no account and no AI, 
 
 ## Languages
 
-English and Slovak. Texts of the panel are in `frontend/i18n.js`, suggested sentences in `texts.py` and names of entities in `translations`.
+English, Slovak, Czech, German, Polish and Hungarian. Texts of the panel, sentences and names of devices are in `languages`, one file for each language, and names of entities in `translations`.
 
 ## How it was made
 

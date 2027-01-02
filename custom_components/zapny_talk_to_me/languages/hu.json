@@ -1,0 +1,1076 @@
+{
+  "name": "Magyar",
+  "reviewed": false,
+  "grammar": {
+    "plural": "two",
+    "units": {
+      "second": {
+        "one": "másodperce",
+        "other": "másodperce"
+      },
+      "minute": {
+        "one": "perce",
+        "other": "perce"
+      },
+      "hour": {
+        "one": "órája",
+        "other": "órája"
+      },
+      "day": {
+        "one": "napja",
+        "other": "napja"
+      }
+    },
+    "spoken": {},
+    "and": " és ",
+    "more": " és még {n}",
+    "decimal": ",",
+    "measures": {
+      "°C": "fok",
+      "°F": "fok",
+      "%": "százalék",
+      "µg/m³": "mikrogramm",
+      "km/h": "kilométer per óra",
+      "m/s": "méter per másodperc",
+      "mph": "mérföld per óra"
+    }
+  },
+  "tokens": {
+    "duration": "időtartam",
+    "list": "lista",
+    "value": "érték",
+    "event": "esemény"
+  },
+  "examples": {
+    "waste": "Műanyag",
+    "event": "Ünnepség"
+  },
+  "alerts": {
+    "gate": {
+      "title": "Nyitott kapu",
+      "button": "Ugrás a kapuhoz",
+      "sentences": [
+        "{name}: már {időtartam} nyitva.",
+        "{name}: nyitva.",
+        "Figyelem, nyitva: {name}.",
+        "{name}: még mindig nyitva. Becsukná valaki?"
+      ]
+    },
+    "door": {
+      "title": "Nyitott ajtó",
+      "button": "Ugrás az ajtóhoz",
+      "sentences": [
+        "{name}: már {időtartam} nyitva.",
+        "{name}: nyitva.",
+        "Figyelem, nyitva: {name}.",
+        "{name}: még mindig nyitva. Becsukná valaki az ajtót?"
+      ]
+    },
+    "window": {
+      "title": "Nyitott ablak",
+      "button": "Mutasd",
+      "sentences": [
+        "{name}: már {időtartam} nyitva.",
+        "{name}: nyitva.",
+        "Figyelem, nyitva: {name}.",
+        "{name}: még mindig nyitva. Becsukná valaki az ablakot?"
+      ]
+    },
+    "fridge": {
+      "title": "Nyitott hűtő",
+      "button": "Mutasd",
+      "sentences": [
+        "{name}: már {időtartam} nyitva.",
+        "{name}: nyitva.",
+        "A hűtő már {időtartam} nyitva van.",
+        "A hűtő még mindig nyitva van. Becsukná valaki?"
+      ]
+    },
+    "lock": {
+      "title": "Nincs bezárva az ajtó",
+      "button": "Ugrás a zárhoz",
+      "sentences": [
+        "{name}: már {időtartam} nincs bezárva.",
+        "{name}: nincs bezárva.",
+        "Figyelem, nincs bezárva: {name}.",
+        "{name}: még mindig nincs bezárva. Bezárná valaki?"
+      ]
+    },
+    "evening": {
+      "title": "Ajtók esti ellenőrzése",
+      "button": "Mutasd",
+      "sentences": [
+        "Lefekvés előtt: még nyitva van: {lista}.",
+        "Jó éjszakát. Kérlek, nézzétek meg még ezt: {lista}.",
+        "Valami még nyitva van. {lista}.",
+        "Még nincs minden bezárva éjszakára. Megnézné valaki? {lista}."
+      ]
+    },
+    "open_away": {
+      "title": "Nyitva maradt, és senki sincs otthon",
+      "button": "Mutasd",
+      "sentences": [
+        "Senki sincs otthon, és nyitva maradt: {lista}.",
+        "Nyitva hagytátok: {lista}.",
+        "Az otthon üres, de nincs bezárva: {lista}.",
+        "Valamit elfelejtettetek becsukni. {lista}."
+      ]
+    },
+    "open_heating": {
+      "title": "Nyitott ablak fűtés közben",
+      "button": "Mutasd",
+      "sentences": [
+        "{name}: nyitva, és közben megy a fűtés vagy a hűtés.",
+        "A kertet fűtjük. Nyitva: {name}.",
+        "Kérlek, csukjátok be: {name}. Megy a fűtés vagy a hűtés.",
+        "{name}: már {időtartam} nyitva, és közben megy a fűtés vagy a hűtés."
+      ]
+    },
+    "open_rain": {
+      "title": "Nyitott ablak esőben",
+      "button": "Mutasd",
+      "sentences": [
+        "Esik az eső, és nyitva van: {lista}.",
+        "Elkezdett esni. Kérlek, csukjátok be: {lista}.",
+        "Eső. Még nyitva: {lista}.",
+        "Gyorsan csukjátok be az ablakokat, esik. {lista}."
+      ]
+    },
+    "blinds": {
+      "title": "Nyitott redőnyök sötétedés után",
+      "button": "Ugrás a redőnyökhöz",
+      "sentences": [
+        "Sötét van, és a redőnyök még nyitva vannak: {lista}.",
+        "Odakint sötét van. Kérlek, húzzátok le a redőnyöket: {lista}.",
+        "Be lehet látni. Még nyitva: {lista}.",
+        "A redőnyök még nyitva vannak. Lehúzná őket valaki? {lista}."
+      ]
+    },
+    "leak": {
+      "title": "Vízszivárgás",
+      "button": "Mutasd",
+      "sentences": [
+        "Figyelem, szivárog a víz! {lista}.",
+        "Folyik a víz. Nézzétek meg azonnal: {lista}.",
+        "Figyelem, víz van ott, ahol nem kellene. {lista}.",
+        "Vízszivárgás: {lista}. Zárjátok el a vizet."
+      ]
+    },
+    "smoke": {
+      "title": "Füst",
+      "button": "Mutasd",
+      "sentences": [
+        "Figyelem, füst! {lista}.",
+        "Figyelem, jelez egy füstérzékelő: {lista}.",
+        "Füst van a házban. Menjetek ki, és hívjatok segítséget. {lista}.",
+        "Füst észlelve: {lista}. Nézzétek meg azonnal."
+      ]
+    },
+    "co": {
+      "title": "Szén-monoxid",
+      "button": "Mutasd",
+      "sentences": [
+        "Figyelem, szén-monoxid! Menjetek ki. {lista}.",
+        "Veszély, szén-monoxid: {lista}. Azonnal hagyjátok el a házat.",
+        "Szén-monoxid észlelve. Vigyetek ki mindenkit, és hívjatok segítséget.",
+        "Figyelem, szén-monoxid. Nyissátok ki az ablakokat, és menjetek ki. {lista}."
+      ]
+    },
+    "gas": {
+      "title": "Gáz",
+      "button": "Mutasd",
+      "sentences": [
+        "Figyelem, gáz! {lista}.",
+        "Szivárog a gáz. Ne nyúljatok kapcsolóhoz, és menjetek ki. {lista}.",
+        "Figyelem, gáz észlelve: {lista}.",
+        "Gáz van a házban. Menjetek ki, és hívjatok segítséget."
+      ]
+    },
+    "alarm_away": {
+      "title": "Nincs riasztó, és senki sincs otthon",
+      "button": "Ugrás a riasztóhoz",
+      "sentences": [
+        "Senki sincs otthon, és a riasztó nincs bekapcsolva.",
+        "Elfelejtettétek bekapcsolni a riasztót.",
+        "Az otthon üres, és a riasztó ki van kapcsolva.",
+        "Mindenki elment. Bekapcsoljátok a riasztót?"
+      ]
+    },
+    "light": {
+      "title": "Égve hagyott lámpa",
+      "button": "Ugrás a lámpához",
+      "sentences": [
+        "{name}: már {időtartam} ég.",
+        "{name}: még mindig ég.",
+        "{name}: kell ez valakinek? Már {időtartam} ég.",
+        "{name}: ég. Lekapcsolná valaki?"
+      ]
+    },
+    "light_away": {
+      "title": "Ég a lámpa, és senki sincs otthon",
+      "button": "Ugrás a lámpákhoz",
+      "sentences": [
+        "Senki sincs otthon, és ég a lámpa: {lista}.",
+        "Égve hagytátok: {lista}.",
+        "Az otthon üres, de ég a lámpa: {lista}.",
+        "Az üres otthonban már {időtartam} ég a lámpa."
+      ]
+    },
+    "light_day": {
+      "title": "Kültéri világítás nappal",
+      "button": "Ugrás a lámpákhoz",
+      "sentences": [
+        "Világos van, és odakint ég a lámpa: {lista}.",
+        "Odakint még mindig ég a lámpa: {lista}.",
+        "Jó reggelt, odakint égve maradt: {lista}.",
+        "Odakint már {időtartam} ég a lámpa fényes nappal."
+      ]
+    },
+    "machine": {
+      "title": "Kész a mosás",
+      "button": "Mutasd",
+      "sentences": [
+        "{name}: kész.",
+        "{name}: kész, ki lehet pakolni.",
+        "Kész. {name} rátok vár.",
+        "{name}: kész. Kipakolná valaki?"
+      ]
+    },
+    "forgotten": {
+      "title": "Bekapcsolva hagyott készülék",
+      "button": "Mutasd",
+      "sentences": [
+        "{name}: már {időtartam} be van kapcsolva.",
+        "{name}: még mindig be van kapcsolva.",
+        "Figyelem, talán elfelejtettétek kikapcsolni: {name}.",
+        "{name}: még mindig be van kapcsolva. Kikapcsolná valaki?"
+      ]
+    },
+    "tv_away": {
+      "title": "Megy a tévé, és senki sincs otthon",
+      "button": "Mutasd",
+      "sentences": [
+        "Senki sincs otthon, és még megy: {lista}.",
+        "Bekapcsolva hagytátok a tévét.",
+        "A tévé az üres otthonnak megy: {lista}.",
+        "Már {időtartam} megy, pedig senki sincs otthon: {lista}."
+      ]
+    },
+    "climate_away": {
+      "title": "Fűtés vagy hűtés üres otthonban",
+      "button": "Mutasd",
+      "sentences": [
+        "Senki sincs otthon, és működik: {lista}.",
+        "Az üres otthonban megy a fűtés vagy a hűtés.",
+        "Bekapcsolva hagytátok a fűtést vagy a hűtést: {lista}.",
+        "Már {időtartam} működik, pedig senki sincs otthon: {lista}."
+      ]
+    },
+    "fridge_warm": {
+      "title": "Túl meleg a hűtő",
+      "button": "Mutasd",
+      "sentences": [
+        "Túl meleg a hűtő. Belül {érték} van.",
+        "Nézzétek meg a hűtőt, belül {érték} van.",
+        "Figyelem, nem hűt a hűtő. Belül {érték} van.",
+        "A hűtő már {időtartam} túl meleg."
+      ]
+    },
+    "freezer_warm": {
+      "title": "Túl meleg a fagyasztó",
+      "button": "Mutasd",
+      "sentences": [
+        "Túl meleg a fagyasztó. Belül {érték} van.",
+        "Nézzétek meg a fagyasztót, belül {érték} van.",
+        "Figyelem, olvad a fagyasztó. Belül {érték} van.",
+        "A fagyasztó már {időtartam} túl meleg."
+      ]
+    },
+    "co2": {
+      "title": "Elhasznált levegő",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: elhasználódott a levegő. Kérlek, nyissatok ablakot.",
+        "{place}: ideje szellőztetni.",
+        "{place}: a szén-dioxid szintje {érték}.",
+        "{place}: nehéz itt a levegő. Kinyitna valaki egy ablakot?"
+      ]
+    },
+    "dust": {
+      "title": "Por a levegőben",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: sok a por a levegőben.",
+        "{place}: nem tiszta a levegő, a por szintje {érték}.",
+        "{place}: kérlek, kapcsoljátok be a légtisztítót.",
+        "{place}: a levegő rosszabb a szokásosnál."
+      ]
+    },
+    "humid": {
+      "title": "Túl párás",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: túl párás, {érték}. Kérlek, szellőztessetek.",
+        "{place}: a páratartalom {érték}.",
+        "{place}: már {időtartam} párás. Vigyázzatok a penészre.",
+        "{place}: kinyitna valaki egy ablakot? Párás a levegő."
+      ]
+    },
+    "dry": {
+      "title": "Túl száraz levegő",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: túl száraz a levegő, {érték}.",
+        "{place}: a páratartalom csak {érték}.",
+        "{place}: száraz a levegő. Segítene egy párásító.",
+        "{place}: már {időtartam} száraz a levegő."
+      ]
+    },
+    "cold": {
+      "title": "Hideg van a szobában",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: hideg van, csak {érték}.",
+        "{place}: a hőmérséklet lecsökkent, most {érték}.",
+        "{place}: már {időtartam} hideg van. Nincs nyitva egy ablak?",
+        "{place}: hideg van. Feljebb venné valaki a fűtést?"
+      ]
+    },
+    "hot": {
+      "title": "Meleg van a szobában",
+      "button": "Mutasd",
+      "sentences": [
+        "{place}: meleg van, {érték}.",
+        "{place}: a hőmérséklet megemelkedett, most {érték}.",
+        "{place}: már {időtartam} meleg van. Kérlek, húzzátok le a redőnyt.",
+        "{place}: meleg van. Bekapcsolná valaki a hűtést?"
+      ]
+    },
+    "ice": {
+      "title": "Reggeli jegesedés",
+      "button": "Mutasd",
+      "sentences": [
+        "Vigyázat, jegesedés, az utak és a járdák csúszhatnak.",
+        "Odakint {érték} körül van, és jeges lehet az út. Óvatosan menjetek.",
+        "Reggel jeges lehet az autó. Hagyjatok időt a szélvédő tisztítására.",
+        "Odakint fagy és nyirkos idő van. Óvatosan a lépcsőn."
+      ]
+    },
+    "rain": {
+      "title": "Ma eső várható",
+      "button": "Mutasd",
+      "sentences": [
+        "Ma eső várható. Vigyetek esernyőt.",
+        "Ma esni fog. Vegyetek fel esőkabátot.",
+        "Ma eső várható. Hozzátok be, aminek nem szabad megáznia.",
+        "Jó reggelt. Ma esni fog az eső."
+      ]
+    },
+    "snow": {
+      "title": "Ma havazás várható",
+      "button": "Mutasd",
+      "sentences": [
+        "Ma havazás várható. Vegyetek fel meleg cipőt.",
+        "Ma havazni fog. Számoljatok hosszabb úttal.",
+        "Ma havazás várható. Lehet, hogy el kell lapátolni a járdát.",
+        "Jó reggelt. Ma havazás várható."
+      ]
+    },
+    "storm": {
+      "title": "Ma zivatar várható",
+      "button": "Mutasd",
+      "sentences": [
+        "Ma zivatarok várhatók. Indulás előtt csukjátok be az ablakokat.",
+        "Ma jöhet egy zivatar. Húzzátok be a napellenzőt.",
+        "Ma zivatarok várhatók. Figyeljétek az időjárást.",
+        "Ma jöhet egy zivatar. Húzzátok ki, amire nincs szükség."
+      ]
+    },
+    "heat": {
+      "title": "Forró nap",
+      "button": "Mutasd",
+      "sentences": [
+        "Ma akár {érték} is lehet. Igyatok elég vizet.",
+        "Forró nap vár ránk, akár {érték}. Időben húzzátok le a redőnyöket.",
+        "Ma akár {érték} is lehet. Senkit ne hagyjatok az autóban.",
+        "Ma nagy meleg lesz, akár {érték}. Locsoljátok meg a növényeket."
+      ]
+    },
+    "wind": {
+      "title": "Erős szél",
+      "button": "Mutasd",
+      "sentences": [
+        "Erős szél fúj, {érték}. Húzzátok be a napellenzőt.",
+        "Odakint erősen fúj a szél. Csukjátok be az ablakokat.",
+        "Erős szél fúj, {érték}. Rögzítsétek a holmikat a teraszon.",
+        "Erős szél, {érték}. Odakint vigyázzatok."
+      ]
+    },
+    "frost": {
+      "title": "Fagy odakint",
+      "button": "Mutasd",
+      "sentences": [
+        "Odakint {érték} van. Az utak csúszhatnak.",
+        "Odakint hideg van, {érték}. Öltözzetek melegen.",
+        "Jön a fagy. Hozzátok be a növényeket.",
+        "Odakint {érték} van. Hagyjatok időt a szélvédő tisztítására."
+      ]
+    },
+    "arrived": {
+      "title": "Valaki hazaért",
+      "button": "Mutasd",
+      "sentences": [
+        "{name} otthon van.",
+        "{name} éppen hazaért.",
+        "Üdv itthon, {name}.",
+        "Szia, {name}, jó, hogy újra itt vagy."
+      ]
+    },
+    "bell": {
+      "title": "Valaki csenget",
+      "button": "Ugrás a kamerához",
+      "sentences": [
+        "Valaki csenget.",
+        "Valaki van az ajtónál.",
+        "Szól a csengő. Kinyitná valaki?",
+        "Vendégetek jött."
+      ]
+    },
+    "mail": {
+      "title": "Megjött a posta",
+      "button": "Mutasd",
+      "sentences": [
+        "Megjött a posta.",
+        "Érkezett valami a postaládába.",
+        "Itt járt a postás.",
+        "Postátok van. Behozná valaki?"
+      ]
+    },
+    "waste": {
+      "title": "Holnapi szemétszállítás",
+      "button": "Mutasd",
+      "sentences": [
+        "Holnap viszik a szemetet.",
+        "Holnap ezt viszik: {esemény}.",
+        "Ne felejtsétek el, holnap viszik a szemetet.",
+        "Kérlek, tegyétek ki a kukát. Holnap ürítik."
+      ]
+    },
+    "event": {
+      "title": "Holnap a naptárban",
+      "button": "Mutasd",
+      "sentences": [
+        "Holnap: {esemény}.",
+        "Ne felejtsétek el, holnap: {esemény}.",
+        "A naptárban holnapra ez áll: {esemény}.",
+        "Holnap: {esemény}. Minden készen áll?"
+      ]
+    },
+    "battery": {
+      "title": "Gyenge elem",
+      "button": "Mutasd",
+      "sentences": [
+        "Gyenge az elem: {lista}.",
+        "Kérlek, cseréljetek elemet: {lista}.",
+        "Hamarosan leáll, gyenge az elem: {lista}.",
+        "Ideje elemet venni. {lista}."
+      ]
+    },
+    "offline": {
+      "title": "Nem elérhető eszköz",
+      "button": "Mutasd",
+      "sentences": [
+        "Nem válaszol: {lista}.",
+        "Már {időtartam} nincs kapcsolat: {lista}.",
+        "Kérlek, nézzétek meg, nem válaszol: {lista}.",
+        "Valami nem működik. {lista}."
+      ]
+    },
+    "robot": {
+      "title": "A robotnak segítség kell",
+      "button": "Mutasd",
+      "sentences": [
+        "{name} elakadt.",
+        "{name}: segítség kell.",
+        "{name} megállt. Megnézné valaki?",
+        "{name} hibát jelez."
+      ]
+    },
+    "plant": {
+      "title": "Szomjas növények",
+      "button": "Mutasd",
+      "sentences": [
+        "Meg kell locsolni: {lista}.",
+        "Szomjas növények: {lista}.",
+        "Száraz a föld: {lista}.",
+        "Ne felejtsétek el meglocsolni a növényeket. {lista}."
+      ]
+    },
+    "car": {
+      "title": "Feltöltött az autó",
+      "button": "Mutasd",
+      "sentences": [
+        "Az autó töltöttsége {érték}.",
+        "Kész a töltés, az autó töltöttsége {érték}.",
+        "Az autó indulásra kész. Töltöttsége {érték}.",
+        "Az autó fel van töltve. Lehúzná valaki a töltőről?"
+      ]
+    }
+  },
+  "names": {
+    "places": {
+      "kitchen": [
+        "Konyha",
+        "a konyhában",
+        "a konyhába"
+      ],
+      "living room|livingroom|lounge": [
+        "Nappali",
+        "a nappaliban",
+        "a nappaliba"
+      ],
+      "dining room": [
+        "Étkező",
+        "az étkezőben",
+        "az étkezőbe"
+      ],
+      "bedroom|master bedroom": [
+        "Hálószoba",
+        "a hálószobában",
+        "a hálószobába"
+      ],
+      "kids room|kids bedroom|children room|childrens room|nursery|kid room": [
+        "Gyerekszoba",
+        "a gyerekszobában",
+        "a gyerekszobába"
+      ],
+      "guest room|guest bedroom": [
+        "Vendégszoba",
+        "a vendégszobában",
+        "a vendégszobába"
+      ],
+      "bathroom|bath": [
+        "Fürdőszoba",
+        "a fürdőszobában",
+        "a fürdőszobába"
+      ],
+      "toilet|wc|restroom": [
+        "WC",
+        "a WC-ben",
+        "a WC-be"
+      ],
+      "corridor|hallway|hall": [
+        "Folyosó",
+        "a folyosón",
+        "a folyosóra"
+      ],
+      "entrance|entry|entryway|foyer": [
+        "Bejárat",
+        "a bejáratnál",
+        "a bejárathoz"
+      ],
+      "stairs|staircase|stairway": [
+        "Lépcső",
+        "a lépcsőnél",
+        "a lépcsőhöz"
+      ],
+      "office|study": [
+        "Dolgozószoba",
+        "a dolgozószobában",
+        "a dolgozószobába"
+      ],
+      "garage": [
+        "Garázs",
+        "a garázsban",
+        "a garázsba"
+      ],
+      "basement|cellar": [
+        "Pince",
+        "a pincében",
+        "a pincébe"
+      ],
+      "attic|loft": [
+        "Padlás",
+        "a padláson",
+        "a padlásra"
+      ],
+      "pantry": [
+        "Kamra",
+        "a kamrában",
+        "a kamrába"
+      ],
+      "laundry|laundry room|utility room": [
+        "Mosókonyha",
+        "a mosókonyhában",
+        "a mosókonyhába"
+      ],
+      "boiler room": [
+        "Kazánház",
+        "a kazánházban",
+        "a kazánházba"
+      ],
+      "closet|wardrobe|dressing room": [
+        "Gardrób",
+        "a gardróbban",
+        "a gardróbba"
+      ],
+      "workshop": [
+        "Műhely",
+        "a műhelyben",
+        "a műhelybe"
+      ],
+      "terrace|patio": [
+        "Terasz",
+        "a teraszon",
+        "a teraszra"
+      ],
+      "balcony": [
+        "Erkély",
+        "az erkélyen",
+        "az erkélyre"
+      ],
+      "garden|backyard": [
+        "Kert",
+        "a kertben",
+        "a kertbe"
+      ],
+      "yard": [
+        "Udvar",
+        "az udvaron",
+        "az udvarra"
+      ],
+      "driveway": [
+        "Kocsibeálló",
+        "a kocsibeállón",
+        "a kocsibeállóra"
+      ],
+      "outdoor|outside": [
+        "Odakint",
+        "odakint",
+        "kifelé"
+      ],
+      "upstairs|first floor": [
+        "Emelet",
+        "az emeleten",
+        "az emeletre"
+      ],
+      "downstairs|ground floor": [
+        "Földszint",
+        "a földszinten",
+        "a földszintre"
+      ]
+    },
+    "things": {
+      "light|lights|lighting": "Világítás",
+      "ceiling light|ceiling lamp|ceiling": "Mennyezeti lámpa",
+      "lamp": "Lámpa",
+      "table lamp|desk lamp|desk light": "Asztali lámpa",
+      "floor lamp": "Állólámpa",
+      "bedside lamp|bedside light|nightstand lamp|night light": "Éjjeli lámpa",
+      "wall light|wall lamp": "Fali lámpa",
+      "led strip|light strip|led|strip|strip light|led light": "LED-szalag",
+      "chandelier": "Csillár",
+      "door": "Ajtó",
+      "front door|main door|entrance door|entry door": "Bejárati ajtó",
+      "back door|rear door": "Hátsó ajtó",
+      "balcony door": "Erkélyajtó",
+      "terrace door|patio door": "Teraszajtó",
+      "sliding door": "Tolóajtó",
+      "window|windows": "Ablak",
+      "roof window|skylight": "Tetőablak",
+      "gate|main gate|front gate|entrance gate": "Kapu",
+      "driveway gate": "Behajtókapu",
+      "garage door|garage gate": "Garázskapu",
+      "blind|blinds|venetian blind|venetian blinds": "Reluxa",
+      "shutter|shutters|roller shutter|roller blind|roller|shade|shades": "Redőny",
+      "curtain|curtains|drape|drapes": "Függöny",
+      "awning": "Napellenző",
+      "lock|door lock|smart lock": "Zár",
+      "front door lock": "Bejárati ajtó zárja",
+      "fridge|refrigerator": "Hűtő",
+      "freezer": "Fagyasztó",
+      "washer|washing machine|clothes washer": "Mosógép",
+      "dryer|tumble dryer|clothes dryer": "Szárítógép",
+      "dishwasher": "Mosogatógép",
+      "oven": "Sütő",
+      "stove|cooker|hob|cooktop": "Tűzhely",
+      "kettle": "Vízforraló",
+      "coffee machine|coffee maker|coffee": "Kávéfőző",
+      "toaster": "Kenyérpirító",
+      "microwave": "Mikrohullámú sütő",
+      "iron": "Vasaló",
+      "hair dryer|hairdryer": "Hajszárító",
+      "curling iron": "Hajsütővas",
+      "heater": "Hősugárzó",
+      "heating|radiator|thermostat": "Fűtés",
+      "floor heating|underfloor heating": "Padlófűtés",
+      "air conditioner|air conditioning|ac|aircon": "Klíma",
+      "fan": "Ventilátor",
+      "tv|television": "Tévé",
+      "android tv|apple tv|smart tv": "Tévé",
+      "computer|pc": "Számítógép",
+      "printer": "Nyomtató",
+      "plug|smart plug|socket|outlet|power plug": "Konnektor",
+      "doorbell": "Csengő",
+      "mailbox|letterbox|letter box|post box": "Postaláda",
+      "vacuum|robot vacuum|vacuum cleaner": "Porszívó",
+      "mower|lawn mower|robot mower": "Fűnyíró",
+      "water leak|leak|water": "Víz",
+      "smoke|smoke detector|smoke alarm": "Füstérzékelő",
+      "gas|gas detector": "Gázérzékelő",
+      "carbon monoxide|co detector": "Szén-monoxid-érzékelő",
+      "sink|under sink": "Mosogató",
+      "boiler|water heater": "Bojler",
+      "alarm": "Riasztó",
+      "car": "Autó",
+      "plant|plants": "Növény",
+      "temperature": "Hőmérséklet",
+      "humidity": "Páratartalom",
+      "battery|battery level": "Akkumulátor"
+    },
+    "details": {
+      "left": "bal oldalt",
+      "right": "jobb oldalt",
+      "upper|top": "fent",
+      "lower|bottom": "lent",
+      "middle|center|centre": "középen"
+    }
+  },
+  "panel": {
+    "popup_open": "Mutasd",
+    "popup_hide": "Elrejtés",
+    "popup_left": "Eltűnik: {time}.",
+    "menu": "Oldalsáv megnyitása",
+    "quiet_line": "Éjszakai csend {from} – {to}",
+    "quiet_line_off": "Az éjszakai csend ki van kapcsolva",
+    "all_alerts": "Minden értesítés",
+    "all_off": "Minden értesítés ki van kapcsolva, ezért az otthon nem mond semmit.",
+    "tab_alerts": "Értesítések",
+    "tab_ideas": "Javaslatok",
+    "tab_settings": "Beállítások",
+    "loading": "Betöltés…",
+    "not_ready": "A Talk to Me most nem fut. Az oldal magától újra megpróbálja.",
+    "empty_title": "Még nincs értesítés",
+    "empty_text": "Nézd meg, mire figyelmeztethet az otthonod. Semmi sem kapcsol be, amíg te be nem kapcsolod.",
+    "empty_button": "Javaslatok megtekintése",
+    "add": "Értesítés hozzáadása",
+    "pick": "Válassz egy értesítést bal oldalt, vagy adj hozzá újat.",
+    "now": "Éppen most",
+    "line_after": "{how}, ennyi után: {time}",
+    "line_at": "{how}, ekkor: {time}",
+    "how_voice": "Hang",
+    "how_sound": "Hangjelzés: {sound}",
+    "how_silent": "Csendben",
+    "how_phone": "{how} és telefon",
+    "line_now": "{how}, azonnal",
+    "only_admin": "Az értesítéseket csak rendszergazda módosíthatja. Te be- és kikapcsolhatod, valamint kipróbálhatod őket.",
+    "unsaved": "Még nincs mentve",
+    "back": "Vissza a listához",
+    "name": "Név",
+    "try": "Kipróbálás",
+    "save": "Mentés",
+    "saved": "Mentve",
+    "saved_off": "Mentve. Az értesítés egyelőre ki van kapcsolva.",
+    "turn_on": "Bekapcsolás",
+    "trying": "Kipróbálás folyamatban.",
+    "delete": "Értesítés törlése",
+    "delete_ask": "Törlöd ezt az értesítést: „{name}”?",
+    "delete_yes": "Törlés",
+    "discard_ask": "Vannak nem mentett módosítások.",
+    "discard_yes": "Módosítások elvetése",
+    "cancel": "Vissza",
+    "when": "Mikor szóljon",
+    "device": "Eszköz",
+    "calendar": "Naptár vagy dátumot tartalmazó érzékelő",
+    "device_match": "Megfelelő",
+    "device_other": "Egyéb",
+    "device_gone": "{id} (nem elérhető)",
+    "open_for": "Ennél tovább van nyitva (perc)",
+    "words": "Csak az ezeket a szavakat tartalmazó események (nem kötelező)",
+    "words_hint": "például műanyag, üveg",
+    "hours": "Mely órákban",
+    "hours_all": "Egész nap",
+    "hours_window": "Csak ezek között",
+    "days": "Ezeken a napokon ne szóljon",
+    "days_weekend": "Hétvége",
+    "days_weekend_text": "Szombat és vasárnap",
+    "days_holiday": "Munkaszüneti napok",
+    "days_school": "Iskolai szünetek",
+    "days_where": "A Beállításokban módosíthatod, a Szabadnapok résznél.",
+    "days_no_country": "Nincs ország beállítva. Válassz egyet, vagy válassz naptárt.",
+    "days_no_dates": "Ehhez az országhoz nem ismertek a dátumok. Válassz egy naptárt, amelyben benne vannak.",
+    "days_dates_end": "A következő hónapok dátumai még nem ismertek. Addig az értesítés úgy szól, mint bármely más napon. Segíthet az integráció frissítése, vagy válassz naptárt.",
+    "days_no_region": "Válassz régiót. Enélkül a régiónként eltérő szünetek nem számítanak.",
+    "days_calendar_failed": "A naptár nem válaszol.",
+    "days_calendar_empty": "A naptárban nincs semmi a következő hónapokra.",
+    "days_line": "kivéve: {days}",
+    "set_days": "Szabadnapok",
+    "set_days_text": "Az értesítések ilyenkor hallgathatnak. Minden értesítésnél külön választod ki.",
+    "days_country": "Ország",
+    "days_country_auto": "Ahogy a Home Assistantban",
+    "days_region": "Régió",
+    "days_region_none": "Nincs kiválasztva",
+    "days_known": "Automatikusan az ország szerint",
+    "days_next_holiday": "Következő munkaszüneti nap: {when}.",
+    "days_next_school": "Következő iskolai szünet: {when}.",
+    "from": "Ettől",
+    "to": "Eddig",
+    "repeat": "Hányszor",
+    "repeat_every": "Újra ennyi után (perc)",
+    "how": "Hogyan szóljon az otthon",
+    "mode_voice": "Mondatot mond",
+    "mode_sound": "Hangot játszik le",
+    "mode_silent": "Csendben marad",
+    "silent_text": "A hangszórók hallgatnak. Az értesítés csak telefonra vagy képernyőre érkezik.",
+    "sound_beep": "Sípszó",
+    "sound_beep_text": "Egy rövid sípszó",
+    "sound_lift": "Lift",
+    "sound_lift_text": "Egy lágy hang",
+    "sound_plane": "Repülőgép",
+    "sound_plane_text": "Két hang, mint az övek bekapcsolásánál",
+    "sound_chime": "Harangjáték",
+    "sound_chime_text": "Három emelkedő hang",
+    "sound_urgent": "Sürgős jelzés",
+    "sound_urgent_text": "Komoly esetekre",
+    "listen": "Meghallgatás",
+    "listen_sound": "{name} meghallgatása ezen az eszközön",
+    "say": "Mit mondjon az otthon",
+    "say_sound": "Szöveg a képernyőn és a telefonon",
+    "edit_sentence": "Írd át a mondatot, ahogy szeretnéd",
+    "insert_duration": "Beszúrás: mióta van nyitva",
+    "insert_event": "Beszúrás: mit szállítanak el",
+    "will_say": "Ezt hallod majd: „{text}”",
+    "will_show": "Ezt látod majd: „{text}”",
+    "event_example": "Műanyag",
+    "chime": "Rövid hang a mondat előtt",
+    "chime_text": "Alapból ki van kapcsolva. Az otthon ilyenkor rögtön beszél.",
+    "speaker_voice": "Melyik hangszóró mondja",
+    "speaker_sound": "Melyik hangszóró játssza le",
+    "no_speakers": "Nincs hangszóró a Home Assistantban. Válaszd a „Csendben marad” lehetőséget, vagy előbb adj hozzá egyet.",
+    "no_voice": "A Home Assistantnak még nincs hangja. Adj hozzá egyet, például a Pipert, vagy válassz hangjelzést.",
+    "volume": "Hangerő, {name}",
+    "volume_keep": "Hangerő változatlan",
+    "unavailable": "Most nem elérhető",
+    "only_available": "Csak az elérhetők",
+    "hidden_count": "Elrejtve: {count}",
+    "none_available": "Most egyetlen hangszóró sem elérhető.",
+    "quiet_what": "Éjszakai csend alatt",
+    "quiet_default": "Ahogy a beállításokban ({what})",
+    "quiet_mute": "Maradjon csendben",
+    "quiet_morning": "Mondja el egyszer reggel",
+    "quiet_speak": "Éjszaka is szóljon",
+    "quiet_speaks": "Éjszaka is szól, az éjszakai csend ({from} – {to}) rá nem vonatkozik.",
+    "quiet_none": "Az éjszakai csend ki van kapcsolva a beállításokban, ezért éjszaka is szólhat.",
+    "night_line": "éjszaka is",
+    "quiet_phone": "Telefonra az éjszakai csend alatt is érkezik üzenet.",
+    "view": "Hol oldható meg",
+    "view_label": "Nézet egy irányítópulton",
+    "view_text": "Ezt a nézetet nyitja meg a felugró ablak gombja és a telefonra küldött üzenet.",
+    "view_none": "Nincs",
+    "view_own": "Saját cím…",
+    "view_path": "Cím a Home Assistantban",
+    "view_path_hint": "például /dashboard-otthon/kapu",
+    "popup": "Felugró ablak a képernyőn",
+    "popup_for": "Ennyi ideig látszik",
+    "popup_until": "Amíg meg nem oldódik",
+    "popup_button": "Gomb",
+    "popup_no_view": "Válassz fent egy nézetet, és az ablak kap egy gombot, amely megnyitja.",
+    "navigate": "Nézet megnyitása a képernyőn magától",
+    "navigate_text": "Amikor az értesítés megérkezik, a képernyő érintés nélkül megnyitja a fent választott nézetet. Például valaki csenget, és a falon lévő tablet megmutatja az ajtó kameráját.",
+    "navigate_no_view": "Előbb válassz nézetet.",
+    "only_active": "Csak az aktívak",
+    "names": "Hogyan nevezze az otthon",
+    "names_text": "A mondatban szerepel. A Home Assistantban semmi sem kap új nevet.",
+    "names_check": "Néhány név le van fordítva. Kérjük, ellenőrizd őket.",
+    "names_use": "„{name}” használata",
+    "idle": "mostanában nem használt",
+    "show_idle": "Nem használtak megjelenítése ({count})",
+    "blinds": "Nyitott redőnyök sötétedés után",
+    "blinds_missing": "Hiányzik a redőny, a roló vagy a függöny.",
+    "screens": "Mely képernyők",
+    "screens_all": "Mind, amelyik engedi",
+    "screens_some": "Csak az általam választottak",
+    "screens_now": "Most itt engedélyezett: {names}.",
+    "screens_more": "Hiányzik egy képernyő? Nyisd meg rajta: Talk to Me → Beállítások → Ez a képernyő, és engedélyezd ott a váltást.",
+    "no_screens": "Még egyik képernyő sem engedi. A tableten nyisd meg: Talk to Me → Beállítások → Ez a képernyő, engedélyezd a váltást, és adj nevet a képernyőnek.",
+    "none_active": "Most egyetlen képernyő sem aktív.",
+    "screen_active": "Aktív",
+    "screen_inactive": "Most nem aktív",
+    "screen_refused": "Ott már nem engedélyezett a váltás",
+    "screen_gone": "Ismeretlen képernyő",
+    "phone": "Üzenet telefonra",
+    "phone_text": "Ugyanazt a mondatot tartalmazza. Az interneten át, a Google vagy az Apple szolgáltatásán keresztül is mehet.",
+    "no_phones": "Nem található telefon a Home Assistant alkalmazással.",
+    "ideas_title": "Ez működhet az otthonodban",
+    "ideas_none": "Még nem található megfelelő eszköz.",
+    "ideas_missing": "Még nem lehetséges",
+    "set_up": "Beállítás",
+    "gate": "Nyitott kapu",
+    "door": "Nyitott ajtó",
+    "fridge": "Nyitott hűtő",
+    "waste": "Holnapi szemétszállítás",
+    "gate_missing": "Hiányzik egy kapu, garázs vagy nyitásérzékelő.",
+    "door_missing": "Hiányzik egy nyitásérzékelő az ajtóról.",
+    "fridge_missing": "Hiányzik egy nyitásérzékelő a hűtőről.",
+    "waste_missing": "Hiányzik egy naptár vagy érzékelő a szállítás dátumával.",
+    "group_doors": "Ajtók és ablakok",
+    "group_safety": "Biztonság",
+    "group_lights": "Világítás és készülékek",
+    "group_air": "Konyha, levegő és hőmérséklet",
+    "group_weather": "Időjárás",
+    "group_people": "Emberek és naptár",
+    "group_care": "Karbantartás",
+    "all_rooms": "Minden helyiség",
+    "room": "Eszközök innen",
+    "no_room": "Helyiség nélkül",
+    "ideas_count": "{count} értesítés illik az otthonodhoz. Semmi sem kapcsol be, amíg nem igazítod a mondatot, és nem kapcsolod be az értesítést.",
+    "ideas_room_none": "Ehhez a helyiséghez nincs semmi.",
+    "set_up_all": "Beállítás ennyihez: {count}",
+    "devices": "Eszközök ({count})",
+    "show_more": "További {count} megjelenítése",
+    "second_climate": "Fűtés vagy hűtés",
+    "second_weather": "Időjárás",
+    "above": "Több mint ({unit})",
+    "below": "Kevesebb mint ({unit})",
+    "lasts_for": "Ennél tovább tart (perc)",
+    "done_after": "Kész, ha ennyi ideje áll (perc)",
+    "check_at": "Ellenőrzés ekkor",
+    "moment_text": "Az otthon rögtön szól, amikor megtörténik.",
+    "insert_time": "Beszúrás: mióta tart",
+    "already": "már beállítva",
+    "by_hand": "Egyik eszköz sem illik egyértelműen. Ha van ilyened, válaszd ki.",
+    "today_at": "Reggel ekkor",
+    "today_text": "Ekkor az otthon megnézi az előrejelzést a Home Assistantban, és csak akkor szól, ha van rá ok.",
+    "day_before": "Előző este ekkor",
+    "insert_list": "Beszúrás: mely eszközök",
+    "insert_value": "Beszúrás: a mért érték",
+    "device_example": "eszköz",
+    "safety_text": "Ez csak egy kiegészítő üzenet. Nem helyettesíti a saját szirénával rendelkező valódi érzékelőt.",
+    "error_no_second": "Válaszd ki a második eszközt is.",
+    "window": "Nyitva hagyott ablak",
+    "window_missing": "Hiányzik egy ablak vagy annak nyitásérzékelője.",
+    "lock": "Nincs bezárva az ajtó",
+    "lock_missing": "Hiányzik egy okoszár.",
+    "evening": "Ajtók esti ellenőrzése",
+    "evening_missing": "Hiányzik egy ajtóérzékelő vagy egy zár.",
+    "open_away": "Nyitva maradt, és senki sincs otthon",
+    "open_away_missing": "Hiányzik egy ajtó- vagy ablakérzékelő, vagy egy személy.",
+    "open_heating": "Nyitott ablak fűtés közben",
+    "open_heating_missing": "Hiányzik egy ablakérzékelő vagy a fűtés.",
+    "open_rain": "Nyitott ablak esőben",
+    "open_rain_missing": "Hiányzik egy ablakérzékelő vagy az időjárás-előrejelzés.",
+    "leak": "Vízszivárgás",
+    "leak_missing": "Hiányzik egy vízszivárgás-érzékelő.",
+    "smoke": "Füst",
+    "smoke_missing": "Hiányzik egy füstérzékelő.",
+    "co": "Szén-monoxid",
+    "co_missing": "Hiányzik egy szén-monoxid-érzékelő.",
+    "gas": "Gáz",
+    "gas_missing": "Hiányzik egy gázérzékelő.",
+    "alarm_away": "Nincs riasztó, és senki sincs otthon",
+    "alarm_away_missing": "Hiányzik egy riasztó vagy egy személy.",
+    "light": "Égve hagyott lámpa",
+    "light_missing": "Hiányzik egy lámpa.",
+    "light_away": "Ég a lámpa, és senki sincs otthon",
+    "light_away_missing": "Hiányzik egy lámpa vagy egy személy.",
+    "light_day": "Kültéri világítás nappal",
+    "light_day_missing": "Hiányzik egy kültéri lámpa.",
+    "machine": "Kész a mosógép, a szárító vagy a mosogatógép",
+    "machine_missing": "Hiányzik egy fogyasztást mérő konnektor.",
+    "forgotten": "Bekapcsolva hagyott készülék",
+    "forgotten_missing": "Hiányzik egy okoskonnektor.",
+    "tv_away": "Megy a tévé, és senki sincs otthon",
+    "tv_away_missing": "Hiányzik egy tévé vagy egy személy.",
+    "climate_away": "Fűtés vagy hűtés üres otthonban",
+    "climate_away_missing": "Hiányzik a fűtés vagy egy személy.",
+    "fridge_warm": "Túl meleg a hűtő",
+    "fridge_warm_missing": "Hiányzik egy hőmérő a hűtőből.",
+    "freezer_warm": "Túl meleg a fagyasztó",
+    "freezer_warm_missing": "Hiányzik egy hőmérő a fagyasztóból.",
+    "co2": "Elhasznált levegő",
+    "co2_missing": "Hiányzik egy szén-dioxid-érzékelő.",
+    "dust": "Por a levegőben",
+    "dust_missing": "Hiányzik egy porérzékelő.",
+    "humid": "Túl párás",
+    "humid_missing": "Hiányzik egy páratartalom-érzékelő.",
+    "dry": "Túl száraz levegő",
+    "dry_missing": "Hiányzik egy páratartalom-érzékelő.",
+    "cold": "Hideg van a szobában",
+    "cold_missing": "Hiányzik egy szobahőmérő.",
+    "hot": "Meleg van a szobában",
+    "hot_missing": "Hiányzik egy szobahőmérő.",
+    "ice": "Reggeli jegesedés",
+    "ice_missing": "Hiányzik az időjárás-előrejelzés vagy egy kültéri hőmérő.",
+    "ice_text": "Ez csak becslés a hőmérséklet, a páratartalom és a csapadék alapján. A hőmérő önmagában csak a hőmérsékletet ismeri.",
+    "rain": "Ma eső várható",
+    "rain_missing": "Hiányzik az időjárás-előrejelzés.",
+    "snow": "Ma havazás várható",
+    "snow_missing": "Hiányzik az időjárás-előrejelzés.",
+    "storm": "Ma zivatar várható",
+    "storm_missing": "Hiányzik az időjárás-előrejelzés.",
+    "heat": "Forró nap",
+    "heat_missing": "Hiányzik az időjárás-előrejelzés.",
+    "wind": "Erős szél",
+    "wind_missing": "Hiányzik egy szélérzékelő vagy széladatot tartalmazó időjárás.",
+    "frost": "Fagy odakint",
+    "frost_missing": "Hiányzik egy kültéri hőmérő vagy az időjárás-előrejelzés.",
+    "arrived": "Valaki hazaért",
+    "arrived_missing": "Hiányzik egy személy.",
+    "bell": "Valaki csenget",
+    "bell_missing": "Hiányzik egy csengő.",
+    "mail": "Megjött a posta",
+    "mail_missing": "Hiányzik egy érzékelő a postaládából.",
+    "event": "Holnap a naptárban",
+    "event_missing": "Hiányzik egy naptár.",
+    "battery": "Gyenge elem",
+    "battery_missing": "Hiányzik egy elemes eszköz.",
+    "offline": "Nem elérhető eszköz",
+    "offline_missing": "Hiányzik egy figyelésre érdemes eszköz.",
+    "robot": "Segítség kell a porszívónak vagy a fűnyírónak",
+    "robot_missing": "Hiányzik egy robotporszívó vagy robotfűnyíró.",
+    "plant": "Szomjas növények",
+    "plant_missing": "Hiányzik egy talajnedvesség-érzékelő.",
+    "car": "Feltöltött az autó",
+    "car_missing": "Hiányzik az autó akkumulátor-érzékelője.",
+    "set_voice": "Hang",
+    "set_speakers": "Új értesítésekhez felkínált hangszórók",
+    "set_tts": "Hang",
+    "set_auto": "Automatikus",
+    "set_language": "Nyelv",
+    "set_night": "Éjszakai csend",
+    "set_night_text": "A hangszórók és a képernyők nyugton maradnak.",
+    "set_policy": "Mi legyen az értesítésekkel éjszaka",
+    "set_screen": "Az új értesítések kezdőértékei",
+    "set_screen_text": "Minden értesítésnél módosíthatod.",
+    "set_popup": "Felugró ablak ideje",
+    "set_view": "Nézet",
+    "set_phones": "Telefonok",
+    "set_here": "Ez a képernyő",
+    "set_here_text": "Csak a most használt eszközre és böngészőre vonatkozik.",
+    "here_popups": "Felugró ablakok megjelenítése itt",
+    "here_popups_text": "Az értesítések a Home Assistant bármely oldala fölött megjelennek.",
+    "here_navigate": "Ez a képernyő magától másik nézetre válthat",
+    "here_navigate_text": "Jó a falon lévő tablethez. A saját telefonodon zavarna.",
+    "here_name": "Ennek a képernyőnek a neve",
+    "here_name_hint": "például Tablet az előszobában",
+    "minute": "{n} perc",
+    "minutes": "{n} perc",
+    "seconds": "{n} másodperc",
+    "error": "Nem sikerült. Kérjük, próbáld újra.",
+    "error_invalid": "Valami hiányzik, vagy nincs jól kitöltve.",
+    "error_no_speaker": "Válassz legalább egy hangszórót, vagy a „Csendben marad” lehetőséget.",
+    "error_no_phone": "Válassz legalább egy telefont, vagy kapcsold ki az üzenetet.",
+    "error_no_screen": "Válassz legalább egy képernyőt, vagy az összeset.",
+    "error_no_view": "Válaszd ki a nézetet, amelyre a képernyő váltson.",
+    "error_nowhere": "Ezt az értesítést senki sem venné észre. Kapcsold be a felugró ablakot vagy a telefonos üzenetet.",
+    "error_wrong_device": "Ez az eszköz nem illik ehhez az értesítéshez.",
+    "error_not_found": "Ez az értesítés már nem létezik.",
+    "error_not_ready": "A Talk to Me most nem fut.",
+    "error_unauthorized": "Ezt csak rendszergazda teheti meg.",
+    "set_language_text": "A panelre, a mondatokra és a javaslatokban szereplő nevekre vonatkozik. A mentett értesítések úgy maradnak, ahogy megírtad őket.",
+    "set_language_auto": "Automatikus ({name})",
+    "unreviewed": "Ezt a fordítást még nem ellenőrizte anyanyelvi beszélő. Ha valami furcsán hangzik, kérjük, jelezd a GitHubon.",
+    "voice_language": "A(z) „{voice}” hang nem tudja ezt a nyelvet. Válassz másik hangot.",
+    "sentence_language": "A mondat nyelve"
+  }
+}

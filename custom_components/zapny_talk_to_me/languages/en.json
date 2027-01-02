@@ -1,0 +1,845 @@
+{
+  "name": "English",
+  "reviewed": true,
+  "grammar": {
+    "plural": "two",
+    "units": {
+      "second": {
+        "one": "second",
+        "other": "seconds"
+      },
+      "minute": {
+        "one": "minute",
+        "other": "minutes"
+      },
+      "hour": {
+        "one": "hour",
+        "other": "hours"
+      },
+      "day": {
+        "one": "day",
+        "other": "days"
+      }
+    },
+    "spoken": {},
+    "and": " and ",
+    "more": " and {n} more",
+    "decimal": ".",
+    "measures": {
+      "°C": "degrees",
+      "°F": "degrees",
+      "%": "percent",
+      "µg/m³": "micrograms",
+      "km/h": "kilometres per hour",
+      "m/s": "metres per second",
+      "mph": "miles per hour"
+    }
+  },
+  "tokens": {
+    "duration": "duration",
+    "list": "list",
+    "value": "value",
+    "event": "event"
+  },
+  "examples": {
+    "waste": "Plastic",
+    "event": "Party"
+  },
+  "openings": {
+    "one": [
+      "{name} has been open for {duration}.",
+      "{name} is open.",
+      "Heads up, {name_low} is open.",
+      "{name} is still open. Could someone close it?"
+    ]
+  },
+  "alerts": {
+    "gate": {
+      "title": "Gate left open",
+      "button": "Go to the gate",
+      "sentences": []
+    },
+    "door": {
+      "title": "Door left open",
+      "button": "Go to the door",
+      "sentences": []
+    },
+    "window": {
+      "title": "Window left open",
+      "button": "Show me",
+      "sentences": []
+    },
+    "fridge": {
+      "title": "Fridge left open",
+      "button": "Show me",
+      "sentences": []
+    },
+    "lock": {
+      "title": "Door not locked",
+      "button": "Go to the lock",
+      "sentences": [
+        "{name} has been unlocked for {duration}.",
+        "{name} is not locked.",
+        "Heads up, {name_low} is unlocked.",
+        "{name} is still unlocked. Could someone lock it?"
+      ]
+    },
+    "evening": {
+      "title": "Evening check of doors",
+      "button": "Show me",
+      "sentences": [
+        "Before you go to bed: still open or unlocked is {list}.",
+        "Good night. Please also check: {list}.",
+        "Something is still open. {list}.",
+        "Not everything is closed for the night. Could someone check {list}?"
+      ]
+    },
+    "open_away": {
+      "title": "Left open and nobody is home",
+      "button": "Show me",
+      "sentences": [
+        "Nobody is home and this is still open: {list}.",
+        "You left something open: {list}.",
+        "The home is empty, but not closed: {list}.",
+        "You forgot to close something. {list}."
+      ]
+    },
+    "open_heating": {
+      "title": "Window open while heating",
+      "button": "Show me",
+      "sentences": [
+        "{name} is open and the heating or cooling is running.",
+        "We are heating the garden. {name} is open.",
+        "Please close {name_low}, the heating or cooling is on.",
+        "{name} has been open for {duration} while the heating or cooling is on."
+      ]
+    },
+    "open_rain": {
+      "title": "Window open in the rain",
+      "button": "Show me",
+      "sentences": [
+        "It is raining and this is open: {list}.",
+        "It has started to rain. Please close: {list}.",
+        "Rain. Still open: {list}.",
+        "Quick, close the windows, it is raining. {list}."
+      ]
+    },
+    "blinds": {
+      "title": "Blinds open after dark",
+      "button": "Go to the blinds",
+      "sentences": [
+        "It is dark and the blinds are still open: {list}.",
+        "It is dark outside. Please close the blinds: {list}.",
+        "People can see inside. Still open: {list}.",
+        "The blinds are still open. Could someone close them? {list}."
+      ]
+    },
+    "leak": {
+      "title": "Water leak",
+      "button": "Show me",
+      "sentences": [
+        "Warning, water leak! {list}.",
+        "Water is leaking. Check it right away: {list}.",
+        "Attention, there is water where it should not be. {list}.",
+        "Water leak: {list}. Turn off the water supply."
+      ]
+    },
+    "smoke": {
+      "title": "Smoke",
+      "button": "Show me",
+      "sentences": [
+        "Warning, smoke! {list}.",
+        "Attention, a smoke detector has gone off: {list}.",
+        "Smoke in the home. Leave and call for help. {list}.",
+        "Smoke detected: {list}. Check it right away."
+      ]
+    },
+    "co": {
+      "title": "Carbon monoxide",
+      "button": "Show me",
+      "sentences": [
+        "Warning, carbon monoxide! Go outside. {list}.",
+        "Danger, carbon monoxide: {list}. Leave the home right away.",
+        "Carbon monoxide detected. Get everyone outside and call for help.",
+        "Attention, carbon monoxide. Open the windows and go out. {list}."
+      ]
+    },
+    "gas": {
+      "title": "Gas",
+      "button": "Show me",
+      "sentences": [
+        "Warning, gas! {list}.",
+        "Gas is leaking. Do not touch any switches and go outside. {list}.",
+        "Attention, gas detected: {list}.",
+        "Gas in the home. Leave and call for help."
+      ]
+    },
+    "alarm_away": {
+      "title": "Alarm not set and nobody is home",
+      "button": "Go to the alarm",
+      "sentences": [
+        "Nobody is home and the alarm is not set.",
+        "You forgot to set the alarm.",
+        "The home is empty and the alarm is off.",
+        "Everyone has left. Do you want to set the alarm?"
+      ]
+    },
+    "light": {
+      "title": "Light left on",
+      "button": "Go to the light",
+      "sentences": [
+        "{name} has been on for {duration}.",
+        "{name} is still on.",
+        "Does anyone need {name_low}? It has been on for {duration}.",
+        "{name} is on. Could someone switch it off?"
+      ]
+    },
+    "light_away": {
+      "title": "Lights on and nobody is home",
+      "button": "Go to the lights",
+      "sentences": [
+        "Nobody is home and the lights are on: {list}.",
+        "You left the lights on: {list}.",
+        "The home is empty, but these lights are on: {list}.",
+        "Lights have been on in an empty home for {duration}."
+      ]
+    },
+    "light_day": {
+      "title": "Outdoor lights on during the day",
+      "button": "Go to the lights",
+      "sentences": [
+        "It is daylight and the outdoor lights are on: {list}.",
+        "The outdoor lights are still on: {list}.",
+        "Good morning, the outdoor lights were left on: {list}.",
+        "The outdoor lights have been on in daylight for {duration}."
+      ]
+    },
+    "machine": {
+      "title": "Washing is done",
+      "button": "Show me",
+      "sentences": [
+        "{name} is done.",
+        "{name} has finished. You can unload it.",
+        "Done. {name} is waiting for you.",
+        "{name} has finished. Could someone unload it?"
+      ]
+    },
+    "forgotten": {
+      "title": "Appliance left on",
+      "button": "Show me",
+      "sentences": [
+        "{name} has been on for {duration}.",
+        "{name} is still on.",
+        "Heads up, you may have forgotten {name_low}.",
+        "{name} is still on. Could someone switch it off?"
+      ]
+    },
+    "tv_away": {
+      "title": "TV on and nobody is home",
+      "button": "Show me",
+      "sentences": [
+        "Nobody is home and this is still playing: {list}.",
+        "You left the television on.",
+        "The television is playing to an empty home: {list}.",
+        "Still on for {duration}, although nobody is home: {list}."
+      ]
+    },
+    "climate_away": {
+      "title": "Heating or cooling an empty home",
+      "button": "Show me",
+      "sentences": [
+        "Nobody is home and this is running: {list}.",
+        "The heating or cooling is running in an empty home.",
+        "You left the heating or cooling on: {list}.",
+        "Running for {duration}, although nobody is home: {list}."
+      ]
+    },
+    "fridge_warm": {
+      "title": "Fridge too warm",
+      "button": "Show me",
+      "sentences": [
+        "The fridge is too warm. It is {value} inside.",
+        "Check the fridge, it is {value} inside.",
+        "Heads up, the fridge is not cooling. It is {value} inside.",
+        "The fridge has been too warm for {duration}."
+      ]
+    },
+    "freezer_warm": {
+      "title": "Freezer too warm",
+      "button": "Show me",
+      "sentences": [
+        "The freezer is too warm. It is {value} inside.",
+        "Check the freezer, it is {value} inside.",
+        "Heads up, the freezer is thawing. It is {value} inside.",
+        "The freezer has been too warm for {duration}."
+      ]
+    },
+    "co2": {
+      "title": "Stale air",
+      "button": "Show me",
+      "sentences": [
+        "{place}: the air is stale. Please open a window.",
+        "{place}: time to let some fresh air in.",
+        "{place}: carbon dioxide has reached {value}.",
+        "{place}: it is hard to breathe here. Could someone open a window?"
+      ]
+    },
+    "dust": {
+      "title": "Dust in the air",
+      "button": "Show me",
+      "sentences": [
+        "{place}: there is a lot of dust in the air.",
+        "{place}: the air is not clean, dust is at {value}.",
+        "{place}: please switch the air purifier on.",
+        "{place}: the air is worse than usual."
+      ]
+    },
+    "humid": {
+      "title": "Too humid",
+      "button": "Show me",
+      "sentences": [
+        "{place}: it is too humid, {value}. Please let some air in.",
+        "{place}: the humidity is {value}.",
+        "{place}: it has been humid for {duration}. Mind the mould.",
+        "{place}: could someone open a window? It is humid here."
+      ]
+    },
+    "dry": {
+      "title": "Air too dry",
+      "button": "Show me",
+      "sentences": [
+        "{place}: the air is too dry, {value}.",
+        "{place}: the humidity is only {value}.",
+        "{place}: the air is dry. A humidifier would help.",
+        "{place}: the air has been dry for {duration}."
+      ]
+    },
+    "cold": {
+      "title": "Cold in a room",
+      "button": "Show me",
+      "sentences": [
+        "{place}: it is cold, only {value}.",
+        "{place}: the temperature has dropped to {value}.",
+        "{place}: it has been cold for {duration}. Is a window open?",
+        "{place}: it is cold. Could someone turn the heating up?"
+      ]
+    },
+    "hot": {
+      "title": "Hot in a room",
+      "button": "Show me",
+      "sentences": [
+        "{place}: it is hot, {value}.",
+        "{place}: the temperature has risen to {value}.",
+        "{place}: it has been hot for {duration}. Please pull the blinds down.",
+        "{place}: it is hot. Could someone turn the cooling on?"
+      ]
+    },
+    "ice": {
+      "title": "Ice in the morning",
+      "button": "Show me",
+      "sentences": [
+        "Watch out for ice, roads and pavements may be slippery.",
+        "It is around {value} and there may be ice outside. Take care.",
+        "There may be ice on the car this morning. Allow time to scrape the windows.",
+        "It is freezing and damp outside. Careful on the steps."
+      ]
+    },
+    "rain": {
+      "title": "Rain today",
+      "button": "Show me",
+      "sentences": [
+        "Rain is expected today. Take an umbrella.",
+        "It is going to rain today. Put on a raincoat.",
+        "Rain is expected today. Bring in what should not get wet.",
+        "Good morning. It is going to rain today."
+      ]
+    },
+    "snow": {
+      "title": "Snow today",
+      "button": "Show me",
+      "sentences": [
+        "Snow is expected today. Put on warm boots.",
+        "It is going to snow today. Allow more time for the journey.",
+        "Snow is expected today. The pavement may need clearing.",
+        "Good morning. Snow is expected today."
+      ]
+    },
+    "storm": {
+      "title": "Storms today",
+      "button": "Show me",
+      "sentences": [
+        "Storms are expected today. Close the windows before you leave.",
+        "There may be a storm today. Retract the awning.",
+        "Storms are expected today. Keep an eye on the weather.",
+        "There may be a storm today. Unplug what you do not need."
+      ]
+    },
+    "heat": {
+      "title": "Hot day",
+      "button": "Show me",
+      "sentences": [
+        "It will be up to {value} today. Drink enough water.",
+        "A hot day is ahead, up to {value}. Close the blinds in time.",
+        "It will be up to {value} today. Do not leave anyone in the car.",
+        "It will be hot today, up to {value}. Water the plants."
+      ]
+    },
+    "wind": {
+      "title": "Strong wind",
+      "button": "Show me",
+      "sentences": [
+        "The wind is strong, {value}. Retract the awning.",
+        "The wind is strong outside. Close the windows.",
+        "The wind is strong, {value}. Secure things on the terrace.",
+        "Strong wind, {value}. Take care outside."
+      ]
+    },
+    "frost": {
+      "title": "Frost outside",
+      "button": "Show me",
+      "sentences": [
+        "It is {value} outside. The roads may be icy.",
+        "It is freezing outside, {value}. Dress warmly.",
+        "Frost is coming. Bring the plants inside.",
+        "It is {value} outside. Allow time to scrape the car windows."
+      ]
+    },
+    "arrived": {
+      "title": "Someone came home",
+      "button": "Show me",
+      "sentences": [
+        "{name} is home.",
+        "{name} has just come home.",
+        "Welcome home, {name}.",
+        "Hello {name}, good to have you back."
+      ]
+    },
+    "bell": {
+      "title": "Someone is at the door",
+      "button": "Go to the camera",
+      "sentences": [
+        "Someone is ringing.",
+        "Someone is at the door.",
+        "The doorbell is ringing. Could someone open the door?",
+        "You have a visitor."
+      ]
+    },
+    "mail": {
+      "title": "The post is here",
+      "button": "Show me",
+      "sentences": [
+        "The post is here.",
+        "Something has arrived in the mailbox.",
+        "The postman was here.",
+        "You have mail. Could someone pick it up?"
+      ]
+    },
+    "waste": {
+      "title": "Bin collection tomorrow",
+      "button": "Show me",
+      "sentences": [
+        "The bins are collected tomorrow.",
+        "Tomorrow's collection: {event}.",
+        "Don't forget, the bins are collected tomorrow.",
+        "Please take the bins out. They are collected tomorrow."
+      ]
+    },
+    "event": {
+      "title": "Tomorrow in the calendar",
+      "button": "Show me",
+      "sentences": [
+        "Tomorrow: {event}.",
+        "Don't forget, tomorrow is {event}.",
+        "In the calendar for tomorrow: {event}.",
+        "Tomorrow is {event}. Is everything ready?"
+      ]
+    },
+    "battery": {
+      "title": "Low battery",
+      "button": "Show me",
+      "sentences": [
+        "Low battery: {list}.",
+        "Please change the battery: {list}.",
+        "These will soon stop working, the battery is low: {list}.",
+        "Time to buy batteries. {list}."
+      ]
+    },
+    "offline": {
+      "title": "Device not available",
+      "button": "Show me",
+      "sentences": [
+        "Not responding: {list}.",
+        "Lost connection for {duration}: {list}.",
+        "Please check this, it is not responding: {list}.",
+        "Something is not working. {list}."
+      ]
+    },
+    "robot": {
+      "title": "Robot needs help",
+      "button": "Show me",
+      "sentences": [
+        "{name} is stuck.",
+        "{name} needs help.",
+        "{name} has stopped. Could someone have a look?",
+        "{name} has reported a problem."
+      ]
+    },
+    "plant": {
+      "title": "Plants need water",
+      "button": "Show me",
+      "sentences": [
+        "Please water: {list}.",
+        "Thirsty plants: {list}.",
+        "The soil is dry: {list}.",
+        "Don't forget to water the plants. {list}."
+      ]
+    },
+    "car": {
+      "title": "Car is charged",
+      "button": "Show me",
+      "sentences": [
+        "The car is charged to {value}.",
+        "Charging is done, the car has {value}.",
+        "The car is ready to go. It has {value}.",
+        "The car is charged. Could someone unplug it?"
+      ]
+    }
+  },
+  "panel": {
+    "popup_open": "Show me",
+    "popup_hide": "Hide",
+    "popup_left": "Disappears in {time}.",
+    "menu": "Open the sidebar",
+    "quiet_line": "Quiet hours {from} – {to}",
+    "quiet_line_off": "Quiet hours are off",
+    "all_alerts": "All alerts",
+    "all_off": "All alerts are switched off, so the home will not say anything.",
+    "tab_alerts": "Alerts",
+    "tab_ideas": "Suggestions",
+    "tab_settings": "Settings",
+    "loading": "Loading…",
+    "not_ready": "Talk to Me is not running right now. This page will try again by itself.",
+    "empty_title": "No alerts yet",
+    "empty_text": "Look at what your home could tell you about. Nothing is switched on until you do it.",
+    "empty_button": "See suggestions",
+    "add": "Add an alert",
+    "pick": "Pick an alert on the left, or add a new one.",
+    "now": "Right now",
+    "line_after": "{how}, after {time}",
+    "line_at": "{how}, at {time}",
+    "how_voice": "Voice",
+    "how_sound": "Sound {sound}",
+    "how_silent": "Silent",
+    "how_phone": "{how} and phone",
+    "line_now": "{how}, at once",
+    "only_admin": "Only an administrator can change alerts. You can switch them and try them.",
+    "unsaved": "Not saved yet",
+    "back": "Back to the list",
+    "name": "Name",
+    "try": "Try it",
+    "save": "Save",
+    "saved": "Saved",
+    "saved_off": "Saved. The alert is switched off so far.",
+    "turn_on": "Switch on",
+    "trying": "Trying it now.",
+    "delete": "Delete this alert",
+    "delete_ask": "Delete the alert “{name}”?",
+    "delete_yes": "Delete",
+    "discard_ask": "You have changes that are not saved.",
+    "discard_yes": "Discard changes",
+    "cancel": "Go back",
+    "when": "When to tell you",
+    "device": "Device",
+    "calendar": "Calendar or sensor with a date",
+    "device_match": "Suitable",
+    "device_other": "Others",
+    "device_gone": "{id} (not available)",
+    "open_for": "Open for longer than (minutes)",
+    "words": "Only events with these words (optional)",
+    "words_hint": "for example plastic, glass",
+    "hours": "At what time",
+    "hours_all": "All day",
+    "hours_window": "Only between",
+    "days": "Stay silent on these days",
+    "days_weekend": "Weekend",
+    "days_weekend_text": "Saturday and Sunday",
+    "days_holiday": "Public holidays",
+    "days_school": "School breaks",
+    "days_where": "You can change it in Settings, under Days off.",
+    "days_no_country": "No country is set. Pick it, or pick a calendar.",
+    "days_no_dates": "The dates are not known for this country. Pick a calendar that has them.",
+    "days_dates_end": "The dates for the coming months are not known yet. Until then the alert speaks as on any other day. Updating the integration may help, or pick a calendar.",
+    "days_no_region": "Pick a region. Without it, breaks that differ between regions are left out.",
+    "days_calendar_failed": "The calendar does not answer.",
+    "days_calendar_empty": "The calendar has nothing in the next months.",
+    "days_line": "not on: {days}",
+    "set_days": "Days off",
+    "set_days_text": "Alerts can stay silent on them. You choose it in every alert.",
+    "days_country": "Country",
+    "days_country_auto": "As in Home Assistant",
+    "days_region": "Region",
+    "days_region_none": "Not chosen",
+    "days_known": "Automatically by country",
+    "days_next_holiday": "Next public holiday: {when}.",
+    "days_next_school": "Next school break: {when}.",
+    "from": "From",
+    "to": "To",
+    "repeat": "How many times",
+    "repeat_every": "Again after (minutes)",
+    "how": "How the home speaks up",
+    "mode_voice": "Says a sentence",
+    "mode_sound": "Plays a sound",
+    "mode_silent": "Stays silent",
+    "silent_text": "The speakers stay silent. The alert only comes to phones or to a screen.",
+    "sound_beep": "Beep",
+    "sound_beep_text": "One short beep",
+    "sound_lift": "Lift",
+    "sound_lift_text": "One soft tone",
+    "sound_plane": "Aeroplane",
+    "sound_plane_text": "Two tones, like the seat belt sign",
+    "sound_chime": "Chime",
+    "sound_chime_text": "Three rising tones",
+    "sound_urgent": "Urgent signal",
+    "sound_urgent_text": "For serious matters",
+    "listen": "Listen",
+    "listen_sound": "Listen to {name} on this device",
+    "say": "What the home says",
+    "say_sound": "Text on the screen and on phones",
+    "edit_sentence": "Change the sentence as you like",
+    "insert_duration": "Insert how long it has been open",
+    "insert_event": "Insert what is collected",
+    "will_say": "You will hear: “{text}”",
+    "will_show": "You will see: “{text}”",
+    "event_example": "Plastic",
+    "chime": "Play a short tone before the sentence",
+    "chime_text": "Off by default. The home then speaks straight away.",
+    "speaker_voice": "Which speaker says it",
+    "speaker_sound": "Which speaker plays it",
+    "no_speakers": "No speaker was found in Home Assistant. Choose “Stays silent”, or add a speaker first.",
+    "no_voice": "Home Assistant has no text-to-speech voice yet. Add one, for example Piper, or choose a sound.",
+    "volume": "Volume, {name}",
+    "volume_keep": "Volume as it is",
+    "unavailable": "Not available now",
+    "only_available": "Show only available",
+    "hidden_count": "Hidden: {count}",
+    "none_available": "No speaker is available right now.",
+    "quiet_what": "During quiet hours",
+    "quiet_default": "As in Settings ({what})",
+    "quiet_mute": "Stay silent",
+    "quiet_morning": "Say it once in the morning",
+    "quiet_speak": "Speak even at night",
+    "quiet_speaks": "It speaks at night too; quiet hours {from} – {to} do not apply to it.",
+    "quiet_none": "Quiet hours are switched off in Settings, so it can speak at night too.",
+    "night_line": "at night too",
+    "quiet_phone": "Phones get the message during quiet hours as well.",
+    "view": "Where it can be solved",
+    "view_label": "View on a dashboard",
+    "view_text": "The button in the pop-up and the message on a phone open this view.",
+    "view_none": "None",
+    "view_own": "Own address…",
+    "view_path": "Address in Home Assistant",
+    "view_path_hint": "for example /dashboard-home/gate",
+    "popup": "Pop-up on the screen",
+    "popup_for": "Show it for",
+    "popup_until": "Until it is solved",
+    "popup_button": "Button",
+    "popup_no_view": "Pick a view above and the pop-up gets a button that opens it.",
+    "navigate": "Open the view on a screen by itself",
+    "navigate_text": "When the alert comes, the screen opens the view you picked above without a tap. For example, somebody rings and the tablet on the wall shows the camera at the door.",
+    "navigate_no_view": "Pick a view first.",
+    "only_active": "Show only active",
+    "names": "How the home says it",
+    "names_text": "Used in the sentence. Nothing is renamed in Home Assistant.",
+    "names_check": "Some names are translated. Please check them.",
+    "names_use": "Use “{name}”",
+    "idle": "not used lately",
+    "show_idle": "Show unused ones ({count})",
+    "blinds": "Blinds open after dark",
+    "blinds_missing": "Blinds, shutters or curtains are missing.",
+    "screens": "Which screens",
+    "screens_all": "All that allow it",
+    "screens_some": "Only the ones I pick",
+    "screens_now": "Now allowed on: {names}.",
+    "screens_more": "Is a screen missing? Open Talk to Me → Settings → This screen on it and allow switching there.",
+    "no_screens": "No screen allows it yet. On the tablet, open Talk to Me → Settings → This screen, allow switching and give the screen a name.",
+    "none_active": "No screen is active right now.",
+    "screen_active": "Active",
+    "screen_inactive": "Not active now",
+    "screen_refused": "Switching is no longer allowed there",
+    "screen_gone": "Unknown screen",
+    "phone": "Message to a phone",
+    "phone_text": "It carries the same sentence. It may travel over the internet, through Google or Apple.",
+    "no_phones": "No phone with the Home Assistant app was found.",
+    "ideas_title": "This can work in your home",
+    "ideas_none": "No suitable device was found yet.",
+    "ideas_missing": "Not possible yet",
+    "set_up": "Set up",
+    "gate": "Open gate",
+    "door": "Open door",
+    "fridge": "Open fridge",
+    "waste": "Bin collection tomorrow",
+    "gate_missing": "A gate, a garage or a contact sensor is missing.",
+    "door_missing": "A contact sensor on a door is missing.",
+    "fridge_missing": "A contact sensor on a fridge is missing.",
+    "waste_missing": "A calendar or a sensor with the collection date is missing.",
+    "group_doors": "Doors and windows",
+    "group_safety": "Safety",
+    "group_lights": "Lights and appliances",
+    "group_air": "Kitchen, air and temperature",
+    "group_weather": "Weather",
+    "group_people": "People and calendar",
+    "group_care": "Looking after things",
+    "all_rooms": "All rooms",
+    "room": "Show devices from",
+    "no_room": "Without a room",
+    "ideas_count": "{count} alerts fit your home. Nothing is switched on until you adjust the sentence and switch the alert on.",
+    "ideas_room_none": "There is nothing for this room.",
+    "set_up_all": "Set up for {count}",
+    "devices": "Devices ({count})",
+    "show_more": "Show {count} more",
+    "second_climate": "Heating or cooling",
+    "second_weather": "Weather",
+    "above": "More than ({unit})",
+    "below": "Less than ({unit})",
+    "lasts_for": "Lasts longer than (minutes)",
+    "done_after": "Done when it has been still for (minutes)",
+    "check_at": "Check at",
+    "moment_text": "The home speaks up right when it happens.",
+    "insert_time": "Insert how long it has lasted",
+    "already": "already set up",
+    "by_hand": "No device is an obvious match. If you have one, pick it yourself.",
+    "today_at": "In the morning, at",
+    "today_text": "At this time the home looks at the forecast in Home Assistant and speaks only when there is a reason.",
+    "day_before": "The evening before, at",
+    "insert_list": "Insert which devices",
+    "insert_value": "Insert the measured value",
+    "device_example": "device",
+    "safety_text": "This is only an extra message. It does not replace a real detector with its own siren.",
+    "error_no_second": "Pick the second device as well.",
+    "window": "Window left open",
+    "window_missing": "A window or its contact sensor is missing.",
+    "lock": "Door not locked",
+    "lock_missing": "A smart lock is missing.",
+    "evening": "Evening check of doors",
+    "evening_missing": "A sensor on a door or a lock is missing.",
+    "open_away": "Left open and nobody is home",
+    "open_away_missing": "A sensor on a door or a window, or a person, is missing.",
+    "open_heating": "Window open while heating",
+    "open_heating_missing": "A sensor on a window or a heating device is missing.",
+    "open_rain": "Window open in the rain",
+    "open_rain_missing": "A sensor on a window or a weather forecast is missing.",
+    "leak": "Water leak",
+    "leak_missing": "A water leak sensor is missing.",
+    "smoke": "Smoke",
+    "smoke_missing": "A smoke detector is missing.",
+    "co": "Carbon monoxide",
+    "co_missing": "A carbon monoxide detector is missing.",
+    "gas": "Gas",
+    "gas_missing": "A gas detector is missing.",
+    "alarm_away": "Alarm not set and nobody is home",
+    "alarm_away_missing": "An alarm or a person is missing.",
+    "light": "Light left on",
+    "light_missing": "A light is missing.",
+    "light_away": "Lights on and nobody is home",
+    "light_away_missing": "A light or a person is missing.",
+    "light_day": "Outdoor lights on during the day",
+    "light_day_missing": "An outdoor light is missing.",
+    "machine": "Washer, dryer or dishwasher is done",
+    "machine_missing": "A plug that measures power is missing.",
+    "forgotten": "Appliance left on",
+    "forgotten_missing": "A smart plug is missing.",
+    "tv_away": "TV on and nobody is home",
+    "tv_away_missing": "A television or a person is missing.",
+    "climate_away": "Heating or cooling an empty home",
+    "climate_away_missing": "A heating device or a person is missing.",
+    "fridge_warm": "Fridge too warm",
+    "fridge_warm_missing": "A thermometer in the fridge is missing.",
+    "freezer_warm": "Freezer too warm",
+    "freezer_warm_missing": "A thermometer in the freezer is missing.",
+    "co2": "Stale air",
+    "co2_missing": "A carbon dioxide sensor is missing.",
+    "dust": "Dust in the air",
+    "dust_missing": "A dust sensor is missing.",
+    "humid": "Too humid",
+    "humid_missing": "A humidity sensor is missing.",
+    "dry": "Air too dry",
+    "dry_missing": "A humidity sensor is missing.",
+    "cold": "Cold in a room",
+    "cold_missing": "A room thermometer is missing.",
+    "hot": "Hot in a room",
+    "hot_missing": "A room thermometer is missing.",
+    "ice": "Ice in the morning",
+    "ice_missing": "A weather forecast or an outdoor thermometer is missing.",
+    "ice_text": "This is only an estimate from the temperature, humidity and rain or snow. A thermometer alone knows only the temperature.",
+    "rain": "Rain today",
+    "rain_missing": "A weather forecast is missing.",
+    "snow": "Snow today",
+    "snow_missing": "A weather forecast is missing.",
+    "storm": "Storms today",
+    "storm_missing": "A weather forecast is missing.",
+    "heat": "Hot day",
+    "heat_missing": "A weather forecast is missing.",
+    "wind": "Strong wind",
+    "wind_missing": "A wind sensor or a weather forecast with wind is missing.",
+    "frost": "Frost outside",
+    "frost_missing": "An outdoor thermometer or a weather forecast is missing.",
+    "arrived": "Someone came home",
+    "arrived_missing": "A person is missing.",
+    "bell": "Someone is at the door",
+    "bell_missing": "A doorbell is missing.",
+    "mail": "The post is here",
+    "mail_missing": "A sensor in the mailbox is missing.",
+    "event": "Tomorrow in the calendar",
+    "event_missing": "A calendar is missing.",
+    "battery": "Low battery",
+    "battery_missing": "A device with a battery is missing.",
+    "offline": "Device not available",
+    "offline_missing": "A device worth watching is missing.",
+    "robot": "Vacuum or mower needs help",
+    "robot_missing": "A robot vacuum or mower is missing.",
+    "plant": "Plants need water",
+    "plant_missing": "A soil moisture sensor is missing.",
+    "car": "Car is charged",
+    "car_missing": "The battery sensor of a car is missing.",
+    "set_voice": "Voice",
+    "set_speakers": "Speakers offered for new alerts",
+    "set_tts": "Voice",
+    "set_auto": "Automatic",
+    "set_language": "Language",
+    "set_night": "Quiet hours",
+    "set_night_text": "Speakers and screens stay calm.",
+    "set_policy": "What to do with alerts at night",
+    "set_screen": "New alerts start with",
+    "set_screen_text": "You can change it in every alert.",
+    "set_popup": "Pop-up shown for",
+    "set_view": "View",
+    "set_phones": "Phones",
+    "set_here": "This screen",
+    "set_here_text": "Applies only to the device and browser you are using now.",
+    "here_popups": "Show pop-ups here",
+    "here_popups_text": "Alerts appear over any page of Home Assistant.",
+    "here_navigate": "This screen may switch to another view by itself",
+    "here_navigate_text": "Good for a tablet on the wall. On your own phone it would interrupt you.",
+    "here_name": "Name of this screen",
+    "here_name_hint": "for example Tablet in the hall",
+    "minute": "{n} minute",
+    "minutes": "{n} minutes",
+    "seconds": "{n} seconds",
+    "error": "It did not work. Please try again.",
+    "error_invalid": "Something is missing or not filled in correctly.",
+    "error_no_speaker": "Pick at least one speaker, or choose “Stays silent”.",
+    "error_no_phone": "Pick at least one phone, or switch the message off.",
+    "error_no_screen": "Pick at least one screen, or choose all.",
+    "error_no_view": "Pick a view the screen should switch to.",
+    "error_nowhere": "Nobody would notice this alert. Switch on the pop-up or the message to a phone.",
+    "error_wrong_device": "This device does not fit this alert.",
+    "error_not_found": "This alert no longer exists.",
+    "error_not_ready": "Talk to Me is not running right now.",
+    "error_unauthorized": "Only an administrator can do this.",
+    "set_language_text": "Applies to the panel, the sentences and the names in suggestions. Alerts you have saved stay as you wrote them.",
+    "set_language_auto": "Automatic ({name})",
+    "unreviewed": "This translation has not been checked by a native speaker yet. If something sounds odd, please report it on GitHub.",
+    "voice_language": "The voice “{voice}” cannot speak this language. Pick another voice.",
+    "sentence_language": "Language of this sentence"
+  }
+}

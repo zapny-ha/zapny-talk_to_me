@@ -18,10 +18,12 @@ from .announcer import Announcer
 from .const import STORAGE_KEY_CONFIG, STORAGE_KEY_RUNTIME, STORAGE_VERSION
 from .days import Days
 from .engine import Runner
+from .languages import pick_language
 from .models import ALERT_SCHEMA, SCREEN_SCHEMA, SETTINGS_SCHEMA, validate_alert
 from .templates import CHECK, TEMPLATES, TODAY, TOMORROW
-from .texts import pick_language, uses_place
+from .texts import example_event, uses_place
 from .usage import async_find_unused
+from .voices import speaks, voice_languages
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -206,6 +208,7 @@ class Manager:
         alert = validate_alert(data)
         old = self.alerts.get(alert["id"])
         alert["enabled"] = old["enabled"] if old else False
+        alert["language"] = alert["language"] or self.language
         self.alerts[alert["id"]] = alert
         await self._async_save_config()
         fresh = old is None or any(old[key] != alert[key] for key in WATCHED)
@@ -247,8 +250,14 @@ class Manager:
 
     async def async_save_settings(self, data: dict[str, Any]) -> None:
         """Change the settings, apart from the main switch."""
-        old = self.settings
+        old, language = self.settings, self.language
         self.settings = SETTINGS_SCHEMA({**data, "enabled": old["enabled"]})
+        if language != self.language:
+            # Alerts from older versions do not know their language yet.
+            self.alerts = {
+                alert_id: {**alert, "language": alert["language"] or language}
+                for alert_id, alert in self.alerts.items()
+            }
         await self._async_save_config()
         if any(old[key] != self.settings[key] for key in ("days", "language")):
             await self.days.async_refresh()
@@ -334,11 +343,8 @@ class Manager:
         if value is None and TEMPLATES[alert["template"]].kind == TODAY:
             value = alert["threshold"]  # "Up to -2 degrees today" would sound odd.
         if not event:
-            sk = self.language == "sk"
-            if alert["template"] == "waste":
-                event = "Plasty" if sk else "Plastic"
-            else:
-                event = "Oslava" if sk else "Party"
+            kind = "waste" if alert["template"] == "waste" else "event"
+            event = example_event(kind, self.language)
         self.announcer.announce(
             alert,
             seconds=max(alert["delay"], 60),
@@ -389,16 +395,20 @@ class Manager:
 
     @property
     def language(self) -> str:
-        """Return the language of the sentences."""
+        """Return the language of the panel, of pop-ups and of the sentences."""
         return pick_language(self.settings["language"] or self.hass.config.language)
 
-    @property
-    def voice(self) -> str | None:
-        """Return the text-to-speech entity to use."""
+    def voice(self, language: str) -> str | None:
+        """Return the text-to-speech entity to use for a language."""
         if self.settings["tts"]:
             return self.settings["tts"]
         voices = sorted(self.hass.states.async_entity_ids("tts"))
-        return voices[0] if voices else None
+        fits = [
+            voice
+            for voice in voices
+            if speaks(voice_languages(self.hass, voice) or [], language)
+        ]
+        return next(iter(fits or voices), None)
 
     @callback
     def add_listener(self, listener: Callable[[str | None], None]) -> CALLBACK_TYPE:

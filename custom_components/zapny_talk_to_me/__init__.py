@@ -39,7 +39,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(f"{STATIC_URL}/{name}", str(FOLDER / name), True)
-            for name in ("frontend", "sounds", "brand")
+            for name in ("frontend", "languages", "sounds", "brand")
         ]
     )
     async_register_commands(hass)

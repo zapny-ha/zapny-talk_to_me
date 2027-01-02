@@ -33,6 +33,7 @@ from .templates import (
     unit_of,
 )
 from .texts import button, clean_name, is_named, suggestions, title, uses_place
+from .voices import voice_languages
 
 # Entities that only describe a device are worth watching just for these.
 DIAGNOSTIC = ("battery",)
@@ -238,7 +239,11 @@ def find_options(hass: HomeAssistant) -> dict[str, Any]:
     return {
         "speakers": sorted(speakers, key=lambda item: item["name"].lower()),
         "voices": [
-            {"entity_id": state.entity_id, "name": state.name}
+            {
+                "entity_id": state.entity_id,
+                "name": state.name,
+                "languages": voice_languages(hass, state.entity_id),
+            }
             for state in hass.states.async_all("tts")
         ],
         "phones": sorted(phones, key=lambda item: item["name"].lower()),
@@ -358,6 +363,7 @@ def suggest_alert(
         "repeat_interval": rules.repeat_interval,
         "quiet": rules.quiet,
         "sound": rules.sound,
+        "language": language,
         "sentence": sentences[0],
         "speakers": settings["speakers"],
         "path": settings["path"],
