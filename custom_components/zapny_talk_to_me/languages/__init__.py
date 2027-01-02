@@ -21,6 +21,12 @@ LANGUAGES: dict[str, dict[str, Any]] = {
 }
 ENGLISH = LANGUAGES["en"]
 
+# How each language writes the values that change, such as {duration}.
+TOKENS: dict[str, list[str]] = {
+    kind: sorted({data["tokens"][kind] for data in LANGUAGES.values()})
+    for kind in ENGLISH["tokens"]
+}
+
 
 def _slavic(n: int) -> str:
     return "one" if n == 1 else "few" if 2 <= n <= 4 else "other"

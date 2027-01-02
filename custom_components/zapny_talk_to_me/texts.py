@@ -12,6 +12,7 @@ import re
 from .languages import (
     LANGUAGES,
     PLURALS,
+    TOKENS,
     alert_texts,
     grammar,
     pick_language,
@@ -20,11 +21,9 @@ from .languages import (
 
 def _token(kind: str) -> re.Pattern:
     """Match a value in any language, so that saved alerts always work."""
-    words = {data["tokens"][kind] for data in LANGUAGES.values()}
-    if kind == "event":
-        words.add("udalost")
+    words = [*TOKENS[kind], *(["udalost"] if kind == "event" else [])]
     return re.compile(
-        r"\{\s*(?:" + "|".join(map(re.escape, sorted(words))) + r")\s*\}", re.IGNORECASE
+        r"\{\s*(?:" + "|".join(map(re.escape, words)) + r")\s*\}", re.IGNORECASE
     )
 
 

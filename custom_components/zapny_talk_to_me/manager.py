@@ -208,6 +208,7 @@ class Manager:
         alert = validate_alert(data)
         old = self.alerts.get(alert["id"])
         alert["enabled"] = old["enabled"] if old else False
+        alert["language"] = alert["language"] or self.language
         self.alerts[alert["id"]] = alert
         await self._async_save_config()
         fresh = old is None or any(old[key] != alert[key] for key in WATCHED)
@@ -249,8 +250,14 @@ class Manager:
 
     async def async_save_settings(self, data: dict[str, Any]) -> None:
         """Change the settings, apart from the main switch."""
-        old = self.settings
+        old, language = self.settings, self.language
         self.settings = SETTINGS_SCHEMA({**data, "enabled": old["enabled"]})
+        if language != self.language:
+            # Alerts from older versions do not know their language yet.
+            self.alerts = {
+                alert_id: {**alert, "language": alert["language"] or language}
+                for alert_id, alert in self.alerts.items()
+            }
         await self._async_save_config()
         if any(old[key] != self.settings[key] for key in ("days", "language")):
             await self.days.async_refresh()
@@ -391,13 +398,11 @@ class Manager:
         """Return the language of the panel, of pop-ups and of the sentences."""
         return pick_language(self.settings["language"] or self.hass.config.language)
 
-    @property
-    def voice(self) -> str | None:
-        """Return the text-to-speech entity to use."""
+    def voice(self, language: str) -> str | None:
+        """Return the text-to-speech entity to use for a language."""
         if self.settings["tts"]:
             return self.settings["tts"]
         voices = sorted(self.hass.states.async_entity_ids("tts"))
-        language = self.language
         fits = [
             voice
             for voice in voices

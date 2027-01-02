@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Dein Zuhause kann dich auf ein offenes Tor, eine offene Tür oder einen offenen Kühlschrank und auf die Müllabfuhr am nächsten Tag hinweisen. Öffne nach dem Hinzufügen Talk to Me in der Seitenleiste. Nichts wird eingeschaltet, bis du es tust."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "Alle Hinweise"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Ausprobieren: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Aktiv: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "Dieser Hinweis ist nicht vollständig. Öffne Talk to Me und prüfe ihn."
+    }
+  }
+}

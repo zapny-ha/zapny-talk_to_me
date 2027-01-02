@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Az otthonod szólni tud majd, ha nyitva maradt a kapu, az ajtó vagy a hűtő, és ha holnap viszik a szemetet. Hozzáadás után nyisd meg a Talk to Me panelt az oldalsávban. Semmi sem kapcsol be, amíg te be nem kapcsolod."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Már be van állítva."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "Minden értesítés"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Kipróbálás: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Aktív: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "Ez az értesítés nem teljes. Nyisd meg a Talk to Me panelt, és ellenőrizd."
+    }
+  }
+}

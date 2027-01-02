@@ -363,6 +363,7 @@ def suggest_alert(
         "repeat_interval": rules.repeat_interval,
         "quiet": rules.quiet,
         "sound": rules.sound,
+        "language": language,
         "sentence": sentences[0],
         "speakers": settings["speakers"],
         "path": settings["path"],

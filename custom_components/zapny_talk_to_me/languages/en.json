@@ -839,6 +839,7 @@
     "set_language_text": "Applies to the panel, the sentences and the names in suggestions. Alerts you have saved stay as you wrote them.",
     "set_language_auto": "Automatic ({name})",
     "unreviewed": "This translation has not been checked by a native speaker yet. If something sounds odd, please report it on GitHub.",
-    "voice_language": "The voice “{voice}” cannot speak this language. Pick another voice."
+    "voice_language": "The voice “{voice}” cannot speak this language. Pick another voice.",
+    "sentence_language": "Language of this sentence"
   }
 }

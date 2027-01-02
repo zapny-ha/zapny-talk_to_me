@@ -80,7 +80,8 @@ Ak sa má tablet na stene sám prepínať, otvor na ňom **Talk to Me → Nastav
 - **Počasie:** domov používa počasie, ktoré už máš v Home Assistante, a sám nič nesťahuje. Námrazu priamo nikto nehlási, preto je to odhad z teploty, vlhkosti a zrážok.
 - **Noc:** každé upozornenie sa môže riadiť nočným pokojom, mlčať, počkať do rána alebo sa ozvať aj v noci. Voda, dym, oxid uhoľnatý a plyn sa v noci ozvú od začiatku.
 - **Voľné dni:** štátne sviatky a školské prázdniny počíta integrácia priamo u teba doma z knižnice [holidays](https://pypi.org/project/holidays/), podľa krajiny v Home Assistante. V nastaveniach vieš zmeniť krajinu, vybrať kraj alebo použiť vlastný kalendár z Home Assistanta. Keď termíny nepozná, upozornenie sa ozve ako v bežný deň a panel ti to povie. Upozornenia na vodu, dym a plyn na pracovný deň nikdy nečakajú.
-- **Názvy:** dom môže zariadenie volať inak než Home Assistant. K bežným anglickým názvom ponúkne slovenský a ty si ho upravíš. V Home Assistante sa nič nepremenuje.
+- **Jazyky:** angličtina, slovenčina, čeština, nemčina, poľština a maďarčina. Jedna voľba v nastaveniach zmení panel, vety aj názvy v návrhoch; uložené upozornenia ostanú tak, ako ich máš napísané. Češtinu, nemčinu, poľštinu a maďarčinu preložila AI a čakajú na kontrolu rodeného hovoriaceho. Každý jazyk je jeden súbor v priečinku `languages`, takže opravu alebo nový jazyk sa dá ľahko poslať.
+- **Názvy:** dom môže zariadenie volať inak než Home Assistant. K bežným anglickým názvom ponúkne názov v jazyku panela a ty si ho upravíš. V Home Assistante sa nič nepremenuje.
 
 ## Súkromie
 
@@ -91,7 +92,7 @@ Integrácia beží v tvojom Home Assistante. Nepotrebuje účet ani AI a údaje 
 
 ## Jazyky
 
-Angličtina a slovenčina. Texty panela sú v `frontend/i18n.js`, navrhované vety v `texts.py` a názvy entít v `translations`.
+Angličtina, slovenčina, čeština, nemčina, poľština a maďarčina. Texty panela, vety a názvy zariadení sú v `languages`, jeden súbor na jazyk, názvy entít v `translations`.
 
 ## Ako vznikla
 

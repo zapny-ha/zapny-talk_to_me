@@ -1095,6 +1095,7 @@
     "set_language_text": "Platí pre panel, vety aj názvy v návrhoch. Uložené upozornenia ostanú tak, ako ich máš napísané.",
     "set_language_auto": "Automaticky ({name})",
     "unreviewed": "Tento preklad ešte neskontroloval rodený hovoriaci. Ak niečo znie čudne, napíš nám to, prosím, na GitHub.",
-    "voice_language": "Hlas „{voice}“ tento jazyk nevie. Vyber iný hlas."
+    "voice_language": "Hlas „{voice}“ tento jazyk nevie. Vyber iný hlas.",
+    "sentence_language": "Jazyk tejto vety"
   }
 }

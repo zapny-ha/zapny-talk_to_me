@@ -71,7 +71,7 @@ class Announcer:
         only_speakers: bool = False,
     ) -> None:
         """Announce an alert everywhere the user asked for."""
-        language = self.manager.language
+        language = alert["language"] or self.manager.language
         values = {
             "seconds": seconds,
             "event": event,
@@ -192,7 +192,11 @@ class Announcer:
                         )
                     await self._until_done(
                         entity_id,
-                        self._speak(entity_id, spoken),
+                        self._speak(
+                            entity_id,
+                            spoken,
+                            alert["language"] or self.manager.language,
+                        ),
                         3 + len(spoken) * 0.1,
                         busy,
                     )
@@ -229,11 +233,11 @@ class Announcer:
         async with asyncio.timeout(CALL_TIMEOUT):
             await self.hass.services.async_call(domain, service, data, blocking=True)
 
-    async def _speak(self, entity_id: str, message: str) -> None:
-        engine = self.manager.voice
+    async def _speak(self, entity_id: str, message: str, wanted: str) -> None:
+        engine = self.manager.voice(wanted)
         if engine is None:
             raise HomeAssistantError("Home Assistant has no text-to-speech voice")
-        language = voice_language(self.hass, engine, self.manager.language)
+        language = voice_language(self.hass, engine, wanted)
         if self._is_music_assistant(entity_id):
             # Music Assistant rings a bell before every announcement, and
             # tts.speak has no way to ask it not to.

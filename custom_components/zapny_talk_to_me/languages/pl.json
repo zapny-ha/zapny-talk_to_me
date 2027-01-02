@@ -1,0 +1,1101 @@
+{
+  "name": "Polski",
+  "reviewed": false,
+  "grammar": {
+    "plural": "polish",
+    "units": {
+      "second": {
+        "one": "sekundę",
+        "few": "sekundy",
+        "other": "sekund"
+      },
+      "minute": {
+        "one": "minutę",
+        "few": "minuty",
+        "other": "minut"
+      },
+      "hour": {
+        "one": "godzinę",
+        "few": "godziny",
+        "other": "godzin"
+      },
+      "day": {
+        "one": "dzień",
+        "few": "dni",
+        "other": "dni"
+      }
+    },
+    "spoken": {
+      "second": {
+        "1": "jedną",
+        "2": "dwie"
+      },
+      "minute": {
+        "1": "jedną",
+        "2": "dwie"
+      },
+      "hour": {
+        "1": "jedną",
+        "2": "dwie"
+      },
+      "day": {
+        "1": "jeden",
+        "2": "dwa"
+      }
+    },
+    "and": " i ",
+    "more": " i jeszcze {n}",
+    "decimal": ",",
+    "measures": {
+      "°C": "stopni",
+      "°F": "stopni",
+      "%": "procent",
+      "µg/m³": "mikrogramów",
+      "km/h": "kilometrów na godzinę",
+      "m/s": "metrów na sekundę",
+      "mph": "mil na godzinę"
+    }
+  },
+  "tokens": {
+    "duration": "czas",
+    "list": "lista",
+    "value": "wartość",
+    "event": "wydarzenie"
+  },
+  "examples": {
+    "waste": "Plastik",
+    "event": "Impreza"
+  },
+  "alerts": {
+    "gate": {
+      "title": "Otwarta brama",
+      "button": "Przejdź do bramy",
+      "sentences": [
+        "{name}: otwarte już {czas}.",
+        "{name}: otwarte.",
+        "Uwaga, otwarte: {name}.",
+        "{name}: nadal otwarte. Czy ktoś może zamknąć?"
+      ]
+    },
+    "door": {
+      "title": "Otwarte drzwi",
+      "button": "Przejdź do drzwi",
+      "sentences": [
+        "{name}: otwarte już {czas}.",
+        "{name}: otwarte.",
+        "Uwaga, otwarte: {name}.",
+        "{name}: nadal otwarte. Czy ktoś może zamknąć drzwi?"
+      ]
+    },
+    "window": {
+      "title": "Otwarte okno",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: otwarte już {czas}.",
+        "{name}: otwarte.",
+        "Uwaga, otwarte: {name}.",
+        "{name}: nadal otwarte. Czy ktoś może zamknąć okno?"
+      ]
+    },
+    "fridge": {
+      "title": "Otwarta lodówka",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: otwarte już {czas}.",
+        "{name}: otwarte.",
+        "Lodówka jest otwarta już {czas}.",
+        "Lodówka jest nadal otwarta. Czy ktoś może ją zamknąć?"
+      ]
+    },
+    "lock": {
+      "title": "Drzwi niezamknięte na klucz",
+      "button": "Przejdź do zamka",
+      "sentences": [
+        "{name}: niezamknięte na klucz już {czas}.",
+        "{name}: niezamknięte na klucz.",
+        "Uwaga, niezamknięte na klucz: {name}.",
+        "{name}: nadal niezamknięte na klucz. Czy ktoś może zamknąć?"
+      ]
+    },
+    "evening": {
+      "title": "Wieczorna kontrola drzwi",
+      "button": "Pokaż",
+      "sentences": [
+        "Zanim pójdziecie spać, nadal otwarte: {lista}.",
+        "Dobranoc. Sprawdźcie jeszcze, proszę: {lista}.",
+        "Coś jest jeszcze otwarte. {lista}.",
+        "Nie wszystko jest zamknięte na noc. Czy ktoś może sprawdzić? {lista}."
+      ]
+    },
+    "open_away": {
+      "title": "Otwarte, a nikogo nie ma w domu",
+      "button": "Pokaż",
+      "sentences": [
+        "Nikogo nie ma w domu, a nadal otwarte: {lista}.",
+        "Zostało otwarte: {lista}.",
+        "Dom jest pusty, ale niezamknięty: {lista}.",
+        "Coś nie zostało zamknięte. {lista}."
+      ]
+    },
+    "open_heating": {
+      "title": "Okno otwarte podczas ogrzewania",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: otwarte, a działa ogrzewanie lub chłodzenie.",
+        "Ogrzewamy ogród. Otwarte: {name}.",
+        "Zamknijcie, proszę: {name}. Działa ogrzewanie lub chłodzenie.",
+        "{name}: otwarte już {czas}, a działa ogrzewanie lub chłodzenie."
+      ]
+    },
+    "open_rain": {
+      "title": "Okno otwarte podczas deszczu",
+      "button": "Pokaż",
+      "sentences": [
+        "Pada deszcz, a otwarte jest: {lista}.",
+        "Zaczęło padać. Zamknijcie, proszę: {lista}.",
+        "Deszcz. Nadal otwarte: {lista}.",
+        "Szybko zamknijcie okna, pada deszcz. {lista}."
+      ]
+    },
+    "blinds": {
+      "title": "Żaluzje otwarte po zmroku",
+      "button": "Przejdź do żaluzji",
+      "sentences": [
+        "Jest ciemno, a żaluzje są nadal otwarte: {lista}.",
+        "Na zewnątrz jest ciemno. Zamknijcie, proszę, żaluzje: {lista}.",
+        "Widać nas z zewnątrz. Nadal otwarte: {lista}.",
+        "Żaluzje są nadal otwarte. Czy ktoś może je zamknąć? {lista}."
+      ]
+    },
+    "leak": {
+      "title": "Wyciek wody",
+      "button": "Pokaż",
+      "sentences": [
+        "Uwaga, wycieka woda! {lista}.",
+        "Cieknie woda. Sprawdźcie to natychmiast: {lista}.",
+        "Uwaga, woda jest tam, gdzie nie powinno jej być. {lista}.",
+        "Wyciek wody: {lista}. Zakręćcie dopływ wody."
+      ]
+    },
+    "smoke": {
+      "title": "Dym",
+      "button": "Pokaż",
+      "sentences": [
+        "Uwaga, dym! {lista}.",
+        "Uwaga, włączył się czujnik dymu: {lista}.",
+        "W domu jest dym. Wyjdźcie i wezwijcie pomoc. {lista}.",
+        "Wykryto dym: {lista}. Sprawdźcie to natychmiast."
+      ]
+    },
+    "co": {
+      "title": "Tlenek węgla",
+      "button": "Pokaż",
+      "sentences": [
+        "Uwaga, tlenek węgla! Wyjdźcie na zewnątrz. {lista}.",
+        "Niebezpieczeństwo, tlenek węgla: {lista}. Natychmiast opuśćcie dom.",
+        "Wykryto tlenek węgla. Wyprowadźcie wszystkich na zewnątrz i wezwijcie pomoc.",
+        "Uwaga, tlenek węgla. Otwórzcie okna i wyjdźcie. {lista}."
+      ]
+    },
+    "gas": {
+      "title": "Gaz",
+      "button": "Pokaż",
+      "sentences": [
+        "Uwaga, gaz! {lista}.",
+        "Ulatnia się gaz. Nie dotykajcie włączników i wyjdźcie na zewnątrz. {lista}.",
+        "Uwaga, wykryto gaz: {lista}.",
+        "W domu jest gaz. Wyjdźcie i wezwijcie pomoc."
+      ]
+    },
+    "alarm_away": {
+      "title": "Alarm niewłączony, a nikogo nie ma w domu",
+      "button": "Przejdź do alarmu",
+      "sentences": [
+        "Nikogo nie ma w domu, a alarm nie jest włączony.",
+        "Alarm nie został włączony.",
+        "Dom jest pusty, a alarm jest wyłączony.",
+        "Wszyscy wyszli. Czy włączyć alarm?"
+      ]
+    },
+    "light": {
+      "title": "Niezgaszone światło",
+      "button": "Przejdź do światła",
+      "sentences": [
+        "{name}: świeci się już {czas}.",
+        "{name}: nadal się świeci.",
+        "{name}: czy ktoś tego potrzebuje? Świeci się już {czas}.",
+        "{name}: świeci się. Czy ktoś może zgasić?"
+      ]
+    },
+    "light_away": {
+      "title": "Światło się świeci, a nikogo nie ma w domu",
+      "button": "Przejdź do świateł",
+      "sentences": [
+        "Nikogo nie ma w domu, a świeci się: {lista}.",
+        "Zostało zapalone światło: {lista}.",
+        "Dom jest pusty, ale świeci się: {lista}.",
+        "W pustym domu światło świeci się już {czas}."
+      ]
+    },
+    "light_day": {
+      "title": "Światło na zewnątrz w ciągu dnia",
+      "button": "Przejdź do świateł",
+      "sentences": [
+        "Jest jasno, a na zewnątrz świeci się: {lista}.",
+        "Na zewnątrz nadal się świeci: {lista}.",
+        "Dzień dobry, na zewnątrz zostało zapalone: {lista}.",
+        "Na zewnątrz światło świeci się w dzień już {czas}."
+      ]
+    },
+    "machine": {
+      "title": "Pranie gotowe",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: gotowe.",
+        "{name}: gotowe, można wyjmować.",
+        "Gotowe. {name} czeka na was.",
+        "{name}: gotowe. Czy ktoś może wyjąć?"
+      ]
+    },
+    "forgotten": {
+      "title": "Niewyłączony sprzęt",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: włączone już {czas}.",
+        "{name}: nadal włączone.",
+        "Uwaga, może to ktoś zapomniał wyłączyć: {name}.",
+        "{name}: nadal włączone. Czy ktoś może wyłączyć?"
+      ]
+    },
+    "tv_away": {
+      "title": "Telewizor gra, a nikogo nie ma w domu",
+      "button": "Pokaż",
+      "sentences": [
+        "Nikogo nie ma w domu, a nadal gra: {lista}.",
+        "Telewizor jest nadal włączony.",
+        "Telewizor gra w pustym domu: {lista}.",
+        "Włączone już {czas}, choć nikogo nie ma w domu: {lista}."
+      ]
+    },
+    "climate_away": {
+      "title": "Ogrzewanie lub chłodzenie pustego domu",
+      "button": "Pokaż",
+      "sentences": [
+        "Nikogo nie ma w domu, a działa: {lista}.",
+        "W pustym domu działa ogrzewanie lub chłodzenie.",
+        "Zostało włączone ogrzewanie lub chłodzenie: {lista}.",
+        "Działa już {czas}, choć nikogo nie ma w domu: {lista}."
+      ]
+    },
+    "fridge_warm": {
+      "title": "Za ciepła lodówka",
+      "button": "Pokaż",
+      "sentences": [
+        "Lodówka jest za ciepła. W środku jest {wartość}.",
+        "Sprawdźcie lodówkę, w środku jest {wartość}.",
+        "Uwaga, lodówka nie chłodzi. W środku jest {wartość}.",
+        "Lodówka jest za ciepła już {czas}."
+      ]
+    },
+    "freezer_warm": {
+      "title": "Za ciepła zamrażarka",
+      "button": "Pokaż",
+      "sentences": [
+        "Zamrażarka jest za ciepła. W środku jest {wartość}.",
+        "Sprawdźcie zamrażarkę, w środku jest {wartość}.",
+        "Uwaga, zamrażarka się rozmraża. W środku jest {wartość}.",
+        "Zamrażarka jest za ciepła już {czas}."
+      ]
+    },
+    "co2": {
+      "title": "Nieświeże powietrze",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: powietrze jest nieświeże. Otwórzcie, proszę, okno.",
+        "{place}: pora przewietrzyć.",
+        "{place}: dwutlenek węgla osiągnął {wartość}.",
+        "{place}: trudno tu oddychać. Czy ktoś może otworzyć okno?"
+      ]
+    },
+    "dust": {
+      "title": "Pył w powietrzu",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: w powietrzu jest dużo pyłu.",
+        "{place}: powietrze nie jest czyste, poziom pyłu to {wartość}.",
+        "{place}: włączcie, proszę, oczyszczacz powietrza.",
+        "{place}: powietrze jest gorsze niż zwykle."
+      ]
+    },
+    "humid": {
+      "title": "Za wilgotno",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: jest za wilgotno, {wartość}. Przewietrzcie, proszę.",
+        "{place}: wilgotność wynosi {wartość}.",
+        "{place}: wilgotno jest już {czas}. Uwaga na pleśń.",
+        "{place}: czy ktoś może otworzyć okno? Jest wilgotno."
+      ]
+    },
+    "dry": {
+      "title": "Za suche powietrze",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: powietrze jest za suche, {wartość}.",
+        "{place}: wilgotność to tylko {wartość}.",
+        "{place}: powietrze jest suche. Pomógłby nawilżacz.",
+        "{place}: powietrze jest suche już {czas}."
+      ]
+    },
+    "cold": {
+      "title": "Zimno w pokoju",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: jest zimno, tylko {wartość}.",
+        "{place}: temperatura spadła do {wartość}.",
+        "{place}: zimno jest już {czas}. Czy okno jest otwarte?",
+        "{place}: jest zimno. Czy ktoś może podkręcić ogrzewanie?"
+      ]
+    },
+    "hot": {
+      "title": "Gorąco w pokoju",
+      "button": "Pokaż",
+      "sentences": [
+        "{place}: jest gorąco, {wartość}.",
+        "{place}: temperatura wzrosła do {wartość}.",
+        "{place}: gorąco jest już {czas}. Zasłońcie, proszę, żaluzje.",
+        "{place}: jest gorąco. Czy ktoś może włączyć chłodzenie?"
+      ]
+    },
+    "ice": {
+      "title": "Poranne oblodzenie",
+      "button": "Pokaż",
+      "sentences": [
+        "Uwaga na oblodzenie, drogi i chodniki mogą być śliskie.",
+        "Na zewnątrz jest około {wartość} i może być ślisko. Uważajcie.",
+        "Na samochodzie może być rano lód. Zaplanujcie czas na skrobanie szyb.",
+        "Na zewnątrz jest mróz i wilgoć. Ostrożnie na schodach."
+      ]
+    },
+    "rain": {
+      "title": "Dziś deszcz",
+      "button": "Pokaż",
+      "sentences": [
+        "Dziś ma padać deszcz. Weźcie parasol.",
+        "Dziś będzie padać. Załóżcie kurtkę przeciwdeszczową.",
+        "Dziś ma padać deszcz. Schowajcie to, co nie powinno zmoknąć.",
+        "Dzień dobry. Dziś będzie padać deszcz."
+      ]
+    },
+    "snow": {
+      "title": "Dziś śnieg",
+      "button": "Pokaż",
+      "sentences": [
+        "Dziś ma padać śnieg. Załóżcie ciepłe buty.",
+        "Dziś będzie padać śnieg. Zaplanujcie więcej czasu na drogę.",
+        "Dziś ma padać śnieg. Może trzeba będzie odśnieżyć chodnik.",
+        "Dzień dobry. Dziś ma padać śnieg."
+      ]
+    },
+    "storm": {
+      "title": "Dziś burze",
+      "button": "Pokaż",
+      "sentences": [
+        "Dziś mają być burze. Przed wyjściem zamknijcie okna.",
+        "Dziś może przyjść burza. Zwińcie markizę.",
+        "Dziś mają być burze. Obserwujcie pogodę.",
+        "Dziś może przyjść burza. Odłączcie to, czego nie potrzebujecie."
+      ]
+    },
+    "heat": {
+      "title": "Upalny dzień",
+      "button": "Pokaż",
+      "sentences": [
+        "Dziś będzie nawet {wartość}. Pamiętajcie o piciu wody.",
+        "Czeka nas upalny dzień, nawet {wartość}. Zasłońcie w porę żaluzje.",
+        "Dziś będzie nawet {wartość}. Nikogo nie zostawiajcie w samochodzie.",
+        "Dziś będzie gorąco, nawet {wartość}. Podlejcie kwiaty."
+      ]
+    },
+    "wind": {
+      "title": "Silny wiatr",
+      "button": "Pokaż",
+      "sentences": [
+        "Wieje silny wiatr, {wartość}. Zwińcie markizę.",
+        "Na zewnątrz mocno wieje. Zamknijcie okna.",
+        "Wieje silny wiatr, {wartość}. Zabezpieczcie rzeczy na tarasie.",
+        "Silny wiatr, {wartość}. Uważajcie na zewnątrz."
+      ]
+    },
+    "frost": {
+      "title": "Mróz na zewnątrz",
+      "button": "Pokaż",
+      "sentences": [
+        "Na zewnątrz jest {wartość}. Drogi mogą być śliskie.",
+        "Na zewnątrz jest zimno, {wartość}. Ubierzcie się ciepło.",
+        "Nadchodzi mróz. Schowajcie kwiaty.",
+        "Na zewnątrz jest {wartość}. Zaplanujcie czas na skrobanie szyb."
+      ]
+    },
+    "arrived": {
+      "title": "Ktoś wrócił do domu",
+      "button": "Pokaż",
+      "sentences": [
+        "{name} jest w domu.",
+        "Właśnie jest w domu {name}.",
+        "Witaj w domu, {name}.",
+        "Cześć, {name}, dobrze, że jesteś."
+      ]
+    },
+    "bell": {
+      "title": "Ktoś dzwoni do drzwi",
+      "button": "Przejdź do kamery",
+      "sentences": [
+        "Ktoś dzwoni.",
+        "Ktoś jest przy drzwiach.",
+        "Dzwoni dzwonek. Czy ktoś może otworzyć?",
+        "Macie gościa."
+      ]
+    },
+    "mail": {
+      "title": "Przyszła poczta",
+      "button": "Pokaż",
+      "sentences": [
+        "Przyszła poczta.",
+        "W skrzynce coś się pojawiło.",
+        "Był listonosz.",
+        "Macie pocztę. Czy ktoś może ją odebrać?"
+      ]
+    },
+    "waste": {
+      "title": "Jutro wywóz śmieci",
+      "button": "Pokaż",
+      "sentences": [
+        "Jutro wywóz śmieci.",
+        "Jutro zabierają: {wydarzenie}.",
+        "Nie zapomnijcie, jutro wywóz śmieci.",
+        "Wystawcie, proszę, śmieci. Jutro je zabierają."
+      ]
+    },
+    "event": {
+      "title": "Jutro w kalendarzu",
+      "button": "Pokaż",
+      "sentences": [
+        "Jutro: {wydarzenie}.",
+        "Nie zapomnijcie, jutro jest {wydarzenie}.",
+        "W kalendarzu na jutro: {wydarzenie}.",
+        "Jutro jest {wydarzenie}. Czy wszystko gotowe?"
+      ]
+    },
+    "battery": {
+      "title": "Słaba bateria",
+      "button": "Pokaż",
+      "sentences": [
+        "Słaba bateria: {lista}.",
+        "Wymieńcie, proszę, baterię: {lista}.",
+        "Wkrótce przestanie działać, słaba bateria: {lista}.",
+        "Trzeba kupić baterie. {lista}."
+      ]
+    },
+    "offline": {
+      "title": "Urządzenie niedostępne",
+      "button": "Pokaż",
+      "sentences": [
+        "Nie odpowiada: {lista}.",
+        "Bez połączenia już {czas}: {lista}.",
+        "Sprawdźcie, proszę, nie odpowiada: {lista}.",
+        "Coś nie działa. {lista}."
+      ]
+    },
+    "robot": {
+      "title": "Robot potrzebuje pomocy",
+      "button": "Pokaż",
+      "sentences": [
+        "{name}: coś się zacięło.",
+        "{name} potrzebuje pomocy.",
+        "{name} stoi. Czy ktoś może sprawdzić?",
+        "{name} zgłasza problem."
+      ]
+    },
+    "plant": {
+      "title": "Rośliny potrzebują wody",
+      "button": "Pokaż",
+      "sentences": [
+        "Trzeba podlać: {lista}.",
+        "Spragnione rośliny: {lista}.",
+        "Ziemia jest sucha: {lista}.",
+        "Nie zapomnijcie podlać roślin. {lista}."
+      ]
+    },
+    "car": {
+      "title": "Samochód naładowany",
+      "button": "Pokaż",
+      "sentences": [
+        "Samochód jest naładowany do {wartość}.",
+        "Ładowanie zakończone, samochód ma {wartość}.",
+        "Samochód jest gotowy do drogi. Ma {wartość}.",
+        "Samochód jest naładowany. Czy ktoś może go odłączyć?"
+      ]
+    }
+  },
+  "names": {
+    "places": {
+      "kitchen": [
+        "Kuchnia",
+        "w kuchni",
+        "do kuchni"
+      ],
+      "living room|livingroom|lounge": [
+        "Salon",
+        "w salonie",
+        "do salonu"
+      ],
+      "dining room": [
+        "Jadalnia",
+        "w jadalni",
+        "do jadalni"
+      ],
+      "bedroom|master bedroom": [
+        "Sypialnia",
+        "w sypialni",
+        "do sypialni"
+      ],
+      "kids room|kids bedroom|children room|childrens room|nursery|kid room": [
+        "Pokój dziecięcy",
+        "w pokoju dziecięcym",
+        "do pokoju dziecięcego"
+      ],
+      "guest room|guest bedroom": [
+        "Pokój gościnny",
+        "w pokoju gościnnym",
+        "do pokoju gościnnego"
+      ],
+      "bathroom|bath": [
+        "Łazienka",
+        "w łazience",
+        "do łazienki"
+      ],
+      "toilet|wc|restroom": [
+        "Toaleta",
+        "w toalecie",
+        "do toalety"
+      ],
+      "corridor|hallway|hall": [
+        "Korytarz",
+        "na korytarzu",
+        "na korytarz"
+      ],
+      "entrance|entry|entryway|foyer": [
+        "Wejście",
+        "przy wejściu",
+        "do wejścia"
+      ],
+      "stairs|staircase|stairway": [
+        "Schody",
+        "na schodach",
+        "na schody"
+      ],
+      "office|study": [
+        "Gabinet",
+        "w gabinecie",
+        "do gabinetu"
+      ],
+      "garage": [
+        "Garaż",
+        "w garażu",
+        "do garażu"
+      ],
+      "basement|cellar": [
+        "Piwnica",
+        "w piwnicy",
+        "do piwnicy"
+      ],
+      "attic|loft": [
+        "Poddasze",
+        "na poddaszu",
+        "na poddasze"
+      ],
+      "pantry": [
+        "Spiżarnia",
+        "w spiżarni",
+        "do spiżarni"
+      ],
+      "laundry|laundry room|utility room": [
+        "Pralnia",
+        "w pralni",
+        "do pralni"
+      ],
+      "boiler room": [
+        "Kotłownia",
+        "w kotłowni",
+        "do kotłowni"
+      ],
+      "closet|wardrobe|dressing room": [
+        "Garderoba",
+        "w garderobie",
+        "do garderoby"
+      ],
+      "workshop": [
+        "Warsztat",
+        "w warsztacie",
+        "do warsztatu"
+      ],
+      "terrace|patio": [
+        "Taras",
+        "na tarasie",
+        "na taras"
+      ],
+      "balcony": [
+        "Balkon",
+        "na balkonie",
+        "na balkon"
+      ],
+      "garden|backyard": [
+        "Ogród",
+        "w ogrodzie",
+        "do ogrodu"
+      ],
+      "yard": [
+        "Podwórko",
+        "na podwórku",
+        "na podwórko"
+      ],
+      "driveway": [
+        "Podjazd",
+        "na podjeździe",
+        "na podjazd"
+      ],
+      "outdoor|outside": [
+        "Na zewnątrz",
+        "na zewnątrz",
+        "na zewnątrz"
+      ],
+      "upstairs|first floor": [
+        "Piętro",
+        "na piętrze",
+        "na piętro"
+      ],
+      "downstairs|ground floor": [
+        "Parter",
+        "na parterze",
+        "na parter"
+      ]
+    },
+    "things": {
+      "light|lights|lighting": "Światło",
+      "ceiling light|ceiling lamp|ceiling": "Lampa sufitowa",
+      "lamp": "Lampa",
+      "table lamp|desk lamp|desk light": "Lampa stołowa",
+      "floor lamp": "Lampa stojąca",
+      "bedside lamp|bedside light|nightstand lamp|night light": "Lampka nocna",
+      "wall light|wall lamp": "Kinkiet",
+      "led strip|light strip|led|strip|strip light|led light": "Taśma LED",
+      "chandelier": "Żyrandol",
+      "door": "Drzwi",
+      "front door|main door|entrance door|entry door": "Drzwi wejściowe",
+      "back door|rear door": "Tylne drzwi",
+      "balcony door": "Drzwi balkonowe",
+      "terrace door|patio door": "Drzwi tarasowe",
+      "sliding door": "Drzwi przesuwne",
+      "window|windows": "Okno",
+      "roof window|skylight": "Okno dachowe",
+      "gate|main gate|front gate|entrance gate": "Brama",
+      "driveway gate": "Brama wjazdowa",
+      "garage door|garage gate": "Brama garażowa",
+      "blind|blinds|venetian blind|venetian blinds": "Żaluzje",
+      "shutter|shutters|roller shutter|roller blind|roller|shade|shades": "Roleta",
+      "curtain|curtains|drape|drapes": "Zasłony",
+      "awning": "Markiza",
+      "lock|door lock|smart lock": "Zamek",
+      "front door lock": "Zamek drzwi wejściowych",
+      "fridge|refrigerator": "Lodówka",
+      "freezer": "Zamrażarka",
+      "washer|washing machine|clothes washer": "Pralka",
+      "dryer|tumble dryer|clothes dryer": "Suszarka",
+      "dishwasher": "Zmywarka",
+      "oven": "Piekarnik",
+      "stove|cooker|hob|cooktop": "Kuchenka",
+      "kettle": "Czajnik",
+      "coffee machine|coffee maker|coffee": "Ekspres do kawy",
+      "toaster": "Toster",
+      "microwave": "Mikrofalówka",
+      "iron": "Żelazko",
+      "hair dryer|hairdryer": "Suszarka do włosów",
+      "curling iron": "Lokówka",
+      "heater": "Grzejnik",
+      "heating|radiator|thermostat": "Ogrzewanie",
+      "floor heating|underfloor heating": "Ogrzewanie podłogowe",
+      "air conditioner|air conditioning|ac|aircon": "Klimatyzacja",
+      "fan": "Wentylator",
+      "tv|television": "Telewizor",
+      "android tv|apple tv|smart tv": "Telewizor",
+      "computer|pc": "Komputer",
+      "printer": "Drukarka",
+      "plug|smart plug|socket|outlet|power plug": "Gniazdko",
+      "doorbell": "Dzwonek",
+      "mailbox|letterbox|letter box|post box": "Skrzynka na listy",
+      "vacuum|robot vacuum|vacuum cleaner": "Odkurzacz",
+      "mower|lawn mower|robot mower": "Kosiarka",
+      "water leak|leak|water": "Woda",
+      "smoke|smoke detector|smoke alarm": "Czujnik dymu",
+      "gas|gas detector": "Czujnik gazu",
+      "carbon monoxide|co detector": "Czujnik tlenku węgla",
+      "sink|under sink": "Zlew",
+      "boiler|water heater": "Bojler",
+      "alarm": "Alarm",
+      "car": "Samochód",
+      "plant|plants": "Roślina",
+      "temperature": "Temperatura",
+      "humidity": "Wilgotność",
+      "battery|battery level": "Bateria"
+    },
+    "details": {
+      "left": "po lewej",
+      "right": "po prawej",
+      "upper|top": "na górze",
+      "lower|bottom": "na dole",
+      "middle|center|centre": "pośrodku"
+    }
+  },
+  "panel": {
+    "popup_open": "Pokaż",
+    "popup_hide": "Ukryj",
+    "popup_left": "Zniknie za {time}.",
+    "menu": "Otwórz panel boczny",
+    "quiet_line": "Cisza nocna {from} – {to}",
+    "quiet_line_off": "Cisza nocna jest wyłączona",
+    "all_alerts": "Wszystkie powiadomienia",
+    "all_off": "Wszystkie powiadomienia są wyłączone, więc dom nic nie powie.",
+    "tab_alerts": "Powiadomienia",
+    "tab_ideas": "Propozycje",
+    "tab_settings": "Ustawienia",
+    "loading": "Wczytywanie…",
+    "not_ready": "Talk to Me teraz nie działa. Strona sama spróbuje ponownie.",
+    "empty_title": "Nie ma jeszcze powiadomień",
+    "empty_text": "Zobacz, o czym dom może ci mówić. Nic się nie włączy, dopóki tego nie zrobisz.",
+    "empty_button": "Zobacz propozycje",
+    "add": "Dodaj powiadomienie",
+    "pick": "Wybierz powiadomienie po lewej lub dodaj nowe.",
+    "now": "Właśnie teraz",
+    "line_after": "{how}, po {time}",
+    "line_at": "{how}, o {time}",
+    "how_voice": "Głos",
+    "how_sound": "Dźwięk {sound}",
+    "how_silent": "Po cichu",
+    "how_phone": "{how} i telefon",
+    "line_now": "{how}, od razu",
+    "only_admin": "Powiadomienia może zmieniać tylko administrator. Możesz je włączać i wypróbowywać.",
+    "unsaved": "Jeszcze niezapisane",
+    "back": "Wróć do listy",
+    "name": "Nazwa",
+    "try": "Wypróbuj",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saved_off": "Zapisano. Powiadomienie jest na razie wyłączone.",
+    "turn_on": "Włącz",
+    "trying": "Trwa próba.",
+    "delete": "Usuń to powiadomienie",
+    "delete_ask": "Usunąć powiadomienie „{name}”?",
+    "delete_yes": "Usuń",
+    "discard_ask": "Masz niezapisane zmiany.",
+    "discard_yes": "Odrzuć zmiany",
+    "cancel": "Wróć",
+    "when": "Kiedy powiadomić",
+    "device": "Urządzenie",
+    "calendar": "Kalendarz lub czujnik z datą",
+    "device_match": "Pasujące",
+    "device_other": "Inne",
+    "device_gone": "{id} (niedostępne)",
+    "open_for": "Otwarte dłużej niż (minuty)",
+    "words": "Tylko wydarzenia z tymi słowami (opcjonalnie)",
+    "words_hint": "na przykład plastik, szkło",
+    "hours": "W jakich godzinach",
+    "hours_all": "Cały dzień",
+    "hours_window": "Tylko między",
+    "days": "W te dni nie powiadamiaj",
+    "days_weekend": "Weekend",
+    "days_weekend_text": "Sobota i niedziela",
+    "days_holiday": "Święta państwowe",
+    "days_school": "Ferie i wakacje szkolne",
+    "days_where": "Możesz to zmienić w Ustawieniach, w części Dni wolne.",
+    "days_no_country": "Nie ustawiono kraju. Wybierz go albo wybierz kalendarz.",
+    "days_no_dates": "Dla tego kraju nie znamy terminów. Wybierz kalendarz, który je zawiera.",
+    "days_dates_end": "Terminy na najbliższe miesiące nie są jeszcze znane. Do tego czasu powiadomienie odzywa się jak w zwykły dzień. Może pomóc aktualizacja integracji, albo wybierz kalendarz.",
+    "days_no_region": "Wybierz region. Bez niego nie liczą się ferie, które w każdym regionie są w innym terminie.",
+    "days_calendar_failed": "Kalendarz nie odpowiada.",
+    "days_calendar_empty": "W kalendarzu nie ma nic na najbliższe miesiące.",
+    "days_line": "oprócz: {days}",
+    "set_days": "Dni wolne",
+    "set_days_text": "Powiadomienia mogą w te dni milczeć. Wybierasz to w każdym powiadomieniu.",
+    "days_country": "Kraj",
+    "days_country_auto": "Jak w Home Assistant",
+    "days_region": "Region",
+    "days_region_none": "Nie wybrano",
+    "days_known": "Automatycznie według kraju",
+    "days_next_holiday": "Najbliższe święto: {when}.",
+    "days_next_school": "Najbliższa przerwa w szkole: {when}.",
+    "from": "Od",
+    "to": "Do",
+    "repeat": "Ile razy",
+    "repeat_every": "Ponownie po (minuty)",
+    "how": "Jak dom się odzywa",
+    "mode_voice": "Mówi zdanie",
+    "mode_sound": "Odtwarza dźwięk",
+    "mode_silent": "Milczy",
+    "silent_text": "Głośniki milczą. Powiadomienie trafia tylko na telefon lub na ekran.",
+    "sound_beep": "Sygnał",
+    "sound_beep_text": "Jeden krótki sygnał",
+    "sound_lift": "Winda",
+    "sound_lift_text": "Jeden łagodny ton",
+    "sound_plane": "Samolot",
+    "sound_plane_text": "Dwa tony, jak przy znaku zapięcia pasów",
+    "sound_chime": "Dzwonki",
+    "sound_chime_text": "Trzy rosnące tony",
+    "sound_urgent": "Pilny sygnał",
+    "sound_urgent_text": "Do poważnych spraw",
+    "listen": "Posłuchaj",
+    "listen_sound": "Posłuchaj {name} na tym urządzeniu",
+    "say": "Co mówi dom",
+    "say_sound": "Tekst na ekranie i w telefonie",
+    "edit_sentence": "Zmień zdanie po swojemu",
+    "insert_duration": "Wstaw, jak długo jest otwarte",
+    "insert_event": "Wstaw, co będzie odbierane",
+    "will_say": "Usłyszysz: „{text}”",
+    "will_show": "Zobaczysz: „{text}”",
+    "event_example": "Plastik",
+    "chime": "Przed zdaniem odtwórz krótki ton",
+    "chime_text": "Domyślnie wyłączone. Dom mówi wtedy od razu.",
+    "speaker_voice": "Który głośnik to powie",
+    "speaker_sound": "Który głośnik to odtworzy",
+    "no_speakers": "W Home Assistant nie znaleziono głośnika. Wybierz „Milczy” albo najpierw dodaj głośnik.",
+    "no_voice": "Home Assistant nie ma jeszcze głosu. Dodaj go, na przykład Piper, albo wybierz dźwięk.",
+    "volume": "Głośność, {name}",
+    "volume_keep": "Głośność bez zmian",
+    "unavailable": "Teraz niedostępny",
+    "only_available": "Pokaż tylko dostępne",
+    "hidden_count": "Ukryte: {count}",
+    "none_available": "Teraz żaden głośnik nie jest dostępny.",
+    "quiet_what": "Podczas ciszy nocnej",
+    "quiet_default": "Jak w ustawieniach ({what})",
+    "quiet_mute": "Milcz",
+    "quiet_morning": "Powiedz raz rano",
+    "quiet_speak": "Odzywaj się także w nocy",
+    "quiet_speaks": "Odezwie się także w nocy, cisza nocna {from} – {to} go nie dotyczy.",
+    "quiet_none": "Cisza nocna jest wyłączona w ustawieniach, więc powiadomienie może się odezwać także w nocy.",
+    "night_line": "także w nocy",
+    "quiet_phone": "Na telefon wiadomość przychodzi także podczas ciszy nocnej.",
+    "view": "Gdzie to rozwiązać",
+    "view_label": "Widok na dashboardzie",
+    "view_text": "Ten widok otwiera przycisk w wyskakującym oknie i wiadomość w telefonie.",
+    "view_none": "Brak",
+    "view_own": "Własny adres…",
+    "view_path": "Adres w Home Assistant",
+    "view_path_hint": "na przykład /dashboard-dom/brama",
+    "popup": "Wyskakujące okno na ekranie",
+    "popup_for": "Pokazuj przez",
+    "popup_until": "Do rozwiązania",
+    "popup_button": "Przycisk",
+    "popup_no_view": "Wybierz powyżej widok, a okno dostanie przycisk, który go otwiera.",
+    "navigate": "Otwieraj widok na ekranie samoczynnie",
+    "navigate_text": "Gdy przyjdzie powiadomienie, ekran sam otworzy widok wybrany powyżej. Na przykład ktoś dzwoni, a tablet na ścianie pokazuje kamerę przy drzwiach.",
+    "navigate_no_view": "Najpierw wybierz widok.",
+    "only_active": "Pokaż tylko aktywne",
+    "names": "Jak dom to nazywa",
+    "names_text": "Używane w zdaniu. W Home Assistant nic się nie zmienia.",
+    "names_check": "Niektóre nazwy są przetłumaczone. Sprawdź je, proszę.",
+    "names_use": "Użyj „{name}”",
+    "idle": "ostatnio nieużywane",
+    "show_idle": "Pokaż nieużywane ({count})",
+    "blinds": "Żaluzje otwarte po zmroku",
+    "blinds_missing": "Brakuje żaluzji, rolet lub zasłon.",
+    "screens": "Które ekrany",
+    "screens_all": "Wszystkie, które na to pozwalają",
+    "screens_some": "Tylko wybrane przeze mnie",
+    "screens_now": "Teraz dozwolone na: {names}.",
+    "screens_more": "Brakuje ekranu? Otwórz na nim Talk to Me → Ustawienia → Ten ekran i zezwól tam na przełączanie.",
+    "no_screens": "Żaden ekran jeszcze na to nie pozwala. Na tablecie otwórz Talk to Me → Ustawienia → Ten ekran, zezwól na przełączanie i nazwij ekran.",
+    "none_active": "Teraz żaden ekran nie jest aktywny.",
+    "screen_active": "Aktywny",
+    "screen_inactive": "Teraz nieaktywny",
+    "screen_refused": "Przełączanie nie jest tam już dozwolone",
+    "screen_gone": "Nieznany ekran",
+    "phone": "Wiadomość na telefon",
+    "phone_text": "Zawiera to samo zdanie. Może iść przez internet, przez Google lub Apple.",
+    "no_phones": "Nie znaleziono telefonu z aplikacją Home Assistant.",
+    "ideas_title": "To może działać w twoim domu",
+    "ideas_none": "Nie znaleziono jeszcze odpowiedniego urządzenia.",
+    "ideas_missing": "Jeszcze niemożliwe",
+    "set_up": "Ustaw",
+    "gate": "Otwarta brama",
+    "door": "Otwarte drzwi",
+    "fridge": "Otwarta lodówka",
+    "waste": "Jutro wywóz śmieci",
+    "gate_missing": "Brakuje bramy, garażu lub czujnika otwarcia.",
+    "door_missing": "Brakuje czujnika otwarcia na drzwiach.",
+    "fridge_missing": "Brakuje czujnika otwarcia na lodówce.",
+    "waste_missing": "Brakuje kalendarza lub czujnika z datą wywozu.",
+    "group_doors": "Drzwi i okna",
+    "group_safety": "Bezpieczeństwo",
+    "group_lights": "Światła i sprzęty",
+    "group_air": "Kuchnia, powietrze i temperatura",
+    "group_weather": "Pogoda",
+    "group_people": "Ludzie i kalendarz",
+    "group_care": "Utrzymanie",
+    "all_rooms": "Wszystkie pomieszczenia",
+    "room": "Pokaż urządzenia z",
+    "no_room": "Bez pomieszczenia",
+    "ideas_count": "Liczba powiadomień pasujących do twojego domu: {count}. Nic się nie włączy, dopóki nie poprawisz zdania i nie włączysz powiadomienia.",
+    "ideas_room_none": "Dla tego pomieszczenia nic tu nie ma.",
+    "set_up_all": "Ustaw dla {count}",
+    "devices": "Urządzenia ({count})",
+    "show_more": "Pokaż kolejne: {count}",
+    "second_climate": "Ogrzewanie lub chłodzenie",
+    "second_weather": "Pogoda",
+    "above": "Więcej niż ({unit})",
+    "below": "Mniej niż ({unit})",
+    "lasts_for": "Trwa dłużej niż (minuty)",
+    "done_after": "Gotowe po bezczynności (minuty)",
+    "check_at": "Sprawdź o",
+    "moment_text": "Dom odzywa się od razu, gdy to się stanie.",
+    "insert_time": "Wstaw, jak długo to trwa",
+    "already": "już ustawione",
+    "by_hand": "Żadne urządzenie nie pasuje na pewno. Jeśli masz odpowiednie, wybierz je.",
+    "today_at": "Rano o",
+    "today_text": "O tej porze dom sprawdza prognozę w Home Assistant i odzywa się tylko wtedy, gdy jest powód.",
+    "day_before": "Wieczorem dzień wcześniej o",
+    "insert_list": "Wstaw, które urządzenia",
+    "insert_value": "Wstaw zmierzoną wartość",
+    "device_example": "urządzenie",
+    "safety_text": "To tylko dodatkowa wiadomość. Nie zastępuje prawdziwego czujnika z własną syreną.",
+    "error_no_second": "Wybierz też drugie urządzenie.",
+    "window": "Otwarte okno",
+    "window_missing": "Brakuje okna lub jego czujnika otwarcia.",
+    "lock": "Drzwi niezamknięte na klucz",
+    "lock_missing": "Brakuje inteligentnego zamka.",
+    "evening": "Wieczorna kontrola drzwi",
+    "evening_missing": "Brakuje czujnika na drzwiach lub zamka.",
+    "open_away": "Otwarte, a nikogo nie ma w domu",
+    "open_away_missing": "Brakuje czujnika na drzwiach lub oknie albo osoby.",
+    "open_heating": "Okno otwarte podczas ogrzewania",
+    "open_heating_missing": "Brakuje czujnika na oknie lub ogrzewania.",
+    "open_rain": "Okno otwarte podczas deszczu",
+    "open_rain_missing": "Brakuje czujnika na oknie lub prognozy pogody.",
+    "leak": "Wyciek wody",
+    "leak_missing": "Brakuje czujnika wycieku wody.",
+    "smoke": "Dym",
+    "smoke_missing": "Brakuje czujnika dymu.",
+    "co": "Tlenek węgla",
+    "co_missing": "Brakuje czujnika tlenku węgla.",
+    "gas": "Gaz",
+    "gas_missing": "Brakuje czujnika gazu.",
+    "alarm_away": "Alarm niewłączony, a nikogo nie ma w domu",
+    "alarm_away_missing": "Brakuje alarmu lub osoby.",
+    "light": "Niezgaszone światło",
+    "light_missing": "Brakuje światła.",
+    "light_away": "Światło się świeci, a nikogo nie ma w domu",
+    "light_away_missing": "Brakuje światła lub osoby.",
+    "light_day": "Światło na zewnątrz w ciągu dnia",
+    "light_day_missing": "Brakuje światła na zewnątrz.",
+    "machine": "Pralka, suszarka lub zmywarka skończyła",
+    "machine_missing": "Brakuje gniazdka z pomiarem energii.",
+    "forgotten": "Niewyłączony sprzęt",
+    "forgotten_missing": "Brakuje inteligentnego gniazdka.",
+    "tv_away": "Telewizor gra, a nikogo nie ma w domu",
+    "tv_away_missing": "Brakuje telewizora lub osoby.",
+    "climate_away": "Ogrzewanie lub chłodzenie pustego domu",
+    "climate_away_missing": "Brakuje ogrzewania lub osoby.",
+    "fridge_warm": "Za ciepła lodówka",
+    "fridge_warm_missing": "Brakuje termometru w lodówce.",
+    "freezer_warm": "Za ciepła zamrażarka",
+    "freezer_warm_missing": "Brakuje termometru w zamrażarce.",
+    "co2": "Nieświeże powietrze",
+    "co2_missing": "Brakuje czujnika dwutlenku węgla.",
+    "dust": "Pył w powietrzu",
+    "dust_missing": "Brakuje czujnika pyłu.",
+    "humid": "Za wilgotno",
+    "humid_missing": "Brakuje czujnika wilgotności.",
+    "dry": "Za suche powietrze",
+    "dry_missing": "Brakuje czujnika wilgotności.",
+    "cold": "Zimno w pokoju",
+    "cold_missing": "Brakuje termometru pokojowego.",
+    "hot": "Gorąco w pokoju",
+    "hot_missing": "Brakuje termometru pokojowego.",
+    "ice": "Poranne oblodzenie",
+    "ice_missing": "Brakuje prognozy pogody lub termometru na zewnątrz.",
+    "ice_text": "To tylko przybliżenie na podstawie temperatury, wilgotności i opadów. Sam termometr zna tylko temperaturę.",
+    "rain": "Dziś deszcz",
+    "rain_missing": "Brakuje prognozy pogody.",
+    "snow": "Dziś śnieg",
+    "snow_missing": "Brakuje prognozy pogody.",
+    "storm": "Dziś burze",
+    "storm_missing": "Brakuje prognozy pogody.",
+    "heat": "Upalny dzień",
+    "heat_missing": "Brakuje prognozy pogody.",
+    "wind": "Silny wiatr",
+    "wind_missing": "Brakuje czujnika wiatru lub pogody z danymi o wietrze.",
+    "frost": "Mróz na zewnątrz",
+    "frost_missing": "Brakuje termometru na zewnątrz lub prognozy pogody.",
+    "arrived": "Ktoś wrócił do domu",
+    "arrived_missing": "Brakuje osoby.",
+    "bell": "Ktoś dzwoni do drzwi",
+    "bell_missing": "Brakuje dzwonka.",
+    "mail": "Przyszła poczta",
+    "mail_missing": "Brakuje czujnika w skrzynce.",
+    "event": "Jutro w kalendarzu",
+    "event_missing": "Brakuje kalendarza.",
+    "battery": "Słaba bateria",
+    "battery_missing": "Brakuje urządzenia na baterie.",
+    "offline": "Urządzenie niedostępne",
+    "offline_missing": "Brakuje urządzenia, które warto pilnować.",
+    "robot": "Odkurzacz lub kosiarka potrzebuje pomocy",
+    "robot_missing": "Brakuje robota odkurzającego lub koszącego.",
+    "plant": "Rośliny potrzebują wody",
+    "plant_missing": "Brakuje czujnika wilgotności gleby.",
+    "car": "Samochód naładowany",
+    "car_missing": "Brakuje czujnika baterii samochodu.",
+    "set_voice": "Głos",
+    "set_speakers": "Głośniki proponowane w nowych powiadomieniach",
+    "set_tts": "Głos",
+    "set_auto": "Automatycznie",
+    "set_language": "Język",
+    "set_night": "Cisza nocna",
+    "set_night_text": "Głośniki i ekrany pozostają spokojne.",
+    "set_policy": "Co robić z powiadomieniami w nocy",
+    "set_screen": "Nowe powiadomienia zaczynają od",
+    "set_screen_text": "Możesz to zmienić w każdym powiadomieniu.",
+    "set_popup": "Jak długo pokazywać okno",
+    "set_view": "Widok",
+    "set_phones": "Telefony",
+    "set_here": "Ten ekran",
+    "set_here_text": "Dotyczy tylko urządzenia i przeglądarki, których teraz używasz.",
+    "here_popups": "Pokazuj tu wyskakujące okna",
+    "here_popups_text": "Powiadomienia pojawiają się na każdej stronie Home Assistant.",
+    "here_navigate": "Ten ekran może sam przełączyć się na inny widok",
+    "here_navigate_text": "Dobre dla tabletu na ścianie. Na własnym telefonie by to przeszkadzało.",
+    "here_name": "Nazwa tego ekranu",
+    "here_name_hint": "na przykład Tablet w przedpokoju",
+    "minute": "{n} minuta",
+    "minutes": "{n} minut",
+    "seconds": "{n} sekund",
+    "error": "Nie udało się. Spróbuj ponownie.",
+    "error_invalid": "Czegoś brakuje lub coś jest źle wypełnione.",
+    "error_no_speaker": "Wybierz co najmniej jeden głośnik albo „Milczy”.",
+    "error_no_phone": "Wybierz co najmniej jeden telefon albo wyłącz wiadomość.",
+    "error_no_screen": "Wybierz co najmniej jeden ekran albo wszystkie.",
+    "error_no_view": "Wybierz widok, na który ma się przełączyć ekran.",
+    "error_nowhere": "Nikt nie zauważy tego powiadomienia. Włącz wyskakujące okno lub wiadomość na telefon.",
+    "error_wrong_device": "To urządzenie nie pasuje do tego powiadomienia.",
+    "error_not_found": "To powiadomienie już nie istnieje.",
+    "error_not_ready": "Talk to Me teraz nie działa.",
+    "error_unauthorized": "Może to zrobić tylko administrator.",
+    "set_language_text": "Dotyczy panelu, zdań i nazw w propozycjach. Zapisane powiadomienia pozostają tak, jak je napisano.",
+    "set_language_auto": "Automatycznie ({name})",
+    "unreviewed": "Tego tłumaczenia nie sprawdziła jeszcze osoba mówiąca w tym języku na co dzień. Jeśli coś brzmi dziwnie, zgłoś to na GitHubie.",
+    "voice_language": "Głos „{voice}” nie zna tego języka. Wybierz inny głos.",
+    "minutes_few": "{n} minuty",
+    "after_minute": "1 minucie",
+    "after_minutes": "{n} minutach",
+    "after_part": "{n} minuty",
+    "sentence_language": "Język tego zdania"
+  }
+}

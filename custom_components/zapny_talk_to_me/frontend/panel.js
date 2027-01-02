@@ -59,7 +59,9 @@ class TalkPanel extends HTMLElement {
   async speak(language) {
     if (this.wanted === language) return;
     this.wanted = language;
-    await loadLanguage(language);
+    // Saved alerts may be in other languages.
+    const others = new Set((this.data?.alerts || []).map((alert) => alert.language).filter(Boolean));
+    await Promise.all([language, ...others].map(loadLanguage));
     if (this.wanted !== language) return;
     this.t = translator(language);
     this.lang = this.t.language;
@@ -117,6 +119,7 @@ class TalkPanel extends HTMLElement {
     this.stop();
     try {
       this.data = await this.send("get");
+      this.wanted = null;
       await this.speak(this.data.language);
       const unsubscribe = await this._hass.connection.subscribeMessage((message) => this.update(message), {
         type: `${NAMESPACE}/subscribe`,
@@ -326,7 +329,7 @@ class TalkPanel extends HTMLElement {
     if (!suggestion || this.draft !== draft) return;
     this.sentences = suggestion.sentences;
     // Keep a sentence the user wrote; a ready-made one gets the new name.
-    if (index >= 0) draft.sentence = suggestion.sentences[index];
+    if (index >= 0) Object.assign(draft, { sentence: suggestion.sentences[index], language: suggestion.alert.language });
     this.renderMain();
   }
 
@@ -352,7 +355,7 @@ class TalkPanel extends HTMLElement {
     );
     if (!suggestion || this.draft !== draft) return;
     this.sentences = suggestion.sentences;
-    if (index >= 0) draft.sentence = suggestion.sentences[index];
+    if (index >= 0) Object.assign(draft, { sentence: suggestion.sentences[index], language: suggestion.alert.language });
     this.renderMain();
   }
 
@@ -1147,7 +1150,7 @@ class TalkPanel extends HTMLElement {
       ),
       draft.mode === "silent" && h("p", { class: "muted" }, t("silent_text")),
       draft.mode === "voice" && !this.data.voice && h("p", { class: "warn" }, t("no_voice")),
-      draft.mode === "voice" && this.voiceProblem(),
+      draft.mode === "voice" && this.voiceProblem(draft.language || t.language),
       draft.mode === "sound" &&
         h(
           "div",
@@ -1192,7 +1195,7 @@ class TalkPanel extends HTMLElement {
   // The sentence as it will sound, with an example of the time and the event.
   example() {
     const { draft } = this;
-    const { t } = this;
+    const t = translator(draft.language || this.t.language);
     const { grammar, examples } = t.texts;
     const known = this.devices(draft.template);
     const names = [draft.entity_id, ...draft.others]
@@ -1201,11 +1204,13 @@ class TalkPanel extends HTMLElement {
     const rules = this.rules(draft);
     let value = String(draft.threshold ?? rules.threshold ?? "");
     value = value.replace(".", grammar.decimal);
+    // A saved sentence may come from another language.
+    const any = (kind) => new RegExp(`\\{\\s*(${this.data.options.tokens[kind].join("|")})\\s*\\}`, "gi");
     return draft.sentence
-      .replace(/\{\s*(duration|trvanie)\s*\}/gi, () => longTime(t, Math.max(draft.delay, 60)))
-      .replace(/\{\s*(list|zoznam)\s*\}/gi, () => names.join(grammar.and))
-      .replace(/\{\s*(value|hodnota)\s*\}/gi, () => `${value} ${this.unit()}`.trim())
-      .replace(/\{\s*(event|udalosť|udalost)\s*\}/gi, () => examples[draft.template === "waste" ? "waste" : "event"]);
+      .replace(any("duration"), () => longTime(t, Math.max(draft.delay, 60)))
+      .replace(any("list"), () => names.join(grammar.and))
+      .replace(any("value"), () => `${value} ${this.unit()}`.trim())
+      .replace(any("event"), () => examples[draft.template === "waste" ? "waste" : "event"]);
   }
 
   renderExample() {
@@ -1231,7 +1236,7 @@ class TalkPanel extends HTMLElement {
         }
       },
     });
-    const { tokens } = t.texts;
+    const { tokens } = translator(draft.language || t.language).texts;
     const label = (value) =>
       value === "duration" && !["gate", "door", "window", "fridge"].includes(draft.template)
         ? "insert_time"
@@ -1257,7 +1262,7 @@ class TalkPanel extends HTMLElement {
                   id: `sentence-${index}`,
                   value: sentence,
                   checked: draft.sentence === sentence,
-                  onchange: () => this.change({ sentence }),
+                  onchange: () => this.change({ sentence, language: t.language }),
                 }),
                 h("span", {}, sentence),
               ),
@@ -1268,6 +1273,16 @@ class TalkPanel extends HTMLElement {
         "div",
         { class: "row" },
         this.field(t("edit_sentence"), input, true),
+        draft.language &&
+          draft.language !== t.language &&
+          this.field(
+            t("sentence_language"),
+            this.select(
+              this.data.options.languages.map((item) => [item.id, item.name]),
+              draft.language,
+              (language) => loadLanguage(language).then(() => this.change({ language })),
+            ),
+          ),
         this.rules(draft).values.map((value) =>
           h(
             "button",
@@ -1400,11 +1415,12 @@ class TalkPanel extends HTMLElement {
   }
 
   // A Slovak sentence read by an English voice cannot be understood.
-  voiceProblem() {
-    const { voice, language, options } = this.data;
-    const mine = options.voices.find((item) => item.entity_id === voice);
-    if (!mine?.languages || mine.languages.includes(language === "nb" ? "no" : language)) return null;
-    return h("p", { class: "warn" }, this.t("voice_language", { voice: mine.name }));
+  voiceProblem(language) {
+    const { settings, options } = this.data;
+    const code = language === "nb" ? "no" : language;
+    const asked = options.voices.filter((item) => !settings.tts || item.entity_id === settings.tts);
+    if (!asked.length || asked.some((item) => !item.languages || item.languages.includes(code))) return null;
+    return h("p", { class: "warn" }, this.t("voice_language", { voice: asked[0].name }));
   }
 
   // What the alert does at night, next to the other hours and days.
@@ -1890,7 +1906,7 @@ class TalkPanel extends HTMLElement {
         h("p", { class: "muted small" }, t("set_language_text")),
         !data.options.languages.find((item) => item.id === data.language).reviewed &&
           h("p", { class: "muted" }, t("unreviewed")),
-        this.voiceProblem(),
+        this.voiceProblem(data.language),
         h("p", { class: "muted small" }, t("set_speakers")),
         data.options.speakers.length || settings.speakers.length
           ? this.speakers(settings.speakers, (speakers, redraw) => save({ speakers }, redraw))

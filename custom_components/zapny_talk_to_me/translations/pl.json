@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zapny Talk to Me",
+        "description": "Dom będzie mógł powiedzieć ci o otwartej bramie, drzwiach lub lodówce i o jutrzejszym wywozie śmieci. Po dodaniu otwórz Talk to Me w panelu bocznym. Nic się nie włączy, dopóki tego nie zrobisz."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Już skonfigurowane."
+    }
+  },
+  "entity": {
+    "switch": {
+      "all_alerts": {
+        "name": "Wszystkie powiadomienia"
+      },
+      "alert": {
+        "name": "{alert}"
+      }
+    },
+    "button": {
+      "test": {
+        "name": "Wypróbuj: {alert}"
+      }
+    },
+    "binary_sensor": {
+      "active": {
+        "name": "Aktywne: {alert}"
+      }
+    }
+  },
+  "exceptions": {
+    "incomplete_alert": {
+      "message": "To powiadomienie nie jest kompletne. Otwórz Talk to Me i sprawdź je."
+    }
+  }
+}

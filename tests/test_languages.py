@@ -9,7 +9,12 @@ import pytest
 
 from custom_components.zapny_talk_to_me import voices
 from custom_components.zapny_talk_to_me.catalog import suggest_alert
-from custom_components.zapny_talk_to_me.languages import ENGLISH, LANGUAGES, PLURALS
+from custom_components.zapny_talk_to_me.languages import (
+    ENGLISH,
+    LANGUAGES,
+    PLURALS,
+    TOKENS,
+)
 from custom_components.zapny_talk_to_me.texts import format_duration, render
 
 FOLDER = Path(voices.__file__).parent
@@ -81,6 +86,11 @@ def test_home_assistant_texts(language):
     assert keys(own) == keys(english)
 
 
+def test_words_for_values_are_not_mixed_up():
+    words = [word.lower() for known in TOKENS.values() for word in known]
+    assert len(words) == len(set(words))
+
+
 def test_saved_sentence_works_in_any_language():
     sentence = "Brána je otvorená už {trvanie}."
     assert render(sentence, "en", seconds=120) == "Brána je otvorená už 2 minutes."
@@ -95,6 +105,7 @@ async def test_one_setting_for_everything(home):
         home.hass, "light", "light.a", home.manager.language, home.manager.settings
     )
     assert found["alert"]["name"] == ENGLISH["alerts"]["light"]["title"]
+    assert found["alert"]["language"] == "en"
     # What the user wrote stays.
     assert home.manager.alerts[alert_id]["sentence"] == "Brána je otvorená."
 
@@ -127,10 +138,22 @@ def test_voice_is_asked_for_the_right_language(engines):
     assert voices.voice_language(None, "tts.english", "sk") is None
 
 
+async def test_saved_alert_keeps_its_language(home):
+    alert_id = await home.add(sentence="Brána je otvorená už {trvanie}.")
+    assert home.manager.alerts[alert_id]["language"] == "sk"
+    # Saved by a version that did not know languages.
+    home.manager.alerts[alert_id]["language"] = ""
+    await home.settings(language="hu")
+    home.open()
+    await home.wait(11)
+    assert home.said == ["Brána je otvorená už 10 minút."]
+
+
 async def test_automatic_voice_speaks_the_language(home, engines):
     home.hass.states.async_remove("tts.piper")
     for name in ("tts.english", "tts.slovak"):
         home.hass.states.async_set(name, "unknown")
-    assert home.manager.voice == "tts.slovak"
-    await home.settings(language="en")
-    assert home.manager.voice == "tts.english"
+    assert home.manager.voice("sk") == "tts.slovak"
+    assert home.manager.voice("en") == "tts.english"
+    await home.settings(tts="tts.english")
+    assert home.manager.voice("sk") == "tts.english"
